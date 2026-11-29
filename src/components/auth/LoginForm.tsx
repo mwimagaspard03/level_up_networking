@@ -46,36 +46,61 @@ export default function LoginForm({ callbackError = false }: LoginFormProps) {
 
   return (
     <>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="login-email">Adresse e-mail</label>
-        <input
-          className="auth-input"
-          id="login-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          maxLength={254}
-        />
-        <label htmlFor="login-password">Mot de passe</label>
-        <input
-          className="auth-input"
-          id="login-password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          maxLength={128}
-        />
-        {message ? <p className="auth-message auth-message--error" role="alert">{message}</p> : null}
-        <button className="button button--primary auth-submit" type="submit" disabled={pending}>
+      <form className="nl-form" onSubmit={handleSubmit}>
+        <div className="nl-field">
+          <label className="nl-label" htmlFor="login-email">
+            Adresse e-mail
+          </label>
+          <input
+            className="nl-input"
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="toi@exemple.com"
+            required
+            maxLength={254}
+            disabled={pending}
+          />
+        </div>
+
+        <div className="nl-field">
+          <label className="nl-label" htmlFor="login-password">
+            Mot de passe
+          </label>
+          <input
+            className="nl-input"
+            id="login-password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            maxLength={128}
+            disabled={pending}
+          />
+        </div>
+
+        {message ? (
+          <p className="nl-message nl-message--error" role="alert">
+            {message}
+          </p>
+        ) : null}
+
+        <button
+          className="nl-btn nl-btn--primary nl-btn--lg nl-form__submit"
+          type="submit"
+          disabled={pending}
+        >
           {pending ? 'Connexion…' : 'Se connecter'}
         </button>
       </form>
-      <p className="auth-secondary-link">
-        Mot de passe oublié ? <Link href="/forgot-password">Le réinitialiser</Link>
-      </p>
-      <p className="auth-note">Les comptes sont créés uniquement sur invitation. Il n’y a pas d’inscription publique.</p>
+
+      <div className="nl-auth__links">
+        <Link href="/forgot-password">Mot de passe oublié ?</Link>
+        <span>
+          Pas encore de compte ? <Link href="/signup">S’inscrire</Link>
+        </span>
+      </div>
     </>
   );
 }

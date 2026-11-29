@@ -1,0 +1,104 @@
+import Link from 'next/link';
+import {
+  Binary,
+  BookOpen,
+  Cable,
+  Clock,
+  FlaskConical,
+  Network,
+  Router,
+  Waypoints,
+  type LucideIcon,
+} from 'lucide-react';
+import { categoryLabel } from '@/src/lib/courses/categories';
+
+export type CourseCardData = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  category: string;
+  lessonCount?: number;
+  completedCount?: number;
+};
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  networking_fundamentals: Network,
+  ipv4_subnetting: Binary,
+  ipv6: Waypoints,
+  switching: Cable,
+  routing: Router,
+  packet_tracer: FlaskConical,
+};
+
+type CourseCardProps = {
+  course: CourseCardData;
+  href?: string;
+  actionLabel?: string;
+  showProgress?: boolean;
+};
+
+export default function CourseCard({
+  course,
+  href,
+  actionLabel = 'Découvrir',
+  showProgress = false,
+}: CourseCardProps) {
+  const Icon = CATEGORY_ICONS[course.category] ?? BookOpen;
+  const total = course.lessonCount ?? 0;
+  const done = course.completedCount ?? 0;
+  const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+  return (
+    <article className="nl-course">
+      <div className="nl-course__visual">
+        <div className="nl-course__cat">
+          <small>Parcours</small>
+          <b>{categoryLabel(course.category)}</b>
+        </div>
+        <span className="nl-course__glyph" aria-hidden="true">
+          <Icon size={19} />
+        </span>
+      </div>
+
+      <div className="nl-course__body">
+        <h2>{course.title}</h2>
+        <p>
+          {course.description ||
+            'Un parcours pratique pour développer tes compétences réseau.'}
+        </p>
+
+        <div className="nl-course__meta">
+          <span>
+            <BookOpen size={13} aria-hidden="true" />
+            {total > 0 ? `${total} leçon${total > 1 ? 's' : ''}` : 'Leçons à venir'}
+          </span>
+          <span>
+            <Clock size={13} aria-hidden="true" />
+            {total > 0 ? `~${Math.max(1, Math.round(total * 0.4))} h` : 'Bientôt'}
+          </span>
+        </div>
+
+        <div className="nl-course__footer">
+          {showProgress && total > 0 ? (
+            <div className="nl-progress-mini">
+              <div className="nl-progress-mini__bar">
+                <span style={{ width: `${percent}%` }} />
+              </div>
+              <small>
+                {done}/{total} terminées · {percent} %
+              </small>
+            </div>
+          ) : null}
+
+          <Link
+            className="nl-btn nl-btn--ghost nl-btn--sm"
+            href={href ?? `/courses/${course.slug}`}
+          >
+            {actionLabel}
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

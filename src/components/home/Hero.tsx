@@ -1,67 +1,134 @@
-import Button from "../ui/Button";
-import Container from "../ui/Container";
-
-const networkNodes = ["ROUTER", "SWITCH", "SERVER", "CLIENT"];
+import Link from "next/link";
+import {
+  ArrowRight,
+  BadgeCheck,
+  BookOpen,
+  Flame,
+  Play,
+  Trophy,
+  Zap,
+} from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="hero" id="accueil" aria-labelledby="hero-title">
-      <Container className="hero-layout">
-        <div className="hero-copy">
-          <span className="status-pill">
-            <span className="status-dot" aria-hidden="true" />
-            APPRENDRE LES RÉSEAUX, SANS LIMITE
+    <section className="nl-hero" id="accueil" aria-labelledby="hero-title">
+      <div className="nl-container nl-hero__inner">
+        <div>
+          <span className="nl-pill">
+            <span className="nl-pill__dot" aria-hidden="true" />
+            Nouveau · Parcours réseaux 2026
           </span>
+
           <h1 id="hero-title">
-            Le réseau de demain commence <em>avec toi.</em>
+            Passe au <em>niveau supérieur</em> en réseaux.
           </h1>
-          <p className="hero-description">
-            Développe tes compétences en réseaux informatiques grâce à des cours
-            accessibles, des ressources pratiques et une communauté qui progresse
-            ensemble.
+
+          <p className="nl-hero__lead">
+            Des parcours guidés, des leçons courtes et des quiz corrigés
+            instantanément. Gagne de l’XP, débloque des badges et progresse à
+            ton rythme — gratuitement.
           </p>
-          <div className="hero-actions">
-            <Button href="/courses">
-              Explorer les cours <span aria-hidden="true">→</span>
-            </Button>
-            <Button href="#apropos" variant="ghost">
-              Découvrir la plateforme
-            </Button>
+
+          <div className="nl-hero__actions">
+            <Link className="nl-btn nl-btn--primary nl-btn--lg" href="/signup">
+              Commencer gratuitement
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <Link
+              className="nl-btn nl-btn--secondary nl-btn--lg"
+              href="#comment"
+            >
+              Voir comment ça marche
+            </Link>
           </div>
-          <p className="hero-proof">
-            <b>100 % GRATUIT</b> · Apprends à ton rythme. Construis tes compétences.
-          </p>
-        </div>
 
-        <div
-          className="network-art"
-          role="img"
-          aria-label="Illustration d’une topologie réseau connectant un routeur, un switch, un serveur et un client"
-        >
-          <span className="network-orbit network-orbit--one" aria-hidden="true" />
-          <span className="network-orbit network-orbit--two" aria-hidden="true" />
-          <span className="network-core" aria-hidden="true">
-            <b>N</b>
-            <small>NETWORK CORE</small>
-          </span>
-          {networkNodes.map((node, index) => (
-            <div className={`network-node node-${index}`} key={node}>
-              <span className="network-node__glyph" aria-hidden="true">
-                ◇
-              </span>
-              <strong>{node}</strong>
-              <small>CONNECTED</small>
+          <div className="nl-hero__meta" aria-label="En quelques chiffres">
+            <div className="nl-hero__stat">
+              <b>3</b>
+              <span>parcours</span>
             </div>
-          ))}
+            <div className="nl-hero__stat">
+              <b>12</b>
+              <span>leçons</span>
+            </div>
+            <div className="nl-hero__stat">
+              <b>100 %</b>
+              <span>gratuit</span>
+            </div>
+          </div>
         </div>
-      </Container>
 
-      <Container className="hero-bottom" aria-label="Notre signature">
-        <span>01 / LEARN</span>
-        <span>02 / CONNECT</span>
-        <span>03 / BUILD</span>
-        <span>04 / GROW</span>
-      </Container>
+        <div className="nl-preview">
+          <div className="nl-preview__glow" aria-hidden="true" />
+          <div className="nl-float nl-float--xp" aria-hidden="true">
+            <Zap size={14} /> +10 XP
+          </div>
+          <div className="nl-float nl-float--badge" aria-hidden="true">
+            <BadgeCheck size={14} /> Badge débloqué
+          </div>
+
+          <div
+            className="nl-card-preview"
+            role="img"
+            aria-label="Aperçu du tableau de bord : niveau 4, 720 XP sur 1000, série de 7 jours, 6 badges et prochaine leçon sur le subnetting IPv4"
+          >
+            <div className="nl-preview__head">
+              <div className="nl-preview__user">
+                <span className="nl-avatar" aria-hidden="true">
+                  M
+                </span>
+                <div>
+                  <strong>Bonjour, Michael</strong>
+                  <small>Parcours Fondamentaux réseau</small>
+                </div>
+              </div>
+              <span className="nl-level">
+                <Trophy size={12} aria-hidden="true" /> Niveau 4
+              </span>
+            </div>
+
+            <div className="nl-xp">
+              <div className="nl-xp__row">
+                <span>Progression</span>
+                <span>
+                  <b>720</b> / 1 000 XP
+                </span>
+              </div>
+              <div className="nl-bar">
+                <span style={{ width: "72%" }} />
+              </div>
+            </div>
+
+            <div className="nl-preview__grid">
+              <div className="nl-mini">
+                <small>Série</small>
+                <b>
+                  <Flame size={15} aria-hidden="true" /> 7 jours
+                </b>
+              </div>
+              <div className="nl-mini">
+                <small>Badges</small>
+                <b>
+                  <Trophy size={15} aria-hidden="true" /> 6 obtenus
+                </b>
+              </div>
+            </div>
+
+            <div className="nl-next">
+              <span className="nl-next__icon" aria-hidden="true">
+                <BookOpen size={18} />
+              </span>
+              <div>
+                <strong>IPv4 : le subnetting</strong>
+                <small>Module 2 · Leçon 3</small>
+              </div>
+              <span className="nl-next__go" aria-hidden="true">
+                <Play size={14} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

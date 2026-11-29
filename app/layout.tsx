@@ -1,10 +1,54 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "../src/styles/landing-v2.css";
+import "../src/styles/auth-v2.css";
+import "../src/styles/learning-v2.css";
+
+function resolveSiteUrl(value: string): URL {
+  try {
+    return new URL(value);
+  } catch {
+    return new URL(`https://${value.replace(/^\/+/, "")}`);
+  }
+}
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://level-up-networking.vercel.app";
+
+const description =
+  "Développe tes compétences en réseaux informatiques grâce à des cours accessibles et des ressources pratiques. Apprentissage 100 % gratuit.";
 
 export const metadata: Metadata = {
-  title: "NETWORKING LEVEL UP — Apprendre les réseaux, gratuitement",
-  description:
-    "Développe tes compétences en réseaux informatiques grâce à des cours accessibles et des ressources pratiques. Apprentissage 100 % gratuit.",
+  metadataBase: resolveSiteUrl(siteUrl),
+  title: {
+    default: "NETWORKING LEVEL UP — Apprendre les réseaux, gratuitement",
+    template: "%s · NETWORKING LEVEL UP",
+  },
+  description,
+  applicationName: "NETWORKING LEVEL UP",
+  keywords: [
+    "réseaux informatiques",
+    "cours réseaux",
+    "IPv4",
+    "subnetting",
+    "Packet Tracer",
+    "CCNA",
+    "apprendre les réseaux",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "NETWORKING LEVEL UP",
+    url: "/",
+    title: "NETWORKING LEVEL UP — Apprendre les réseaux, gratuitement",
+    description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NETWORKING LEVEL UP — Apprendre les réseaux, gratuitement",
+    description,
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({

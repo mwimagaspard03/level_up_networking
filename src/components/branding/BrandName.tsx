@@ -6,19 +6,16 @@ type BrandNameProps = {
 
 export default function BrandName({ compact = false }: BrandNameProps) {
   return (
-    <Link
-      className={`brand-name${compact ? " brand-name--compact" : ""}`}
-      href="/"
-      aria-label="NETWORKING LEVEL UP, accueil"
-    >
-      <span className="brand-main">
-        NETWORKING <b>LEVEL UP</b>
+    <Link className="nl-brand" href="/" aria-label="NETWORKING LEVEL UP, accueil">
+      <span className="nl-brand__mark" aria-hidden="true">
+        N
       </span>
-      {!compact && (
-        <span className="brand-tag">
-          LEARN <i>•</i> CONNECT <i>•</i> BUILD <i>•</i> GROW
-        </span>
-      )}
+      <span className="nl-brand__text">
+        <strong>
+          NETWORKING <em>LEVEL UP</em>
+        </strong>
+        {!compact && <small>LEARN · CONNECT · BUILD · GROW</small>}
+      </span>
     </Link>
   );
 }

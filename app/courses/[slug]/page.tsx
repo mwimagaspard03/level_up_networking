@@ -1,35 +1,122 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Container from '@/src/components/ui/Container';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Lock,
+  Play,
+} from 'lucide-react';
+import AppHeader from '@/src/components/dashboard/AppHeader';
+import Navbar from '@/src/components/layout/Navbar';
+import Footer from '@/src/components/layout/Footer';
+import EnrollButton from '@/src/components/dashboard/EnrollButton';
+import QuizRunner from '@/src/components/dashboard/QuizRunner';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
-import EnrollButton from '@/src/components/dashboard/EnrollButton';
-import AssessmentTaker from '@/src/components/dashboard/AssessmentTaker';
-import { parsePublicAssessmentQuestions, type AssessmentQuestion } from '@/src/lib/assessments/validation';
+import {
+  parsePublicAssessmentQuestions,
+  type AssessmentQuestion,
+} from '@/src/lib/assessments/validation';
+import { categoryLabel } from '@/src/lib/courses/categories';
 
 export const dynamic = 'force-dynamic';
 
-type PublicAssessment = { id: string; title: string; instructions: string; questions: AssessmentQuestion[] };
+type PublicAssessment = {
+  id: string;
+  title: string;
+  instructions: string;
+  questions: AssessmentQuestion[];
+};
 
-export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
+type Lesson = {
+  id: string;
+  title: string;
+  slug: string;
+  sort_order: number;
+};
+
+export default async function CoursePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
   const { slug } = await params;
-  const db = await createSupabaseServerClient();
-  const { data: course } = await db.from('courses').select('id,title,description,slug').eq('slug', slug).eq('status', 'published').maybeSingle();
+
+  let db;
+  try {
+    db = await createSupabaseServerClient();
+  } catch {
+    return (
+      <main className="nl-app">
+        <div className="nl-container nl-app__main">
+          <div className="nl-empty">
+            <h1>Catalogue indisponible</h1>
+            <p>La base de données n’est pas configurée sur cet environnement.</p>
+            <Link className="nl-btn nl-btn--ghost" href="/">
+              Retour à l’accueil
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const { data: course } = await db
+    .from('courses')
+    .select('id,title,description,slug,category')
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+
   if (!course) notFound();
 
-  const { data: lessons } = await db.from('lessons').select('id,title,slug,sort_order')
-    .eq('course_id', course.id).eq('status', 'published').order('sort_order');
-  const identity = await getRequestIdentity();
+  const { data: lessonData } = await db
+    .from('lessons')
+    .select('id,title,slug,sort_order')
+    .eq('course_id', course.id)
+    .eq('status', 'published')
+    .order('sort_order');
+  const lessons = (lessonData ?? []) as Lesson[];
+
+  let identity;
+  try {
+    identity = await getRequestIdentity();
+  } catch {
+    identity = null;
+  }
+  const profile = identity?.profile ?? null;
+
   let enrolled = false;
+  let completedIds = new Set<string>();
   let assessments: PublicAssessment[] = [];
 
-  if (identity.profile?.role === 'STUDENT') {
-    const { data: enrollment } = await db.from('enrollments').select('id')
-      .eq('course_id', course.id).eq('user_id', identity.profile.id).maybeSingle();
+  if (profile?.role === 'STUDENT') {
+    const { data: enrollment } = await db
+      .from('enrollments')
+      .select('id')
+      .eq('course_id', course.id)
+      .eq('user_id', profile.id)
+      .maybeSingle();
     enrolled = Boolean(enrollment);
+
+    const { data: progress } = await db
+      .from('lesson_progress')
+      .select('lesson_id,completed_at')
+      .eq('user_id', profile.id);
+    completedIds = new Set(
+      ((progress ?? []) as Array<{ lesson_id: string; completed_at: string | null }>)
+        .filter((row) => row.completed_at)
+        .map((row) => row.lesson_id),
+    );
+
     if (enrolled) {
       try {
-        const { data } = await db.from('assessments')
+        const { data } = await db
+          .from('assessments')
           .select('id,title,instructions,questions')
           .eq('course_id', course.id)
           .eq('status', 'published')
@@ -37,7 +124,14 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
         assessments = (data ?? []).flatMap((assessment) => {
           const questions = parsePublicAssessmentQuestions(assessment.questions);
           return questions
-            ? [{ id: assessment.id, title: assessment.title, instructions: assessment.instructions, questions }]
+            ? [
+                {
+                  id: assessment.id,
+                  title: assessment.title,
+                  instructions: assessment.instructions,
+                  questions,
+                },
+              ]
             : [];
         });
       } catch {
@@ -46,30 +140,288 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
     }
   }
 
-  return (
-    <main className="route-main">
-      <Container>
-        <p className="eyebrow">PARCOURS DE FORMATION</p>
-        <h1 className="route-title">{course.title}</h1>
-        {course.description && <p className="route-lead">{course.description}</p>}
-        {identity.profile?.role === 'STUDENT' && !enrolled && <EnrollButton courseId={course.id} />}
-        <div className="management-card">
-          <h2>Leçons</h2>
-          {(lessons ?? []).map((lesson, index) => (
-            <article className="management-row" key={lesson.id}>
-              <b>{index + 1}. {lesson.title}</b>
-              {enrolled ? <Link className="text-link" href={`/courses/${slug}/${lesson.slug}`}>Ouvrir →</Link> : <span className="management-muted">Inscription requise</span>}
-            </article>
-          ))}
-          {!lessons?.length && <p className="management-muted">Aucune leçon publiée pour le moment.</p>}
+  const completedCount = lessons.filter((lesson) => completedIds.has(lesson.id)).length;
+  const percent =
+    lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
+  const nextLesson = lessons.find((lesson) => !completedIds.has(lesson.id)) ?? null;
+  const firstLesson = lessons[0] ?? null;
+
+  const content = (
+    <div className="nl-container nl-app__main">
+      <Link
+        className="nl-auth__back"
+        href="/courses"
+        style={{ marginBottom: '1.2rem' }}
+      >
+        <ArrowLeft size={15} aria-hidden="true" />
+        Tous les cours
+      </Link>
+
+      <section className="nl-course-hero">
+        <div className="nl-course-hero__body">
+          <span className="nl-eyebrow">{categoryLabel(course.category)}</span>
+          <h1>{course.title}</h1>
+          {course.description ? <p>{course.description}</p> : null}
+
+          <div className="nl-course-hero__actions">
+            {!profile ? (
+              <>
+                <Link
+                  className="nl-btn nl-btn--primary nl-btn--lg"
+                  href={`/signup?next=${encodeURIComponent(`/courses/${slug}`)}`}
+                >
+                  Créer un compte gratuit
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+                <Link className="nl-btn nl-btn--ghost" href="/login">
+                  J’ai déjà un compte
+                </Link>
+              </>
+            ) : profile.role !== 'STUDENT' ? (
+              <Link className="nl-btn nl-btn--ghost" href="/dashboard/management">
+                Gérer ce cours
+              </Link>
+            ) : enrolled ? (
+              <Link
+                className="nl-btn nl-btn--primary nl-btn--lg"
+                href={
+                  nextLesson
+                    ? `/courses/${slug}/${nextLesson.slug}`
+                    : firstLesson
+                      ? `/courses/${slug}/${firstLesson.slug}`
+                      : '#programme'
+                }
+              >
+                <Play size={16} aria-hidden="true" />
+                {completedCount === 0
+                  ? 'Commencer le parcours'
+                  : nextLesson
+                    ? 'Reprendre'
+                    : 'Revoir le cours'}
+              </Link>
+            ) : (
+              <EnrollButton courseId={course.id} />
+            )}
+          </div>
+
+          <div className="nl-course-hero__stats">
+            <div>
+              <b>{lessons.length}</b>
+              <span>Leçons</span>
+            </div>
+            <div>
+              <b>{completedCount}</b>
+              <span>Terminées</span>
+            </div>
+            <div>
+              <b>{assessments.length || (enrolled ? 0 : '—')}</b>
+              <span>Quiz</span>
+            </div>
+            <div>
+              <b>{percent} %</b>
+              <span>Progression</span>
+            </div>
+          </div>
         </div>
-        {enrolled && assessments.length > 0 && <section className="management-card assessment-list">
-          <p className="eyebrow">ÉVALUATIONS</p>
-          <h2>Évaluer mes acquis</h2>
-          {assessments.map((assessment) => <AssessmentTaker key={assessment.id} assessment={assessment} />)}
-        </section>}
-        <p className="route-back-link"><Link href="/courses">← Retour au catalogue</Link></p>
-      </Container>
+      </section>
+
+      <div className="nl-course-layout">
+        <div className="nl-dash__col">
+          <section className="nl-panel" id="programme" aria-labelledby="programme-title">
+            <div className="nl-panel__head">
+              <h2 id="programme-title">Programme</h2>
+              <span style={{ color: 'var(--nl2-muted)', fontSize: '0.78rem' }}>
+                {lessons.length} leçon{lessons.length > 1 ? 's' : ''}
+              </span>
+            </div>
+
+            {lessons.length === 0 ? (
+              <p className="nl-notice">
+                <BookOpen size={16} aria-hidden="true" />
+                Les leçons de ce parcours arrivent bientôt.
+              </p>
+            ) : (
+              <ol className="nl-lessons">
+                {lessons.map((lesson, index) => {
+                  const done = completedIds.has(lesson.id);
+                  const isNext = enrolled && nextLesson?.id === lesson.id;
+                  const stateClass = done
+                    ? ' nl-lesson-row--done'
+                    : isNext
+                      ? ' nl-lesson-row--next'
+                      : '';
+
+                  return (
+                    <li
+                      className={`nl-lesson-row${stateClass}`}
+                      key={lesson.id}
+                    >
+                      <span className="nl-lesson-row__num" aria-hidden="true">
+                        {done ? <CheckCircle2 size={15} /> : index + 1}
+                      </span>
+                      <div className="nl-lesson-row__body">
+                        <b>{lesson.title}</b>
+                        <small>
+                          Leçon {index + 1} · ~{5 + index * 2} min
+                        </small>
+                      </div>
+                      {enrolled ? (
+                        <Link
+                          className="nl-lesson-row__state"
+                          href={`/courses/${slug}/${lesson.slug}`}
+                        >
+                          {done ? 'Revoir' : isNext ? 'Commencer →' : 'Ouvrir →'}
+                        </Link>
+                      ) : profile ? (
+                        <span className="nl-lesson-row__state">
+                          <Lock size={13} aria-hidden="true" /> Inscription
+                        </span>
+                      ) : (
+                        <Link
+                          className="nl-lesson-row__state"
+                          href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`}
+                        >
+                          Se connecter
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </section>
+
+          {enrolled && assessments.length > 0 ? (
+            <section className="nl-panel" aria-labelledby="quiz-title">
+              <div className="nl-panel__head">
+                <h2 id="quiz-title">
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                    }}
+                  >
+                    <ClipboardCheck size={17} aria-hidden="true" />
+                    Quiz final
+                  </span>
+                </h2>
+              </div>
+              {assessments.map((assessment) => (
+                <div key={assessment.id}>
+                  <h3
+                    style={{
+                      margin: '0 0 0.35rem',
+                      fontFamily: 'var(--nl2-display)',
+                      fontSize: '1rem',
+                    }}
+                  >
+                    {assessment.title}
+                  </h3>
+                  <QuizRunner assessment={assessment} courseSlug={slug} />
+                </div>
+              ))}
+            </section>
+          ) : null}
+        </div>
+
+        <aside className="nl-dash__col">
+          <section className="nl-panel" aria-labelledby="progress-title">
+            <div className="nl-panel__head">
+              <h2 id="progress-title">Ton avancement</h2>
+            </div>
+            <div className="nl-xp">
+              <div
+                className="nl-xp__bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-label="Progression dans le cours"
+              >
+                <div className="nl-xp__fill" style={{ width: `${percent}%` }} />
+              </div>
+              <div className="nl-xp__labels">
+                <span>
+                  {completedCount}/{lessons.length} leçons
+                </span>
+                <span>{percent} %</span>
+              </div>
+            </div>
+
+            <ul
+              style={{
+                display: 'grid',
+                gap: '0.55rem',
+                margin: '1.2rem 0 0',
+                padding: 0,
+                listStyle: 'none',
+                color: 'var(--nl2-steel)',
+                fontSize: '0.82rem',
+              }}
+            >
+              <li style={{ display: 'flex', gap: '0.5rem' }}>
+                <Clock size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
+                Environ {Math.max(1, Math.round(lessons.length * 0.4))} h de contenu
+              </li>
+              <li style={{ display: 'flex', gap: '0.5rem' }}>
+                <ClipboardCheck
+                  size={15}
+                  aria-hidden="true"
+                  style={{ flexShrink: 0 }}
+                />
+                {assessments.length} quiz auto-corrigé
+                {assessments.length > 1 ? 's' : ''}
+              </li>
+              <li style={{ display: 'flex', gap: '0.5rem' }}>
+                <BookOpen size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
+                10 XP par leçon terminée
+              </li>
+            </ul>
+          </section>
+
+          {!enrolled && profile?.role === 'STUDENT' ? (
+            <section className="nl-panel">
+              <div className="nl-panel__head">
+                <h2>Prêt à commencer ?</h2>
+              </div>
+              <p
+                style={{
+                  margin: '0 0 1rem',
+                  color: 'var(--nl2-steel)',
+                  fontSize: '0.85rem',
+                  lineHeight: 1.6,
+                }}
+              >
+                L’inscription est gratuite et immédiate. Tu débloques toutes les
+                leçons et le quiz de ce parcours.
+              </p>
+              <EnrollButton courseId={course.id} label="Rejoindre ce parcours" />
+            </section>
+          ) : null}
+        </aside>
+      </div>
+    </div>
+  );
+
+  if (profile) {
+    return (
+      <main className="nl-app">
+        <AppHeader
+          displayName={profile.display_name}
+          role={profile.role}
+          active="courses"
+        />
+        {content}
+      </main>
+    );
+  }
+
+  return (
+    <main className="nl-app">
+      <Navbar />
+      {content}
+      <Footer />
     </main>
   );
 }

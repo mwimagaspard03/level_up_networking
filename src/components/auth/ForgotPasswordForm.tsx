@@ -37,23 +37,45 @@ export default function ForgotPasswordForm() {
 
   return (
     <>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        <label htmlFor="recovery-email">Adresse e-mail</label>
-        <input
-          className="auth-input"
-          id="recovery-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          maxLength={254}
-        />
-        {message ? <p className="auth-message" role="status">{message}</p> : null}
-        <button className="button button--primary auth-submit" type="submit" disabled={pending}>
+      <form className="nl-form" onSubmit={handleSubmit}>
+        <div className="nl-field">
+          <label className="nl-label" htmlFor="recovery-email">
+            Adresse e-mail
+          </label>
+          <input
+            className="nl-input"
+            id="recovery-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="toi@exemple.com"
+            required
+            maxLength={254}
+            disabled={pending}
+          />
+        </div>
+
+        {message ? (
+          <p className="nl-message nl-message--info" role="status">
+            {message}
+          </p>
+        ) : null}
+
+        <button
+          className="nl-btn nl-btn--primary nl-btn--lg nl-form__submit"
+          type="submit"
+          disabled={pending}
+        >
           {pending ? 'Envoi…' : 'Demander les instructions'}
         </button>
       </form>
-      <p className="auth-secondary-link"><Link href="/login">Retour à la connexion</Link></p>
+
+      <div className="nl-auth__links">
+        <Link href="/login">Retour à la connexion</Link>
+        <span>
+          Pas de compte ? <Link href="/signup">S’inscrire</Link>
+        </span>
+      </div>
     </>
   );
 }

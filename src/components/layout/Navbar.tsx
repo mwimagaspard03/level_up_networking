@@ -1,53 +1,55 @@
 import Link from "next/link";
+import { ArrowUpRight, Menu } from "lucide-react";
 import BrandName from "../branding/BrandName";
-import Container from "../ui/Container";
 
 const navigation = [
-  ["Accueil", "#accueil"],
-  ["Nos cours", "#cours"],
-  ["Domaines", "#domaines"],
-  ["À propos", "#apropos"],
-] as const;
+  { href: "/#parcours", label: "Parcours" },
+  { href: "/courses", label: "Cours" },
+  { href: "/#comment", label: "Comment ça marche" },
+  { href: "/#faq", label: "FAQ" },
+];
 
 export default function Navbar() {
   return (
-    <header className="site-header">
-      <Container className="nav-inner">
+    <header className="nl-nav">
+      <div className="nl-container nl-nav__inner">
         <BrandName />
 
-        <nav className="nav-links" aria-label="Navigation principale">
-          {navigation.map(([label, href]) => (
-            <Link href={href} key={href}>
-              {label}
+        <nav className="nl-nav__links" aria-label="Navigation principale">
+          {navigation.map((item) => (
+            <Link href={item.href} key={item.href}>
+              {item.label}
             </Link>
           ))}
         </nav>
 
-        <Link className="button button--small button--secondary nav-cta" href="/login">
-          Connexion <span aria-hidden="true">↗</span>
-        </Link>
+        <div className="nl-nav__actions">
+          <Link className="nl-btn nl-btn--ghost nl-btn--sm" href="/login">
+            Connexion
+          </Link>
+          <Link className="nl-btn nl-btn--primary nl-btn--sm" href="/signup">
+            Commencer
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
 
-        <details className="mobile-menu">
-          <summary className="mobile-menu__toggle">
-            <span>Menu</span>
-            <span className="mobile-menu__icon" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
+        <details className="nl-mobile">
+          <summary aria-label="Ouvrir le menu">
+            <Menu size={20} aria-hidden="true" />
           </summary>
-          <nav className="mobile-menu__panel" aria-label="Navigation mobile">
-            {navigation.map(([label, href]) => (
-              <Link href={href} key={href}>
-                {label}
+          <nav className="nl-mobile__panel" aria-label="Navigation mobile">
+            {navigation.map((item) => (
+              <Link href={item.href} key={item.href}>
+                {item.label}
               </Link>
             ))}
-            <Link className="mobile-menu__login" href="/login">
-              Connexion <span aria-hidden="true">↗</span>
+            <Link href="/login">Connexion</Link>
+            <Link className="nl-btn nl-btn--primary nl-btn--sm" href="/signup">
+              Commencer
             </Link>
           </nav>
         </details>
-      </Container>
+      </div>
     </header>
   );
 }

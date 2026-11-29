@@ -1,0 +1,286 @@
+/* ==========================================================================
+   NETWORKING LEVEL UP — Écrans d'authentification V2
+   ========================================================================== */
+
+.nl-auth {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 1fr 1fr;
+  background: var(--nl2-bg);
+  color: var(--nl2-ice);
+  font-family: var(--nl2-font);
+}
+
+/* ---------- Panneau de marque ---------- */
+
+.nl-auth__brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+  border-right: 1px solid var(--nl2-border);
+  padding: clamp(2rem, 5vw, 4rem);
+  background:
+    radial-gradient(70% 60% at 10% 0%, rgb(76 158 235 / 18%), transparent 65%),
+    radial-gradient(60% 50% at 90% 100%, rgb(232 189 99 / 12%), transparent 65%),
+    linear-gradient(160deg, #0c1728, #060b14);
+}
+
+.nl-auth__brand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(148 163 184 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 5%) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(70% 60% at 50% 30%, #000 0%, transparent 75%);
+  pointer-events: none;
+}
+
+.nl-auth__brand > * {
+  position: relative;
+  z-index: 1;
+}
+
+.nl-auth__pitch h2 {
+  max-width: 18ch;
+  margin: 1rem 0 0;
+  font-family: var(--nl2-display);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.nl-auth__pitch h2 em {
+  color: var(--nl2-gold);
+  font-style: normal;
+}
+
+.nl-auth__pitch p {
+  max-width: 42ch;
+  margin: 1rem 0 0;
+  color: var(--nl2-steel);
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.nl-auth__features {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nl-auth__features li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #c7d3e2;
+  font-size: 0.88rem;
+}
+
+.nl-auth__features span {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  background: rgb(76 158 235 / 12%);
+  color: var(--nl2-blue-2);
+}
+
+.nl-auth__brand-note {
+  color: var(--nl2-muted);
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Zone formulaire ---------- */
+
+.nl-auth__main {
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 5vw, 4rem) 1.5rem;
+}
+
+.nl-auth__card {
+  width: min(420px, 100%);
+}
+
+.nl-auth__back {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1.6rem;
+  color: var(--nl2-muted);
+  font-size: 0.8rem;
+  transition: color 160ms var(--nl2-ease);
+}
+
+.nl-auth__back:hover {
+  color: var(--nl2-ice);
+}
+
+.nl-auth__card h1 {
+  margin: 0.8rem 0 0;
+  font-family: var(--nl2-display);
+  font-size: clamp(1.9rem, 3vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.nl-auth__desc {
+  margin: 0.7rem 0 1.6rem;
+  color: var(--nl2-steel);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* ---------- Formulaires ---------- */
+
+.nl-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.nl-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.nl-label {
+  color: #c7d3e2;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.nl-input {
+  width: 100%;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 11px;
+  padding: 0.78rem 0.9rem;
+  background: rgb(10 18 32 / 80%);
+  color: var(--nl2-ice);
+  font-family: var(--nl2-font);
+  font-size: 0.92rem;
+  transition: border-color 160ms var(--nl2-ease), box-shadow 160ms var(--nl2-ease);
+}
+
+.nl-input::placeholder {
+  color: var(--nl2-muted);
+}
+
+.nl-input:focus {
+  outline: none;
+  border-color: var(--nl2-gold);
+  box-shadow: 0 0 0 3px rgb(232 189 99 / 14%);
+}
+
+.nl-input:disabled {
+  opacity: 0.6;
+}
+
+.nl-hint {
+  color: var(--nl2-muted);
+  font-size: 0.72rem;
+}
+
+.nl-form__submit {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+
+.nl-message {
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.nl-message--error {
+  border: 1px solid rgb(255 123 123 / 28%);
+  background: rgb(255 123 123 / 8%);
+  color: #ffb4b4;
+}
+
+.nl-message--success {
+  border: 1px solid rgb(61 214 140 / 28%);
+  background: rgb(61 214 140 / 8%);
+  color: #8ff0c2;
+}
+
+.nl-message--info {
+  border: 1px solid var(--nl2-border-2);
+  background: rgb(148 163 184 / 6%);
+  color: var(--nl2-steel);
+}
+
+.nl-auth__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  color: var(--nl2-muted);
+  font-size: 0.82rem;
+}
+
+.nl-auth__links a {
+  color: var(--nl2-gold);
+  font-weight: 600;
+}
+
+.nl-auth__links a:hover {
+  color: var(--nl2-gold-2);
+}
+
+.nl-auth__divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1.4rem 0;
+  color: var(--nl2-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nl-auth__divider::before,
+.nl-auth__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--nl2-border);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .nl-auth {
+    grid-template-columns: 1fr;
+  }
+
+  .nl-auth__brand {
+    border-right: none;
+    border-bottom: 1px solid var(--nl2-border);
+    padding: 1.1rem 1.25rem;
+  }
+
+  .nl-auth__pitch,
+  .nl-auth__brand-note {
+    display: none;
+  }
+
+  .nl-auth__main {
+    padding-block: 2.5rem;
+  }
+}

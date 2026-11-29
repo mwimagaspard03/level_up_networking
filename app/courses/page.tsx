@@ -1,74 +1,163 @@
 import Link from 'next/link';
-import RouteHeader from '@/src/components/layout/RouteHeader';
-import Container from '@/src/components/ui/Container';
+import AppHeader from '@/src/components/dashboard/AppHeader';
+import Navbar from '@/src/components/layout/Navbar';
+import Footer from '@/src/components/layout/Footer';
+import CourseExplorer from '@/src/components/courses/CourseExplorer';
+import type { CourseCardData } from '@/src/components/courses/CourseCard';
+import { getRequestIdentity } from '@/src/lib/auth/server';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
-const categoryLabels: Record<string, string> = {
-  networking_fundamentals: 'Fondamentaux réseau',
-  ipv4_subnetting: 'IPv4 et subnetting',
-  ipv6: 'IPv6',
-  switching: 'Commutation',
-  routing: 'Routage',
-  packet_tracer: 'Packet Tracer',
-};
-
-type Course = {
-  id: string;
-  title: string;
-  slug: string;
-  description: string | null;
-  category: string;
+export const metadata = {
+  title: 'Catalogue des cours — NETWORKING LEVEL UP',
+  description:
+    'Parcours guidés en réseaux informatiques : fondamentaux, IPv4, subnetting, Packet Tracer. Cours et quiz gratuits.',
 };
 
 export default async function CoursesPage() {
-  let courses: Course[] = [];
+  let courses: CourseCardData[] = [];
   let unavailable = false;
+  let profile: { id: string; display_name: string | null; role: 'OWNER' | 'ADMIN' | 'STUDENT' } | null =
+    null;
+  let enrolledIds: string[] = [];
+
+  try {
+    const identity = await getRequestIdentity();
+    profile = identity.profile;
+  } catch {
+    profile = null;
+  }
 
   try {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase
       .from('courses')
-      .select('id, title, slug, description, category')
+      .select('id,title,slug,description,category')
       .eq('status', 'published')
       .order('created_at', { ascending: false });
-    if (error) unavailable = true;
-    else courses = (data ?? []) as Course[];
+
+    if (error) {
+      unavailable = true;
+    } else {
+      const rows = (data ?? []) as Array<Omit<CourseCardData, 'lessonCount'>>;
+      const ids = rows.map((row) => row.id);
+
+      // Leçons publiées, regroupées par cours (compteurs + progression).
+      const lessonsByCourse = new Map<string, string[]>();
+      if (ids.length > 0) {
+        const { data: lessons } = await supabase
+          .from('lessons')
+          .select('id,course_id')
+          .in('course_id', ids)
+          .eq('status', 'published');
+        for (const lesson of (lessons ?? []) as Array<{
+          id: string;
+          course_id: string;
+        }>) {
+          const list = lessonsByCourse.get(lesson.course_id) ?? [];
+          list.push(lesson.id);
+          lessonsByCourse.set(lesson.course_id, list);
+        }
+      }
+
+      let completed = new Set<string>();
+      if (profile) {
+        const { data: progress } = await supabase
+          .from('lesson_progress')
+          .select('lesson_id,completed_at')
+          .eq('user_id', profile.id);
+        completed = new Set(
+          ((progress ?? []) as Array<{
+            lesson_id: string;
+            completed_at: string | null;
+          }>)
+            .filter((row) => row.completed_at)
+            .map((row) => row.lesson_id),
+        );
+
+        const { data: enrollments } = await supabase
+          .from('enrollments')
+          .select('course_id')
+          .eq('user_id', profile.id);
+        enrolledIds = ((enrollments ?? []) as Array<{ course_id: string }>).map(
+          (row) => row.course_id,
+        );
+      }
+
+      courses = rows.map((row) => {
+        const lessonIds = lessonsByCourse.get(row.id) ?? [];
+        return {
+          ...row,
+          lessonCount: lessonIds.length,
+          completedCount: lessonIds.filter((id) => completed.has(id)).length,
+        };
+      });
+    }
   } catch {
     unavailable = true;
   }
 
-  return (
-    <>
-      <RouteHeader />
-      <main className="route-main">
-        <Container>
-          <p className="eyebrow">CATALOGUE PUBLIC</p>
-          <h1 className="route-title">Cours de réseaux informatiques</h1>
-          <p className="route-lead">Des parcours accessibles et pratiques, toujours 100 % gratuits.</p>
-          {unavailable ? (
-            <section className="route-notice" role="status"><h2>Catalogue temporairement indisponible</h2><p>Le catalogue n’est pas encore configuré. Revenez bientôt.</p></section>
-          ) : courses.length === 0 ? (
-            <section className="route-notice" role="status"><h2>Les premiers cours arrivent</h2><p>Aucun cours publié n’est disponible pour le moment.</p></section>
-          ) : (
-            <div className="course-catalog-grid">
-              {courses.map((course) => (
-                <article className="course-card" key={course.id}>
-                  <div className="course-visual"><span className="course-code">NETWORK / COURSE</span><b>{categoryLabels[course.category] ?? 'Réseaux informatiques'}</b><i aria-hidden="true">⌁</i></div>
-                  <div className="course-content">
-                    <small>{categoryLabels[course.category] ?? 'RÉSEAUX'}</small>
-                    <h2>{course.title}</h2>
-                    <p>{course.description || 'Un parcours pour développer vos compétences réseau.'}</p>
-                    <Link className="text-link" href={`/courses/${course.slug}`}>Découvrir le parcours <span aria-hidden="true">→</span></Link>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-          <p className="route-back-link"><Link href="/">Retour à l’accueil</Link></p>
-        </Container>
+  const body = (
+    <div className="nl-container nl-app__main">
+      <div className="nl-page-head">
+        <div>
+          <span className="nl-eyebrow">Catalogue</span>
+          <h1>Cours de réseaux informatiques</h1>
+          <p>
+            Des parcours guidés, courts et pratiques. Chaque cours se termine par
+            un quiz corrigé immédiatement pour valider tes acquis.
+          </p>
+        </div>
+        {!profile ? (
+          <div className="nl-page-head__actions">
+            <Link className="nl-btn nl-btn--primary" href="/signup">
+              Créer mon compte gratuit
+            </Link>
+          </div>
+        ) : null}
+      </div>
+
+      {unavailable ? (
+        <div className="nl-empty">
+          <h2>Catalogue temporairement indisponible</h2>
+          <p>
+            La connexion à la base de données n’est pas configurée sur cet
+            environnement. Réessaie plus tard.
+          </p>
+        </div>
+      ) : courses.length === 0 ? (
+        <div className="nl-empty">
+          <h2>Les premiers cours arrivent</h2>
+          <p>
+            Aucun cours publié pour le moment. Les parcours fondamentaux seront
+            disponibles très bientôt.
+          </p>
+        </div>
+      ) : (
+        <CourseExplorer courses={courses} enrolledIds={enrolledIds} />
+      )}
+    </div>
+  );
+
+  if (profile) {
+    return (
+      <main className="nl-app">
+        <AppHeader
+          displayName={profile.display_name}
+          role={profile.role}
+          active="courses"
+        />
+        {body}
       </main>
-    </>
+    );
+  }
+
+  return (
+    <main className="nl-app">
+      <Navbar />
+      {body}
+      <Footer />
+    </main>
   );
 }

@@ -1,5 +1,34 @@
-import Container from '@/src/components/ui/Container';
+import AppHeader from '@/src/components/dashboard/AppHeader';
 import ManagementPanel from '@/src/components/dashboard/ManagementPanel';
 import { requireRole } from '@/src/lib/auth/guards';
-export const dynamic='force-dynamic';
-export default async function ManagementPage(){const {profile}=await requireRole(['OWNER','ADMIN']);return <main className="route-main"><Container><p className="eyebrow">ESPACE {profile.role}</p><h1 className="route-title">Centre de gestion</h1><p className="route-lead">Administration des membres et des formations.</p><ManagementPanel role={profile.role}/></Container></main>}
+
+export const dynamic = 'force-dynamic';
+
+export default async function ManagementPage() {
+  const { profile } = await requireRole(['OWNER', 'ADMIN']);
+
+  return (
+    <main className="nl-app">
+      <AppHeader
+        displayName={profile.display_name}
+        role={profile.role}
+        active="management"
+      />
+
+      <div className="nl-container nl-app__main">
+        <div className="nl-page-head">
+          <div>
+            <span className="nl-eyebrow">Administration</span>
+            <h1>Centre de gestion</h1>
+            <p>
+              Gère les membres, les cours, les leçons et les évaluations de la
+              plateforme.
+            </p>
+          </div>
+        </div>
+
+        <ManagementPanel role={profile.role} />
+      </div>
+    </main>
+  );
+}

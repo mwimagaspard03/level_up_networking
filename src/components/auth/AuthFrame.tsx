@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
-import Link from 'next/link';
-import BrandName from '@/src/components/branding/BrandName';
-import Container from '@/src/components/ui/Container';
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowLeft, BadgeCheck, Flame, Trophy, Zap } from "lucide-react";
+import BrandName from "@/src/components/branding/BrandName";
 
 type AuthFrameProps = {
   eyebrow: string;
@@ -10,6 +10,13 @@ type AuthFrameProps = {
   children: ReactNode;
 };
 
+const features = [
+  { icon: Zap, label: "XP et niveaux à chaque leçon" },
+  { icon: Trophy, label: "Badges à débloquer" },
+  { icon: Flame, label: "Séries de régularité" },
+  { icon: BadgeCheck, label: "Quiz corrigés instantanément" },
+];
+
 export default function AuthFrame({
   eyebrow,
   title,
@@ -17,33 +24,54 @@ export default function AuthFrame({
   children,
 }: AuthFrameProps) {
   return (
-    <div className="auth-page">
-      <header className="auth-site-header">
-        <Container className="auth-site-header__inner">
-          <BrandName />
-          <Link className="button button--ghost button--small" href="/">
+    <div className="nl-auth">
+      <aside className="nl-auth__brand">
+        <BrandName />
+
+        <div className="nl-auth__pitch">
+          <span className="nl-eyebrow">Plateforme d’apprentissage</span>
+          <h2>
+            Passe au <em>niveau supérieur</em>, une leçon à la fois.
+          </h2>
+          <p>
+            Des parcours guidés en réseaux informatiques, des quiz corrigés
+            immédiatement et une progression qui se voit.
+          </p>
+
+          <ul className="nl-auth__features">
+            {features.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <li key={feature.label}>
+                  <span aria-hidden="true">
+                    <Icon size={15} />
+                  </span>
+                  {feature.label}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <p className="nl-auth__brand-note">
+          100 % gratuit · Sans publicité · Apprends à ton rythme
+        </p>
+      </aside>
+
+      <main className="nl-auth__main">
+        <div className="nl-auth__card">
+          <Link className="nl-auth__back" href="/">
+            <ArrowLeft size={15} aria-hidden="true" />
             Retour à l’accueil
           </Link>
-        </Container>
-      </header>
-      <main className="auth-main">
-        <Container className="auth-main__inner">
-          <section className="auth-card" aria-labelledby="auth-title">
-            <p className="eyebrow">{eyebrow}</p>
-            <h1 id="auth-title">{title}</h1>
-            <p className="auth-card__description">{description}</p>
-            {children}
-          </section>
-        </Container>
+
+          <span className="nl-eyebrow">{eyebrow}</span>
+          <h1>{title}</h1>
+          <p className="nl-auth__desc">{description}</p>
+
+          {children}
+        </div>
       </main>
-      <footer className="auth-footer">
-        <Container className="auth-footer__inner">
-          <span>LEARN · CONNECT · BUILD · GROW</span>
-          <Link className="text-link" href="/courses">
-            Parcourir le catalogue <span aria-hidden="true">→</span>
-          </Link>
-        </Container>
-      </footer>
     </div>
   );
 }

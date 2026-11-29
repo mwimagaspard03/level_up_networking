@@ -53,35 +53,56 @@ export default function PasswordUpdateForm({ flow }: PasswordUpdateFormProps) {
   }
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
-      <label htmlFor="new-password">Nouveau mot de passe</label>
-      <input
-        className="auth-input"
-        id="new-password"
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        minLength={12}
-        maxLength={128}
-        required
-      />
-      <label htmlFor="password-confirmation">Confirmer le mot de passe</label>
-      <input
-        className="auth-input"
-        id="password-confirmation"
-        name="password-confirmation"
-        type="password"
-        autoComplete="new-password"
-        minLength={12}
-        maxLength={128}
-        required
-      />
+    <form className="nl-form" onSubmit={handleSubmit}>
+      <div className="nl-field">
+        <label className="nl-label" htmlFor="new-password">
+          Nouveau mot de passe
+        </label>
+        <input
+          className="nl-input"
+          id="new-password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          minLength={12}
+          maxLength={128}
+          required
+          disabled={pending}
+        />
+        <span className="nl-hint">12 caractères minimum.</span>
+      </div>
+
+      <div className="nl-field">
+        <label className="nl-label" htmlFor="password-confirmation">
+          Confirmer le mot de passe
+        </label>
+        <input
+          className="nl-input"
+          id="password-confirmation"
+          name="password-confirmation"
+          type="password"
+          autoComplete="new-password"
+          minLength={12}
+          maxLength={128}
+          required
+          disabled={pending}
+        />
+      </div>
+
       {message ? (
-        <p className={`auth-message${success ? ' auth-message--success' : ' auth-message--error'}`} role={success ? 'status' : 'alert'}>
+        <p
+          className={`nl-message ${success ? 'nl-message--success' : 'nl-message--error'}`}
+          role={success ? 'status' : 'alert'}
+        >
           {message}
         </p>
       ) : null}
-      <button className="button button--primary auth-submit" type="submit" disabled={pending}>
+
+      <button
+        className="nl-btn nl-btn--primary nl-btn--lg nl-form__submit"
+        type="submit"
+        disabled={pending}
+      >
         {pending
           ? 'Enregistrement…'
           : flow === 'invitation'
