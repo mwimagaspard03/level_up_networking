@@ -102,9 +102,11 @@ test('staff grading changes only manual score and feedback', async () => {
 
 test('catalog and management interfaces reach course, lesson and assessment workflows', async () => {
   const catalog = await source('app/courses/page.tsx');
+  const courseCard = await source('src/components/courses/CourseCard.tsx');
   const lessons = await source('src/components/dashboard/LessonManager.tsx');
   const assessmentManager = await source('src/components/dashboard/AssessmentManager.tsx');
-  assert.match(catalog, /href=\{`\/courses\/\$\{course\.slug\}`\}/);
+  assert.match(catalog, /CourseExplorer/);
+  assert.match(courseCard, /\/courses\/\$\{course\.slug\}/);
   assert.match(lessons, /'POST'/);
   assert.match(lessons, /'PATCH'/);
   assert.match(lessons, /'DELETE'/);

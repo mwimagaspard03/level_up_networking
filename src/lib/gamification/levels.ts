@@ -8,13 +8,13 @@ export const XP_PERFECT_QUIZ = 35;
 export const XP_PASSED_QUIZ = 20;
 
 export function levelForXp(xp: number): number {
-  const safe = Math.max(0, Math.floor(xp));
+  const safe = Number.isFinite(xp) ? Math.max(0, Math.floor(xp)) : 0;
   return Math.max(1, Math.floor((1 + Math.sqrt(1 + (8 * safe) / 100)) / 2));
 }
 
 /** XP total nécessaire pour atteindre le début d'un niveau. */
 export function xpForLevel(level: number): number {
-  const safe = Math.max(1, Math.floor(level));
+  const safe = Number.isFinite(level) ? Math.max(1, Math.floor(level)) : 1;
   return (100 * safe * (safe - 1)) / 2;
 }
 
@@ -30,7 +30,7 @@ export type LevelProgress = {
 };
 
 export function getLevelProgress(xp: number): LevelProgress {
-  const safeXp = Math.max(0, Math.floor(xp));
+  const safeXp = Number.isFinite(xp) ? Math.max(0, Math.floor(xp)) : 0;
   const level = levelForXp(safeXp);
   const currentLevelXp = xpForLevel(level);
   const nextLevelXp = xpForLevel(level + 1);

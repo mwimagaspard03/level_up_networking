@@ -104,7 +104,8 @@ test('password change separates authenticated account, recovery and invitation f
   const recoveryPage = await source('app/reset-password/page.tsx');
   const invitationPage = await source('app/auth/complete-account/page.tsx');
   const accountPage = await source('app/account/security/page.tsx');
-  const dashboard = await source('app/dashboard/page.tsx');
+  const dashboardPage = await source('app/dashboard/page.tsx');
+  const dashboardView = await source('src/components/dashboard/DashboardView.tsx');
   const form = await source('src/components/auth/PasswordUpdateForm.tsx');
 
   assert.match(update, /hasSameOrigin\(request\)/);
@@ -121,7 +122,8 @@ test('password change separates authenticated account, recovery and invitation f
   assert.match(invitationPage, /verifyPasswordFlowToken\(flowToken, 'invitation', profile\.id\)/);
   assert.match(accountPage, /getRequestIdentity\(\)/);
   assert.match(accountPage, /PasswordUpdateForm flow="account"/);
-  assert.match(dashboard, /href="\/account\/security"/);
+  assert.match(dashboardPage, /DashboardView/);
+  assert.match(dashboardView, /href="\/account\/security"/);
   assert.match(form, /JSON\.stringify\(\{ password, flow \}\)/);
 });
 
