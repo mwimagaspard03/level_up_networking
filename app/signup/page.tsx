@@ -2,7 +2,7 @@ import AuthFrame from '@/src/components/auth/AuthFrame';
 import SignupForm from '@/src/components/auth/SignupForm';
 
 export const metadata = {
-  title: 'Créer un compte — NETWORKING LEVEL UP',
+  title: 'Créer un compte',
 };
 
 export default function SignupPage() {

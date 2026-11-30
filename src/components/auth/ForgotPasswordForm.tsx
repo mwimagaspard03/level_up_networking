@@ -48,7 +48,7 @@ export default function ForgotPasswordForm() {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="toi@exemple.com"
+            placeholder="mupilagaspard1@gmail.com"
             required
             maxLength={254}
             disabled={pending}

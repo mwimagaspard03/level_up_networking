@@ -78,7 +78,7 @@ export default function Hero() {
                   M
                 </span>
                 <div>
-                  <strong>Bonjour, Michael</strong>
+                  <strong>Bonjour, Gaspard</strong>
                   <small>Parcours Fondamentaux réseau</small>
                 </div>
               </div>

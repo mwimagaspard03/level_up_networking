@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BrandName from "../branding/BrandName";
+import CreatorPhoto from "./CreatorPhoto";
 
 export default function Footer() {
   return (
@@ -67,6 +68,37 @@ export default function Footer() {
                 </span>
               </li>
             </ul>
+          </div>
+        </div>
+
+        <div className="nl-footer__creator">
+          <div className="nl-footer__creator-id">
+            <CreatorPhoto className="nl-footer__creator-photo" variant="footer" />
+            <div>
+              <strong>Mwima Mupila Gaspard</strong>
+              <span>
+                Cisco Networking Technician Support · Cisco Junior Analyst
+                CyberSecurity · Développeur web &amp; mobile
+              </span>
+            </div>
+          </div>
+          <p className="nl-footer__creator-bio">
+            Passionné par les réseaux et la cybersécurité, je crée cette
+            plateforme pour rendre le savoir technique clair, concret et
+            accessible — une leçon à la fois.
+          </p>
+          <div className="nl-footer__creator-links">
+            <a href="mailto:mupilagaspard1@gmail.com">mupilagaspard1@gmail.com</a>
+            <a href="https://wa.me/243831857841" target="_blank" rel="noreferrer noopener">
+              WhatsApp
+            </a>
+            <a
+              href="https://web.facebook.com/GaspardMwimaMupilaSn"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Facebook
+            </a>
           </div>
         </div>
 

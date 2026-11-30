@@ -1,4 +1,5 @@
 import { Check, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
+import CreatorAbout from "@/src/components/layout/CreatorAbout";
 
 const principles = [
   "Des ressources accessibles gratuitement",
@@ -76,6 +77,10 @@ export default function AboutPlatform() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="nl-container" style={{ marginTop: "1.4rem" }}>
+        <CreatorAbout />
       </div>
     </section>
   );

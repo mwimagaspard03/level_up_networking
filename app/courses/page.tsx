@@ -10,7 +10,7 @@ import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Catalogue des cours — NETWORKING LEVEL UP',
+  title: 'Catalogue des cours',
   description:
     'Parcours guidés en réseaux informatiques : fondamentaux, IPv4, subnetting, Packet Tracer. Cours et quiz gratuits.',
 };
