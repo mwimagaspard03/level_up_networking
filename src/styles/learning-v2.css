@@ -1201,6 +1201,23 @@
   border-bottom: 1px solid var(--nl2-border);
 }
 
+/* La règle globale `.management-row > div` (plus spécifique) forçait les
+   actions en grille verticale : on rétablit une rangée d'actions lisible. */
+.nl-app .management-row > .management-row__actions,
+.nl-app .management-form > .management-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.nl-app .management-row > .management-row__actions .button,
+.nl-app .management-form > .management-row__actions .button {
+  width: auto;
+  white-space: nowrap;
+}
+
 .nl-app .management-row b {
   color: var(--nl2-ice);
   font-weight: 600;
