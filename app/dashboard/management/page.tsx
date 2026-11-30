@@ -1,11 +1,17 @@
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import ManagementPanel from '@/src/components/dashboard/ManagementPanel';
+import BadgeManager from '@/src/components/dashboard/BadgeManager';
 import { requireRole } from '@/src/lib/auth/guards';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ManagementPage() {
-  const { profile } = await requireRole(['OWNER', 'ADMIN']);
+  const { client, profile } = await requireRole(['OWNER', 'ADMIN']);
+
+  const { data: badges } = await client
+    .from('badges')
+    .select('id,slug,name,description,icon,xp_reward')
+    .order('name');
 
   return (
     <main className="nl-app">
@@ -28,6 +34,7 @@ export default async function ManagementPage() {
         </div>
 
         <ManagementPanel role={profile.role} />
+        <BadgeManager initial={badges ?? []} />
       </div>
     </main>
   );

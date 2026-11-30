@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { renderMarkdown } from '@/src/lib/markdown';
 
 type Lesson = { id: string; title: string; slug: string; content: string; status: 'draft' | 'published'; sort_order: number };
 
@@ -149,7 +150,25 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
         <h3>{editingId ? 'Modifier la leçon' : 'Ajouter une leçon'}</h3>
         <label>Titre<input required maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         <label>Slug<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={160} value={slug} onChange={(event) => setSlug(event.target.value)} /></label>
-        <label>Contenu<textarea required maxLength={50000} value={content} onChange={(event) => setContent(event.target.value)} /></label>
+        <label>
+          Contenu (Markdown supporté)
+          <textarea
+            required
+            maxLength={50000}
+            value={content}
+            onChange={(event) => setContent(event.target.value)}
+          />
+        </label>
+        {content.trim() && (
+          <div style={{ marginTop: '0.4rem' }}>
+            <span style={{ fontSize: '0.78rem', color: 'var(--nl2-gold)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>
+              Aperçu en direct
+            </span>
+            <div className="nl-prose" style={{ marginTop: '0.3rem', padding: '0.8rem', border: '1px solid var(--nl2-border)', borderRadius: 'var(--nl2-radius-sm)', background: 'rgb(6 11 20 / 60%)', maxHeight: '18rem', overflowY: 'auto' }}>
+              {renderMarkdown(content)}
+            </div>
+          </div>
+        )}
         <div className="management-row__actions">
           <button className="button button--primary" disabled={busy}>{busy ? 'Enregistrement…' : editingId ? 'Enregistrer les modifications' : 'Créer la leçon'}</button>
           {editingId && <button className="button button--ghost" type="button" onClick={resetForm}>Annuler</button>}

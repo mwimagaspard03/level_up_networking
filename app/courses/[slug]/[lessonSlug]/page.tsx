@@ -11,6 +11,7 @@ import AppHeader from '@/src/components/dashboard/AppHeader';
 import LessonCompleteButton from '@/src/components/dashboard/LessonCompleteButton';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
+import { renderMarkdown } from '@/src/lib/markdown';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,11 +111,6 @@ export default async function LessonPage({
   const next = index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : null;
   const isDone = completedIds.has(lesson.id);
 
-  const paragraphs = (lesson.content ?? '')
-    .split(/\n{2,}/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean);
-
   return (
     <main className="nl-app">
       <AppHeader
@@ -139,10 +135,8 @@ export default async function LessonPage({
             </header>
 
             <div className="nl-prose">
-              {paragraphs.length > 0 ? (
-                paragraphs.map((paragraph, paragraphIndex) => (
-                  <p key={paragraphIndex}>{paragraph}</p>
-                ))
+              {lesson.content?.trim() ? (
+                renderMarkdown(lesson.content)
               ) : (
                 <p>Cette leçon n’a pas encore de contenu.</p>
               )}
