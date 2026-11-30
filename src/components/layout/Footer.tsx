@@ -72,8 +72,7 @@ export default function Footer() {
 
         <div className="nl-footer__bottom">
           <span>
-            © {new Date().getFullYear()} NETWORKING LEVEL UP · LEARN · CONNECT ·
-            BUILD · GROW
+            © {new Date().getFullYear()} NETWORKING LEVEL UP · Créé par <strong>Mwima Mupila Gaspard</strong> (Cisco Networking Technician & CyberSecurity Analyst)
           </span>
           <span>Fait pour les apprenants en réseaux.</span>
         </div>
