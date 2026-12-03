@@ -1,0 +1,116 @@
+{
+  "title": "Quiz — IPv4 et subnetting",
+  "instructions": "10 questions sur l’adressage IPv4, les masques, le découpage et les plages d’hôtes. Choisis la bonne réponse ou saisis la valeur attendue.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Quelle est l’écriture binaire de l’octet 172 ?",
+      "options": [
+        { "id": "a", "text": "10101010" },
+        { "id": "b", "text": "10101100" },
+        { "id": "c", "text": "11001010" },
+        { "id": "d", "text": "11101000" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Quel masque décimal correspond au préfixe /26 ?",
+      "options": [
+        { "id": "a", "text": "255.255.255.128" },
+        { "id": "b", "text": "255.255.255.192" },
+        { "id": "c", "text": "255.255.255.224" },
+        { "id": "d", "text": "255.255.255.240" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_answer",
+      "prompt": "Quelle est l’adresse de réseau de 192.168.1.130/26 ?"
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Combien d’hôtes utilisables contient un sous-réseau /27 ?",
+      "options": [
+        { "id": "a", "text": "14" },
+        { "id": "b", "text": "30" },
+        { "id": "c", "text": "32" },
+        { "id": "d", "text": "62" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "On découpe 10.0.0.0/8 en 16 sous-réseaux égaux. Quel est le nouveau préfixe ?",
+      "options": [
+        { "id": "a", "text": "/10" },
+        { "id": "b", "text": "/12" },
+        { "id": "c", "text": "/16" },
+        { "id": "d", "text": "/24" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Laquelle de ces adresses est privée ?",
+      "options": [
+        { "id": "a", "text": "172.32.0.10" },
+        { "id": "b", "text": "172.31.5.10" },
+        { "id": "c", "text": "11.0.0.10" },
+        { "id": "d", "text": "192.169.1.10" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_answer",
+      "prompt": "Combien de sous-réseaux /28 contient un /24 ? (donne le nombre)"
+    },
+    {
+      "id": "q8",
+      "type": "single_choice",
+      "prompt": "Un site a besoin de 300 adresses d’hôtes. Quel préfixe choisir au minimum ?",
+      "options": [
+        { "id": "a", "text": "/23" },
+        { "id": "b", "text": "/24" },
+        { "id": "c", "text": "/25" },
+        { "id": "d", "text": "/26" }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_answer",
+      "prompt": "Quel est le dernier hôte utilisable de 192.168.7.100/28 ?"
+    },
+    {
+      "id": "q10",
+      "type": "short_answer",
+      "prompt": "Combien d’hôtes utilisables contient un lien en /30 ? (donne le nombre)"
+    }
+  ],
+  "answers": {
+    "q1": "b",
+    "q2": "b",
+    "q3": "192.168.1.128",
+    "q4": "b",
+    "q5": "b",
+    "q6": "b",
+    "q7": "16",
+    "q8": "a",
+    "q9": "192.168.7.110",
+    "q10": "2"
+  },
+  "explanations": {
+    "q1": "172 = 128 + 32 + 8 + 4, soit 10101100. Les autres valeurs ne totalisent pas 172.",
+    "q2": "/26 = 24 bits pleins puis 2 bits à 1 dans le dernier octet : 11000000 = 192. Le masque est 255.255.255.192.",
+    "q3": "/26 découpe en blocs de 64. 130 tombe dans le bloc 128–191 : réseau 192.168.1.128, diffusion .191.",
+    "q4": "/27 laisse 5 bits hôte : 2^5 = 32 adresses, moins le réseau et la diffusion = 30 hôtes.",
+    "q5": "16 = 2^4, donc on emprunte 4 bits : 8 + 4 = /12. Chaque sous-réseau garde 20 bits hôte.",
+    "q6": "La plage privée est 172.16.0.0/12, soit 172.16 à 172.31. 172.32.0.10 est publique, 11.0.0.10 et 192.169.1.10 aussi.",
+    "q7": "Un /24 fait 256 adresses, un /28 en fait 16 : 256 / 16 = 16 sous-réseaux.",
+    "q8": "/24 ne donne que 254 hôtes, insuffisant. /23 donne 2^9 − 2 = 510 hôtes : c’est le plus petit préfixe qui couvre 300.",
+    "q9": "/28 → blocs de 16. 100 est dans 96–111 : réseau .96, diffusion .111, dernier hôte .110.",
+    "q10": "/30 = 4 adresses, moins le réseau et la diffusion = 2 hôtes, typiquement deux routeurs."
+  }
+}

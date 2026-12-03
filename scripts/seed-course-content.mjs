@@ -1,10 +1,14 @@
-// Publie le contenu du cours pilote (docs/content/fondamentaux-reseaux) en base.
-// Sauvegarde d'abord l'existant dans docs/content/backup/. Relancer est sans danger.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+// Publie les leçons d'un cours : node scripts/seed-course-content.mjs <course-slug>
+// Lit docs/content/<course-slug>/NN-<lesson-slug>.md, sauvegarde l'existant, puis met à jour.
+// Le quiz se publie par transaction SQL (contrainte de cohérence des clés), voir build-quiz-sql.mjs.
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+const courseSlug = process.argv[2];
+if (!courseSlug) throw new Error('Usage : node scripts/seed-course-content.mjs <course-slug>');
+
 const root = process.cwd();
-const contentDir = join(root, 'docs', 'content', 'fondamentaux-reseaux');
+const contentDir = join(root, 'docs', 'content', courseSlug);
 const backupDir = join(root, 'docs', 'content', 'backup');
 
 const env = Object.fromEntries(
@@ -34,75 +38,44 @@ async function rest(path, init = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-const lessons = [
-  ['quest-ce-qu-un-reseau', '01-quest-ce-qu-un-reseau.md'],
-  ['modele-osi', '02-modele-osi.md'],
-  ['tcp-ip-encapsulation', '03-tcp-ip-encapsulation.md'],
-  ['equipements-reseau', '04-equipements-reseau.md'],
-];
+const files = (await readdir(contentDir))
+  .filter((name) => /^\d+-.+\.md$/.test(name))
+  .sort();
+
+if (files.length === 0) throw new Error(`Aucune leçon dans ${contentDir}`);
+
+const course = (await rest(`courses?select=id,slug,title&slug=eq.${courseSlug}`))[0];
+if (!course) throw new Error(`Cours ${courseSlug} introuvable`);
+
+const slugs = files.map((name) => name.replace(/^\d+-/, '').replace(/\.md$/, ''));
+const current = await rest(
+  `lessons?select=id,slug,title,content&course_id=eq.${course.id}&slug=in.(${slugs.join(',')})`,
+);
+
+for (const slug of slugs) {
+  if (!current.some((lesson) => lesson.slug === slug)) {
+    throw new Error(`Leçon ${slug} absente du cours ${courseSlug}`);
+  }
+}
 
 await mkdir(backupDir, { recursive: true });
-
-const currentLessons = await rest(
-  `lessons?select=id,slug,title,content&slug=in.(${lessons.map(([slug]) => slug).join(',')})`,
-);
+const stamp = new Date().toISOString().slice(0, 10);
 await writeFile(
-  join(backupDir, `lessons-${new Date().toISOString().slice(0, 10)}.json`),
-  JSON.stringify(currentLessons, null, 2),
+  join(backupDir, `${courseSlug}-lessons-${stamp}.json`),
+  JSON.stringify(current, null, 2),
   'utf8',
 );
 
-const course = (await rest("courses?select=id,slug&slug=eq.fondamentaux-reseaux"))[0];
-if (!course) throw new Error('Cours fondamentaux-reseaux introuvable');
-
-const assessment = (
-  await rest(`assessments?select=*&course_id=eq.${course.id}`)
-)[0];
-if (!assessment) throw new Error('Quiz du cours introuvable');
-
-const currentKey = (
-  await rest(`assessment_answer_keys?select=*&assessment_id=eq.${assessment.id}`)
-)[0];
-await writeFile(
-  join(backupDir, `assessment-${new Date().toISOString().slice(0, 10)}.json`),
-  JSON.stringify({ assessment, answerKey: currentKey }, null, 2),
-  'utf8',
-);
-
-for (const [slug, file] of lessons) {
+for (const [index, file] of files.entries()) {
+  const slug = slugs[index];
   const content = await readFile(join(contentDir, file), 'utf8');
-  const rows = await rest(`lessons?slug=eq.${slug}`, {
+  const rows = await rest(`lessons?id=eq.${current.find((l) => l.slug === slug).id}`, {
     method: 'PATCH',
     headers: { ...headers, Prefer: 'return=representation' },
     body: JSON.stringify({ content }),
   });
   if (rows.length !== 1) throw new Error(`${slug}: ${rows.length} ligne(s) mise(s) à jour`);
-  console.log(`leçon  ${slug.padEnd(26)} ${content.length} car.`);
+  console.log(`leçon  ${slug.padEnd(28)} ${String(content.length).padStart(6)} car.`);
 }
 
-const quiz = JSON.parse(await readFile(join(contentDir, 'quiz.json'), 'utf8'));
-
-await rest(`assessments?id=eq.${assessment.id}`, {
-  method: 'PATCH',
-  body: JSON.stringify({
-    title: quiz.title,
-    instructions: quiz.instructions,
-    questions: quiz.questions,
-  }),
-});
-
-const keyBody = { answers: quiz.answers, explanations: quiz.explanations };
-if (currentKey) {
-  await rest(`assessment_answer_keys?assessment_id=eq.${assessment.id}`, {
-    method: 'PATCH',
-    body: JSON.stringify(keyBody),
-  });
-} else {
-  await rest('assessment_answer_keys', {
-    method: 'POST',
-    body: JSON.stringify([{ assessment_id: assessment.id, ...keyBody }]),
-  });
-}
-
-console.log(`quiz   ${quiz.questions.length} questions, ${Object.keys(quiz.explanations).length} explications`);
-console.log('sauvegarde :', backupDir);
+console.log(`cours  ${course.title} · ${files.length} leçons · sauvegarde ${stamp}`);

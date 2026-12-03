@@ -1,0 +1,122 @@
+{
+  "title": "Quiz — Packet Tracer et premiers pas",
+  "instructions": "10 questions sur la prise en main, le câblage, la configuration IP et le dépannage dans Packet Tracer. Choisis la bonne réponse ou saisis la valeur attendue.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Quel câble relie un PC à un switch dans Packet Tracer ?",
+      "options": [
+        { "id": "a", "text": "Un câble droit (straight-through)" },
+        { "id": "b", "text": "Un câble croisé (crossover)" },
+        { "id": "c", "text": "Un câble console (rollover)" },
+        { "id": "d", "text": "Un câble série" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Quel est l’état par défaut des interfaces d’un routeur Cisco neuf ?",
+      "options": [
+        { "id": "a", "text": "up/up" },
+        { "id": "b", "text": "down/down" },
+        { "id": "c", "text": "administratively down/down" },
+        { "id": "d", "text": "up/down" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_answer",
+      "prompt": "Un paquet part avec un TTL de 128 et arrive avec un TTL de 125. Combien de routeurs a-t-il traversés ? (donne le nombre)"
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Quelle commande enregistre la configuration courante pour le prochain démarrage ?",
+      "options": [
+        { "id": "a", "text": "save running-config" },
+        { "id": "b", "text": "write memory" },
+        { "id": "c", "text": "show startup-config" },
+        { "id": "d", "text": "reload" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "Quelle commande donne une passerelle à un switch de couche 2 ?",
+      "options": [
+        { "id": "a", "text": "ip route 0.0.0.0 0.0.0.0 192.168.1.1" },
+        { "id": "b", "text": "ip default-gateway 192.168.1.1" },
+        { "id": "c", "text": "default-router 192.168.1.1" },
+        { "id": "d", "text": "gateway 192.168.1.1" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Un poste affiche 169.254.10.20. Que s’est-il passé ?",
+      "options": [
+        { "id": "a", "text": "Il a reçu un bail DHCP normal" },
+        { "id": "b", "text": "DHCP n’a pas répondu, il a pris une adresse APIPA" },
+        { "id": "c", "text": "Il est dans un réseau public" },
+        { "id": "d", "text": "Son masque est incorrect" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_answer",
+      "prompt": "Combien de bits compte une adresse IPv6 ? (donne le nombre)"
+    },
+    {
+      "id": "q8",
+      "type": "single_choice",
+      "prompt": "Sur quel mécanisme repose traceroute pour découvrir les routeurs ?",
+      "options": [
+        { "id": "a", "text": "Le champ TTL décrémenté à chaque saut" },
+        { "id": "b", "text": "Les adresses MAC des switchs" },
+        { "id": "c", "text": "Les ports TCP 80 et 443" },
+        { "id": "d", "text": "Les baux DHCP" }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_answer",
+      "prompt": "Quel préfixe donne exactement 62 hôtes utilisables ? (écris /xx)"
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Quelle commande affiche les adresses MAC apprises par un switch ?",
+      "options": [
+        { "id": "a", "text": "show arp" },
+        { "id": "b", "text": "show ip route" },
+        { "id": "c", "text": "show mac address-table" },
+        { "id": "d", "text": "show interfaces status" }
+      ]
+    }
+  ],
+  "answers": {
+    "q1": "a",
+    "q2": "c",
+    "q3": "3",
+    "q4": "b",
+    "q5": "b",
+    "q6": "b",
+    "q7": "128",
+    "q8": "a",
+    "q9": "/26",
+    "q10": "c"
+  },
+  "explanations": {
+    "q1": "PC et switch sont de types différents : câble droit. Le croisé sert entre équipements de même type, le console pour la CLI.",
+    "q2": "Les interfaces de routeur Cisco sont administratively down par défaut. Il faut no shutdown après avoir configuré l’adresse.",
+    "q3": "Chaque routeur décrémente le TTL de 1. 128 − 125 = 3 routeurs traversés.",
+    "q4": "write memory copie la running-config dans la startup-config. show startup-config ne fait qu’afficher, reload redémarre.",
+    "q5": "Un switch L2 utilise ip default-gateway. ip route sert à un équipement qui route, default-router est une option DHCP.",
+    "q6": "169.254.0.0/16 est la plage APIPA : le poste n’a pas obtenu de bail DHCP et s’est auto-attribué une adresse locale.",
+    "q7": "Une adresse IPv6 fait 128 bits, écrite en 8 groupes de 16 bits. IPv4 fait 32 bits.",
+    "q8": "traceroute envoie des paquets avec un TTL de 1, 2, 3… Chaque routeur qui voit le TTL expirer renvoie un message ICMP.",
+    "q9": "/26 laisse 6 bits hôte : 2^6 = 64 adresses, moins le réseau et la diffusion = 62 hôtes.",
+    "q10": "show mac address-table liste les MAC apprises et leur port. show arp concerne les correspondances IP/MAC d’un routeur."
+  }
+}
