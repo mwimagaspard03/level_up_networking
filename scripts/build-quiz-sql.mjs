@@ -1,6 +1,7 @@
 // Génère le SQL de publication des quiz : node scripts/build-quiz-sql.mjs <slug> [<slug>…]
 // Une seule transaction : la contrainte de cohérence questions/clés est différée au COMMIT.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 
 const slugs = process.argv.slice(2);
@@ -39,10 +40,25 @@ for (const slug of slugs) {
   const course = (await rest(`courses?select=id,slug&slug=eq.${slug}`))[0];
   if (!course) throw new Error(`Cours ${slug} introuvable`);
   const assessment = (await rest(`assessments?select=id,title&course_id=eq.${course.id}`))[0];
-  if (!assessment) throw new Error(`Quiz du cours ${slug} introuvable`);
 
   if (quiz.questions.length !== Object.keys(quiz.answers).length) {
     throw new Error(`${slug}: questions et réponses de tailles différentes`);
+  }
+
+  if (!assessment) {
+    const id = randomUUID();
+    blocks.push(
+      `-- ${quiz.title} (création)`,
+      'INSERT INTO public.assessments (id, course_id, title, instructions, questions, status)',
+      `VALUES ('${id}', '${course.id}', ${lit(quiz.title)}, ${lit(quiz.instructions)},`,
+      `        ${lit(JSON.stringify(quiz.questions))}::jsonb, 'published');`,
+      '',
+      'INSERT INTO public.assessment_answer_keys (assessment_id, answers, explanations)',
+      `VALUES ('${id}', ${lit(JSON.stringify(quiz.answers))}::jsonb, ${lit(JSON.stringify(quiz.explanations))}::jsonb);`,
+      '',
+    );
+    summary.push(`${slug}: ${quiz.questions.length} questions (création)`);
+    continue;
   }
 
   blocks.push(
@@ -82,8 +98,9 @@ await writeFile(out, sql, 'utf8');
 const back = await readFile(out, 'utf8');
 if (back !== sql) throw new Error('relecture différente du fichier écrit');
 if (back.includes('\\$')) throw new Error('dollar échappé détecté');
-if (!back.includes('Fondamentaux réseau') && !back.includes('subnetting')) {
-  throw new Error('accents perdus');
+if (!back.includes('BEGIN;') || !back.includes('COMMIT;')) throw new Error('transaction incomplète');
+if ((back.match(/UPDATE public\.assessments|INSERT INTO public\.assessments/g) ?? []).length !== slugs.length) {
+  throw new Error('nombre de quiz incohérent');
 }
 
 console.log(`OK ${back.length} car. · ${summary.join(' · ')}`);

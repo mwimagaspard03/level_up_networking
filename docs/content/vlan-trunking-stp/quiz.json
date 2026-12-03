@@ -1,0 +1,122 @@
+{
+  "title": "Quiz — VLAN, trunking et STP",
+  "instructions": "10 questions sur la segmentation VLAN, les trunks 802.1Q, STP et EtherChannel. Choisis la bonne réponse ou saisis la valeur attendue.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_answer",
+      "prompt": "Un switch porte trois VLAN (10, 20, 30). Combien de domaines de diffusion contient-il ? (donne le nombre)"
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Combien d’octets ajoute une étiquette 802.1Q à une trame Ethernet ?",
+      "options": [
+        { "id": "a", "text": "2" },
+        { "id": "b", "text": "4" },
+        { "id": "c", "text": "8" },
+        { "id": "d", "text": "30" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "single_choice",
+      "prompt": "Sur un trunk 802.1Q, quelles trames circulent sans étiquette ?",
+      "options": [
+        { "id": "a", "text": "Celles du VLAN 1 uniquement, toujours" },
+        { "id": "b", "text": "Celles du VLAN natif" },
+        { "id": "c", "text": "Celles de tous les VLAN" },
+        { "id": "d", "text": "Aucune, toutes sont étiquetées" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Quelle commande vérifie les VLAN réellement transportés par un trunk ?",
+      "options": [
+        { "id": "a", "text": "show vlan brief" },
+        { "id": "b", "text": "show interfaces trunk" },
+        { "id": "c", "text": "show mac address-table" },
+        { "id": "d", "text": "show ip route" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "Quelle commande associe une sous-interface routeur au VLAN 10 sur un trunk 802.1Q ?",
+      "options": [
+        { "id": "a", "text": "switchport access vlan 10" },
+        { "id": "b", "text": "encapsulation dot1Q 10" },
+        { "id": "c", "text": "ip address 10.0.0.1 255.255.255.0" },
+        { "id": "d", "text": "switchport trunk native vlan 10" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Comment STP élit-il le pont racine ?",
+      "options": [
+        { "id": "a", "text": "Le switch avec le plus grand nombre de ports" },
+        { "id": "b", "text": "Le switch avec la priorité la plus basse, puis la plus petite MAC" },
+        { "id": "c", "text": "Le switch le plus rapide" },
+        { "id": "d", "text": "Le premier switch allumé" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "short_answer",
+      "prompt": "Quel est le coût STP d’un lien à 1 Gb/s avec la méthode courte de Cisco ? (donne le nombre)"
+    },
+    {
+      "id": "q8",
+      "type": "single_choice",
+      "prompt": "À quoi sert PortFast ?",
+      "options": [
+        { "id": "a", "text": "À agréger plusieurs liens" },
+        { "id": "b", "text": "À faire passer un port d’accès directement en forwarding" },
+        { "id": "c", "text": "À élire le pont racine plus vite" },
+        { "id": "d", "text": "À chiffrer les BPDU" }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "single_choice",
+      "prompt": "Quel protocole standard agrège des liens avec les modes active/passive ?",
+      "options": [
+        { "id": "a", "text": "PAgP" },
+        { "id": "b", "text": "LACP (802.3ad)" },
+        { "id": "c", "text": "DTP" },
+        { "id": "d", "text": "VTP" }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "short_answer",
+      "prompt": "Quelle est la priorité STP par défaut d’un switch Cisco ? (donne le nombre)"
+    }
+  ],
+  "answers": {
+    "q1": "3",
+    "q2": "b",
+    "q3": "b",
+    "q4": "b",
+    "q5": "b",
+    "q6": "b",
+    "q7": "4",
+    "q8": "b",
+    "q9": "b",
+    "q10": "32768"
+  },
+  "explanations": {
+    "q1": "Un domaine de diffusion par VLAN. Trois VLAN donnent trois domaines, quel que soit le nombre de ports.",
+    "q2": "L’étiquette 802.1Q fait 4 octets : TPID 16 bits, priorité 3 bits, DEI 1 bit et VLAN ID 12 bits.",
+    "q3": "Les trames du VLAN natif circulent sans étiquette. Par défaut c’est le VLAN 1, mais il doit être identique aux deux extrémités du trunk.",
+    "q4": "show interfaces trunk affiche le mode, l’encapsulation, le VLAN natif et la liste des VLAN autorisés. show vlan brief ne montre que les VLAN locaux.",
+    "q5": "encapsulation dot1Q 10 associe la sous-interface au VLAN 10. switchport access vlan sert à un port d’accès, pas à une sous-interface routeur.",
+    "q6": "STP compare d’abord la priorité, puis l’adresse MAC en cas d’égalité. Le plus petit bridge ID gagne. La vitesse et le nombre de ports n’entrent pas en compte.",
+    "q7": "Avec la méthode courte Cisco : 10 Mb/s = 100, 100 Mb/s = 19, 1 Gb/s = 4, 10 Gb/s = 2.",
+    "q8": "PortFast supprime les états listening et learning sur un port d’accès, qui passe directement en forwarding. Il ne doit jamais être activé vers un switch.",
+    "q9": "LACP (IEEE 802.3ad) utilise active/passive. PAgP est propriétaire Cisco et utilise desirable/auto.",
+    "q10": "La priorité par défaut est 32768, par pas de 4096. En PVST+, l’identifiant de VLAN s’ajoute à cette valeur dans le bridge ID."
+  }
+}
