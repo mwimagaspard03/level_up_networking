@@ -3,6 +3,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   ipv4_subnetting: 'IPv4 & subnetting',
   ip_services: 'Services IP',
   ipv6: 'IPv6',
+  security: 'Sécurité',
   switching: 'Commutation',
   routing: 'Routage',
   packet_tracer: 'Packet Tracer',

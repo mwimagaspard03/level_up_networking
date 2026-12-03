@@ -1,0 +1,134 @@
+{
+  "title": "Quiz — Sécurité réseau",
+  "instructions": "10 questions sur la sécurité de la couche 2, AAA, 802.1X, IPsec et le Wi-Fi. Choisis la bonne réponse ou saisis la valeur attendue.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Quel mode de violation port-security journalise la violation sans couper le port ?",
+      "options": [
+        { "id": "a", "text": "protect" },
+        { "id": "b", "text": "restrict" },
+        { "id": "c", "text": "shutdown" },
+        { "id": "d", "text": "sticky" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Pourquoi un lien trunk entre deux switches doit-il être marqué « ip dhcp snooping trust » ?",
+      "options": [
+        { "id": "a", "text": "Pour accepter les OFFER et ACK légitimes venant de l’autre switch" },
+        { "id": "b", "text": "Pour bloquer tous les messages DHCP" },
+        { "id": "c", "text": "Pour activer DAI automatiquement" },
+        { "id": "d", "text": "Pour autoriser les adresses statiques" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "single_choice",
+      "prompt": "De quoi dépend l’inspection ARP dynamique (DAI) pour fonctionner ?",
+      "options": [
+        { "id": "a", "text": "De la table de baux DHCP snooping" },
+        { "id": "b", "text": "Du protocole STP" },
+        { "id": "c", "text": "De NAT" },
+        { "id": "d", "text": "De CDP" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Quelle affirmation décrit TACACS+ ?",
+      "options": [
+        { "id": "a", "text": "UDP 1812, chiffre seulement le mot de passe" },
+        { "id": "b", "text": "TCP 49, chiffre tout le corps et sépare les fonctions AAA" },
+        { "id": "c", "text": "TCP 443, utilisé uniquement pour le Wi-Fi" },
+        { "id": "d", "text": "UDP 49, sans authentification" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "Dans 802.1X, quel rôle joue le switch ?",
+      "options": [
+        { "id": "a", "text": "Supplicant" },
+        { "id": "b", "text": "Authenticator" },
+        { "id": "c", "text": "Serveur d’authentification" },
+        { "id": "d", "text": "Autorité de certification" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Une imprimante ne gère pas 802.1X. Quelle solution de repli utilise-t-on ?",
+      "options": [
+        { "id": "a", "text": "MAB" },
+        { "id": "b", "text": "WPA3-SAE" },
+        { "id": "c", "text": "IPsec" },
+        { "id": "d", "text": "RADIUS sur le port 49" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "single_choice",
+      "prompt": "Quel protocole IPsec chiffre les données, et sous quel numéro ?",
+      "options": [
+        { "id": "a", "text": "AH, protocole 51" },
+        { "id": "b", "text": "ESP, protocole 50" },
+        { "id": "c", "text": "GRE, protocole 47" },
+        { "id": "d", "text": "IKE, port 500" }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_answer",
+      "prompt": "Quel mécanisme remplace la PSK dans WPA3-Personal ? (donne le sigle)"
+    },
+    {
+      "id": "q9",
+      "type": "single_choice",
+      "prompt": "Que protège 802.11w (PMF) ?",
+      "options": [
+        { "id": "a", "text": "Les trames de gestion, comme la désauthentification" },
+        { "id": "b", "text": "Les fichiers échangés sur le Wi-Fi" },
+        { "id": "c", "text": "Les mots de passe des utilisateurs" },
+        { "id": "d", "text": "Les baux DHCP" }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Pourquoi un SSID caché n’est-il pas une mesure de sécurité ?",
+      "options": [
+        { "id": "a", "text": "Le nom apparaît dans les trames d’association et peut être capté" },
+        { "id": "b", "text": "Il désactive le chiffrement" },
+        { "id": "c", "text": "Il empêche les clients de se connecter" },
+        { "id": "d", "text": "Il change le VLAN automatiquement" }
+      ]
+    }
+  ],
+  "answers": {
+    "q1": "b",
+    "q2": "a",
+    "q3": "a",
+    "q4": "b",
+    "q5": "b",
+    "q6": "a",
+    "q7": "b",
+    "q8": "SAE",
+    "q9": "a",
+    "q10": "a"
+  },
+  "explanations": {
+    "q1": "restrict jette les trames non autorisées, incrémente un compteur et journalise, sans couper le port. shutdown est le mode par défaut et coupe le port.",
+    "q2": "Le switch voisin relaie des OFFER et ACK légitimes. Sans trust, le snooping les jette et les clients de l’autre switch perdent leur bail.",
+    "q3": "DAI compare les paquets ARP à la table de baux construite par DHCP snooping. Sans bail, il faut une entrée statique ip source binding.",
+    "q4": "TACACS+ utilise TCP 49, chiffre tout le corps de l’échange et sépare authentification, autorisation et accounting. RADIUS utilise UDP 1812/1813.",
+    "q5": "Le poste est le supplicant, le switch l’authenticator, le serveur RADIUS le serveur d’authentification.",
+    "q6": "MAB (MAC Authentication Bypass) envoie la MAC au serveur RADIUS. C’est plus faible qu’un certificat, mais le port reste fermé aux MAC inconnues.",
+    "q7": "ESP (protocole 50) assure confidentialité, intégrité et authentification. AH (51) ne chiffre pas.",
+    "q8": "SAE (Simultaneous Authentication of Equals) remplace la PSK partagée et résiste aux attaques par dictionnaire hors ligne.",
+    "q9": "PMF signe les trames de gestion. Sans lui, une trame de désauthentification forgée déconnecte les clients.",
+    "q10": "Le SSID est présent dans les trames de gestion et se capture facilement. Le cacher complique seulement la connexion des utilisateurs légitimes."
+  }
+}
