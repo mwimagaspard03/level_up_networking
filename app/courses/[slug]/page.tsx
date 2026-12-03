@@ -37,6 +37,13 @@ type Lesson = {
   title: string;
   slug: string;
   sort_order: number;
+  module_id: string | null;
+};
+
+type CourseModule = {
+  id: string;
+  title: string;
+  sort_order: number;
 };
 
 export default async function CoursePage({
@@ -74,13 +81,41 @@ export default async function CoursePage({
 
   if (!course) notFound();
 
-  const { data: lessonData } = await db
+  let lessons: Lesson[] = [];
+  const lessonQuery = await db
     .from('lessons')
-    .select('id,title,slug,sort_order')
+    .select('id,title,slug,sort_order,module_id')
     .eq('course_id', course.id)
     .eq('status', 'published')
     .order('sort_order');
-  const lessons = (lessonData ?? []) as Lesson[];
+  if (lessonQuery.error) {
+    const fallback = await db
+      .from('lessons')
+      .select('id,title,slug,sort_order')
+      .eq('course_id', course.id)
+      .eq('status', 'published')
+      .order('sort_order');
+    lessons = ((fallback.data ?? []) as Omit<Lesson, 'module_id'>[]).map((lesson) => ({
+      ...lesson,
+      module_id: null,
+    }));
+  } else {
+    lessons = (lessonQuery.data ?? []) as Lesson[];
+  }
+
+  const { data: moduleData, error: moduleError } = await db
+    .from('modules')
+    .select('id,title,sort_order')
+    .eq('course_id', course.id)
+    .order('sort_order');
+  const modules = (moduleError ? [] : moduleData ?? []) as CourseModule[];
+  const lessonsByModule = modules
+    .map((module) => ({
+      module,
+      lessons: lessons.filter((lesson) => lesson.module_id === module.id),
+    }))
+    .filter((group) => group.lessons.length > 0);
+  const ungroupedLessons = lessons.filter((lesson) => !lesson.module_id);
 
   let identity;
   try {
@@ -145,6 +180,65 @@ export default async function CoursePage({
     lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
   const nextLesson = lessons.find((lesson) => !completedIds.has(lesson.id)) ?? null;
   const firstLesson = lessons[0] ?? null;
+
+  const renderLessonRow = (lesson: Lesson) => {
+    const index = lessons.findIndex((item) => item.id === lesson.id);
+    const done = completedIds.has(lesson.id);
+    const isNext = enrolled && nextLesson?.id === lesson.id;
+    const isFirst = index === 0;
+    const stateClass = done
+      ? ' nl-lesson-row--done'
+      : isNext
+        ? ' nl-lesson-row--next'
+        : '';
+
+    return (
+      <li className={`nl-lesson-row${stateClass}`} key={lesson.id}>
+        <span className="nl-lesson-row__num" aria-hidden="true">
+          {done ? <CheckCircle2 size={15} /> : index + 1}
+        </span>
+        <div className="nl-lesson-row__body">
+          <b>{lesson.title}</b>
+          <small>
+            Leçon {index + 1} · ~{5 + index * 2} min
+          </small>
+        </div>
+        {enrolled ? (
+          <Link
+            className="nl-lesson-row__state"
+            href={`/courses/${slug}/${lesson.slug}`}
+          >
+            {done ? 'Revoir' : isNext ? 'Commencer →' : 'Ouvrir →'}
+          </Link>
+        ) : profile && profile.role !== 'STUDENT' ? (
+          <Link
+            className="nl-lesson-row__state"
+            href="/dashboard/management"
+          >
+            Gérer
+          </Link>
+        ) : isFirst ? (
+          <Link
+            className="nl-lesson-row__state"
+            href={`/courses/${slug}/${lesson.slug}`}
+          >
+            Aperçu gratuit →
+          </Link>
+        ) : profile ? (
+          <span className="nl-lesson-row__state">
+            <Lock size={13} aria-hidden="true" /> Inscription
+          </span>
+        ) : (
+          <Link
+            className="nl-lesson-row__state"
+            href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`}
+          >
+            Se connecter
+          </Link>
+        )}
+      </li>
+    );
+  };
 
   const content = (
     <div className="nl-container nl-app__main">
@@ -240,54 +334,55 @@ export default async function CoursePage({
                 <BookOpen size={16} aria-hidden="true" />
                 Les leçons de ce parcours arrivent bientôt.
               </p>
-            ) : (
-              <ol className="nl-lessons">
-                {lessons.map((lesson, index) => {
-                  const done = completedIds.has(lesson.id);
-                  const isNext = enrolled && nextLesson?.id === lesson.id;
-                  const stateClass = done
-                    ? ' nl-lesson-row--done'
-                    : isNext
-                      ? ' nl-lesson-row--next'
-                      : '';
-
+            ) : modules.length > 0 ? (
+              <div className="nl-modules">
+                {lessonsByModule.map((group) => {
+                  const groupDone = group.lessons.filter((lesson) =>
+                    completedIds.has(lesson.id),
+                  ).length;
+                  const groupPercent = Math.round(
+                    (groupDone / group.lessons.length) * 100,
+                  );
                   return (
-                    <li
-                      className={`nl-lesson-row${stateClass}`}
-                      key={lesson.id}
-                    >
-                      <span className="nl-lesson-row__num" aria-hidden="true">
-                        {done ? <CheckCircle2 size={15} /> : index + 1}
-                      </span>
-                      <div className="nl-lesson-row__body">
-                        <b>{lesson.title}</b>
-                        <small>
-                          Leçon {index + 1} · ~{5 + index * 2} min
-                        </small>
-                      </div>
-                      {enrolled ? (
-                        <Link
-                          className="nl-lesson-row__state"
-                          href={`/courses/${slug}/${lesson.slug}`}
-                        >
-                          {done ? 'Revoir' : isNext ? 'Commencer →' : 'Ouvrir →'}
-                        </Link>
-                      ) : profile ? (
-                        <span className="nl-lesson-row__state">
-                          <Lock size={13} aria-hidden="true" /> Inscription
+                    <details className="nl-module" key={group.module.id} open>
+                      <summary>
+                        <span className="nl-module__title">
+                          {group.module.title}
                         </span>
-                      ) : (
-                        <Link
-                          className="nl-lesson-row__state"
-                          href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`}
-                        >
-                          Se connecter
-                        </Link>
-                      )}
-                    </li>
+                        <span className="nl-module__meta">
+                          {groupDone}/{group.lessons.length} · {groupPercent} %
+                        </span>
+                      </summary>
+                      <div className="nl-module__bar" aria-hidden="true">
+                        <span style={{ width: `${groupPercent}%` }} />
+                      </div>
+                      <ol className="nl-lessons">
+                        {group.lessons.map(renderLessonRow)}
+                      </ol>
+                    </details>
                   );
                 })}
-              </ol>
+                {ungroupedLessons.length > 0 ? (
+                  <details className="nl-module" open>
+                    <summary>
+                      <span className="nl-module__title">
+                        Leçons complémentaires
+                      </span>
+                      <span className="nl-module__meta">
+                        {ungroupedLessons.filter((lesson) =>
+                          completedIds.has(lesson.id),
+                        ).length}
+                        /{ungroupedLessons.length}
+                      </span>
+                    </summary>
+                    <ol className="nl-lessons">
+                      {ungroupedLessons.map(renderLessonRow)}
+                    </ol>
+                  </details>
+                ) : null}
+              </div>
+            ) : (
+              <ol className="nl-lessons">{lessons.map(renderLessonRow)}</ol>
             )}
           </section>
 
@@ -379,6 +474,31 @@ export default async function CoursePage({
               </li>
             </ul>
           </section>
+
+          {enrolled && lessons.length > 0 && completedCount === lessons.length ? (
+            <section className="nl-panel">
+              <div className="nl-panel__head">
+                <h2>Certificat</h2>
+              </div>
+              <p
+                style={{
+                  margin: '0 0 1rem',
+                  color: 'var(--nl2-steel)',
+                  fontSize: '0.85rem',
+                  lineHeight: 1.6,
+                }}
+              >
+                Parcours terminé. Génère ton certificat de réussite, imprimable et
+                partageable.
+              </p>
+              <Link
+                className="nl-btn nl-btn--primary"
+                href={`/certificats/${slug}`}
+              >
+                Voir mon certificat
+              </Link>
+            </section>
+          ) : null}
 
           {!enrolled && profile?.role === 'STUDENT' ? (
             <section className="nl-panel">

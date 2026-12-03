@@ -21,7 +21,12 @@ type QuizResult = {
   xp: number;
   level: number;
   streak: number;
-  feedback: Array<{ id: string; correct: boolean }>;
+  feedback: Array<{
+    id: string;
+    correct: boolean;
+    expected?: string | null;
+    explanation?: string | null;
+  }>;
 };
 
 type Attempt = {
@@ -151,17 +156,41 @@ export default function QuizRunner({ assessment, courseSlug }: QuizRunnerProps) 
           ) : null}
 
           <ul className="nl-result__feedback">
-            {result.feedback.map((item) => (
-              <li key={item.id} data-correct={item.correct}>
-                {item.correct ? (
-                  <CheckCircle2 size={14} aria-hidden="true" />
-                ) : (
-                  <XCircle size={14} aria-hidden="true" />
-                )}
-                Question {questionIndex.get(item.id) ?? '?'} —{' '}
-                {item.correct ? 'bonne réponse' : 'à revoir'}
-              </li>
-            ))}
+            {result.feedback.map((item) => {
+              const question = assessment.questions.find(
+                (candidate) => candidate.id === item.id,
+              );
+              const answerLabel =
+                question?.type === 'single_choice' && item.expected
+                  ? question.options?.find(
+                      (option) => option.id === item.expected,
+                    )?.text ?? ''
+                  : item.expected ?? '';
+
+              return (
+                <li key={item.id} data-correct={item.correct}>
+                  <span className="nl-result__line">
+                    {item.correct ? (
+                      <CheckCircle2 size={14} aria-hidden="true" />
+                    ) : (
+                      <XCircle size={14} aria-hidden="true" />
+                    )}
+                    Question {questionIndex.get(item.id) ?? '?'} —{' '}
+                    {item.correct ? 'bonne réponse' : 'à revoir'}
+                  </span>
+                  {!item.correct && answerLabel ? (
+                    <span className="nl-result__answer">
+                      Bonne réponse : <b>{answerLabel}</b>
+                    </span>
+                  ) : null}
+                  {item.explanation ? (
+                    <span className="nl-result__explanation">
+                      {item.explanation}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
 
           <div className="nl-quiz__footer">

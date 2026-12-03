@@ -8,6 +8,8 @@ import {
   Clock,
 } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
+import Navbar from '@/src/components/layout/Navbar';
+import Footer from '@/src/components/layout/Footer';
 import LessonCompleteButton from '@/src/components/dashboard/LessonCompleteButton';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
@@ -53,26 +55,6 @@ export default async function LessonPage({
     .maybeSingle();
   if (!course) notFound();
 
-  let identity;
-  try {
-    identity = await getRequestIdentity();
-  } catch {
-    identity = null;
-  }
-  if (!identity?.profile) {
-    redirect(`/login?next=${encodeURIComponent(`/courses/${slug}/${lessonSlug}`)}`);
-  }
-  const profile = identity.profile;
-  if (profile.role !== 'STUDENT') redirect(`/courses/${slug}`);
-
-  const { data: enrollment } = await db
-    .from('enrollments')
-    .select('id')
-    .eq('course_id', course.id)
-    .eq('user_id', profile.id)
-    .maybeSingle();
-  if (!enrollment) redirect(`/courses/${slug}`);
-
   const { data: lessonData } = await db
     .from('lessons')
     .select('id,title,content,sort_order')
@@ -96,34 +78,69 @@ export default async function LessonPage({
     .order('sort_order');
   const lessons = (lessonsData ?? []) as LessonSummary[];
 
-  const { data: progress } = await db
-    .from('lesson_progress')
-    .select('lesson_id,completed_at')
-    .eq('user_id', profile.id);
-  const completedIds = new Set(
-    ((progress ?? []) as Array<{ lesson_id: string; completed_at: string | null }>)
-      .filter((row) => row.completed_at)
-      .map((row) => row.lesson_id),
-  );
-
   const index = lessons.findIndex((item) => item.id === lesson.id);
   const previous = index > 0 ? lessons[index - 1] : null;
   const next = index >= 0 && index < lessons.length - 1 ? lessons[index + 1] : null;
+
+  let identity;
+  try {
+    identity = await getRequestIdentity();
+  } catch {
+    identity = null;
+  }
+  const profile = identity?.profile ?? null;
+
+  if (profile && profile.role !== 'STUDENT') redirect(`/courses/${slug}`);
+
+  let enrolled = false;
+  if (profile) {
+    const { data: enrollment } = await db
+      .from('enrollments')
+      .select('id')
+      .eq('course_id', course.id)
+      .eq('user_id', profile.id)
+      .maybeSingle();
+    enrolled = Boolean(enrollment);
+  }
+
+  // La première leçon est un aperçu gratuit ; le reste exige une inscription.
+  const isPreview = !enrolled;
+  if (isPreview && index !== 0) {
+    if (!profile) {
+      redirect(`/login?next=${encodeURIComponent(`/courses/${slug}/${lessonSlug}`)}`);
+    }
+    redirect(`/courses/${slug}`);
+  }
+
+  let completedIds = new Set<string>();
+  if (enrolled && profile) {
+    const { data: progress } = await db
+      .from('lesson_progress')
+      .select('lesson_id,completed_at')
+      .eq('user_id', profile.id);
+    completedIds = new Set(
+      ((progress ?? []) as Array<{ lesson_id: string; completed_at: string | null }>)
+        .filter((row) => row.completed_at)
+        .map((row) => row.lesson_id),
+    );
+  }
+
   const isDone = completedIds.has(lesson.id);
 
-  return (
-    <main className="nl-app">
-      <AppHeader
-        displayName={profile.display_name}
-        role={profile.role}
-        active="learning"
-      />
-
+  const content = (
       <div className="nl-container nl-app__main">
         <Link className="nl-auth__back" href={`/courses/${slug}`}>
           <ArrowLeft size={15} aria-hidden="true" />
           {course.title}
         </Link>
+
+        {isPreview ? (
+          <p className="nl-notice">
+            {profile
+              ? 'Aperçu gratuit. Inscris-toi pour débloquer la suite du parcours et enregistrer ta progression.'
+              : 'Aperçu gratuit. Crée un compte pour débloquer la suite du parcours et enregistrer ta progression.'}
+          </p>
+        ) : null}
 
         <div className="nl-reader">
           <article>
@@ -142,11 +159,47 @@ export default async function LessonPage({
               )}
             </div>
 
-            <LessonCompleteButton
-              lessonId={lesson.id}
-              completed={isDone}
-              nextHref={next ? `/courses/${slug}/${next.slug}` : undefined}
-            />
+            {isPreview ? (
+              <div className="nl-preview-cta">
+                <h2>{profile ? 'Rejoins ce parcours' : 'Continue ton parcours'}</h2>
+                <p>
+                  {profile
+                    ? 'Inscris-toi pour débloquer toutes les leçons, les quiz corrigés et ta progression.'
+                    : 'Crée ton compte gratuit pour débloquer toutes les leçons, les quiz corrigés et ta progression.'}
+                </p>
+                <div className="nl-course-hero__actions">
+                  {profile ? (
+                    <Link
+                      className="nl-btn nl-btn--primary"
+                      href={`/courses/${slug}`}
+                    >
+                      Rejoindre le parcours
+                    </Link>
+                  ) : (
+                    <>
+                      <Link
+                        className="nl-btn nl-btn--primary"
+                        href={`/signup?next=${encodeURIComponent(`/courses/${slug}`)}`}
+                      >
+                        Créer mon compte gratuit
+                      </Link>
+                      <Link
+                        className="nl-btn nl-btn--ghost"
+                        href={`/login?next=${encodeURIComponent(`/courses/${slug}/${lessonSlug}`)}`}
+                      >
+                        J’ai déjà un compte
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <LessonCompleteButton
+                lessonId={lesson.id}
+                completed={isDone}
+                nextHref={next ? `/courses/${slug}/${next.slug}` : undefined}
+              />
+            )}
 
             <nav
               className="nl-reader__actions"
@@ -251,6 +304,26 @@ export default async function LessonPage({
           </aside>
         </div>
       </div>
+  );
+
+  if (isPreview) {
+    return (
+      <main className="nl-app">
+        <Navbar />
+        {content}
+        <Footer />
+      </main>
+    );
+  }
+
+  return (
+    <main className="nl-app">
+      <AppHeader
+        displayName={profile?.display_name ?? null}
+        role={profile?.role ?? 'STUDENT'}
+        active="learning"
+      />
+      {content}
     </main>
   );
 }

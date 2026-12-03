@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import { hasSameOrigin, isValidUuid, readJsonObject } from '@/src/lib/auth/request';
 import { assessmentRpcErrorStatus } from '@/src/lib/assessments/rpc-error';
-import { parseAssessmentDefinition } from '@/src/lib/assessments/validation';
+import { parseAssessmentDefinition, parseExplanations } from '@/src/lib/assessments/validation';
 
 const privateHeaders = { 'Cache-Control': 'private, no-store' };
 const isStaff = (role: string | undefined) => role === 'OWNER' || role === 'ADMIN';
@@ -21,7 +21,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   }
   const lessonId = body.lesson_id === undefined || body.lesson_id === null ? null : body.lesson_id;
   const definition = parseAssessmentDefinition(body.questions, body.answer_key);
-  if (!definition || body.title.trim().length < 1 || body.title.trim().length > 160 || body.instructions.length > 2000 ||
+  const explanations = definition
+    ? parseExplanations(body.explanations, definition.answerKey)
+    : null;
+  if (!definition || !explanations || body.title.trim().length < 1 || body.title.trim().length > 160 || body.instructions.length > 2000 ||
       (lessonId !== null && !isValidUuid(lessonId)) || (body.status !== 'draft' && body.status !== 'published')) {
     return NextResponse.json({ error: 'Vérifiez les champs de l’évaluation.' }, { status: 400 });
   }
@@ -57,6 +60,17 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
       { status: assessmentRpcErrorStatus(error.code), headers: privateHeaders },
     );
   }
+
+  if (Object.keys(explanations).length) {
+    const { error: explanationError } = await client.rpc('set_assessment_explanations', {
+      p_assessment_id: assessmentId,
+      p_explanations: explanations,
+    });
+    if (explanationError) {
+      return NextResponse.json({ error: 'Enregistrement des explications impossible. Appliquez la migration.' }, { status: 500, headers: privateHeaders });
+    }
+  }
+
   return NextResponse.json({ ok: true }, { headers: privateHeaders });
 }
 

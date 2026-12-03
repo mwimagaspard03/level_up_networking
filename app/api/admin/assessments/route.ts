@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import { hasSameOrigin, isValidUuid, readJsonObject } from '@/src/lib/auth/request';
 import { assessmentRpcErrorStatus } from '@/src/lib/assessments/rpc-error';
-import { parseAssessmentDefinition } from '@/src/lib/assessments/validation';
+import { parseAssessmentDefinition, parseExplanations } from '@/src/lib/assessments/validation';
 
 const privateHeaders = { 'Cache-Control': 'private, no-store' };
 
@@ -25,13 +25,31 @@ export async function GET(request: NextRequest) {
   if (error) return NextResponse.json({ error: 'Chargement impossible.' }, { status: 500, headers: privateHeaders });
 
   const ids = (assessments ?? []).map((assessment) => assessment.id);
-  const { data: keys, error: keyError } = ids.length
-    ? await client.from('assessment_answer_keys').select('assessment_id,answers').in('assessment_id', ids)
-    : { data: [], error: null };
+  let keys: Array<{ assessment_id: string; answers: Record<string, string>; explanations?: Record<string, string> | null }> = [];
+  let keyError = null;
+  if (ids.length) {
+    const primary = await client
+      .from('assessment_answer_keys')
+      .select('assessment_id,answers,explanations')
+      .in('assessment_id', ids);
+    if (primary.error) {
+      const fallback = await client
+        .from('assessment_answer_keys')
+        .select('assessment_id,answers')
+        .in('assessment_id', ids);
+      keys = (fallback.data ?? []) as typeof keys;
+      keyError = fallback.error;
+    } else {
+      keys = (primary.data ?? []) as typeof keys;
+    }
+  }
   if (keyError) return NextResponse.json({ error: 'Chargement des clés impossible.' }, { status: 500, headers: privateHeaders });
 
   const answerKeys = Object.fromEntries((keys ?? []).map((entry) => [entry.assessment_id, entry.answers]));
-  return NextResponse.json({ assessments: assessments ?? [], answerKeys }, { headers: privateHeaders });
+  const explanations = Object.fromEntries(
+    (keys ?? []).map((entry) => [entry.assessment_id, entry.explanations ?? {}]),
+  );
+  return NextResponse.json({ assessments: assessments ?? [], answerKeys, explanations }, { headers: privateHeaders });
 }
 
 export async function POST(request: NextRequest) {
@@ -46,7 +64,10 @@ export async function POST(request: NextRequest) {
   const title = body.title.trim();
   const lessonId = body.lesson_id === undefined || body.lesson_id === null ? null : body.lesson_id;
   const definition = parseAssessmentDefinition(body.questions, body.answer_key);
-  if (!title || title.length > 160 || (lessonId !== null && !isValidUuid(lessonId)) || !definition) {
+  const explanations = definition
+    ? parseExplanations(body.explanations, definition.answerKey)
+    : null;
+  if (!title || title.length > 160 || (lessonId !== null && !isValidUuid(lessonId)) || !definition || !explanations) {
     return NextResponse.json({ error: 'Vérifiez les questions et la clé de correction.' }, { status: 400 });
   }
 
@@ -79,5 +100,17 @@ export async function POST(request: NextRequest) {
     const status = error ? assessmentRpcErrorStatus(error.code) : 500;
     return NextResponse.json({ error: 'Création impossible.' }, { status, headers: privateHeaders });
   }
+
+  if (Object.keys(explanations).length) {
+    const { error: explanationError } = await client.rpc('set_assessment_explanations', {
+      p_assessment_id: assessmentId,
+      p_explanations: explanations,
+    });
+    if (explanationError) {
+      await client.from('assessments').delete().eq('id', assessmentId);
+      return NextResponse.json({ error: 'Enregistrement des explications impossible. Appliquez la migration.' }, { status: 500, headers: privateHeaders });
+    }
+  }
+
   return NextResponse.json({ id: assessmentId }, { status: 201, headers: privateHeaders });
 }

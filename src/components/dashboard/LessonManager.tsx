@@ -4,7 +4,28 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { renderMarkdown } from '@/src/lib/markdown';
 
-type Lesson = { id: string; title: string; slug: string; content: string; status: 'draft' | 'published'; sort_order: number };
+type Lesson = {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  status: 'draft' | 'published';
+  sort_order: number;
+  module_id: string | null;
+};
+
+type Module = {
+  id: string;
+  title: string;
+  sort_order: number;
+};
+
+type LessonManagerProps = {
+  courseId: string;
+  initial: Lesson[];
+  modules: Module[];
+  modulesReady: boolean;
+};
 
 async function call(url: string, method: string, body?: unknown) {
   const response = await fetch(url, {
@@ -17,13 +38,23 @@ async function call(url: string, method: string, body?: unknown) {
   return data;
 }
 
-export default function LessonManager({ courseId, initial }: { courseId: string; initial: Lesson[] }) {
+export default function LessonManager({
+  courseId,
+  initial,
+  modules: initialModules,
+  modulesReady,
+}: LessonManagerProps) {
   const router = useRouter();
   const [lessons, setLessons] = useState(initial);
+  const [modules, setModules] = useState(initialModules);
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [content, setContent] = useState('');
+  const [moduleId, setModuleId] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [moduleTitle, setModuleTitle] = useState('');
+  const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
+  const [moduleEditTitle, setModuleEditTitle] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -32,6 +63,7 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
     setTitle('');
     setSlug('');
     setContent('');
+    setModuleId('');
   }
 
   function edit(lesson: Lesson) {
@@ -39,7 +71,13 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
     setTitle(lesson.title);
     setSlug(lesson.slug);
     setContent(lesson.content);
+    setModuleId(lesson.module_id ?? '');
     setMessage('Modifiez les champs puis enregistrez la leçon.');
+  }
+
+  function moduleName(id: string | null) {
+    if (!id) return 'Sans module';
+    return modules.find((module) => module.id === id)?.title ?? 'Sans module';
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -48,19 +86,40 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
     setMessage('');
     try {
       if (editingId) {
-        await call(`/api/admin/lessons/${editingId}`, 'PATCH', { title, slug, content });
-        setLessons((current) => current.map((lesson) => lesson.id === editingId ? { ...lesson, title, slug, content } : lesson));
+        const patch: Record<string, unknown> = { title, slug, content };
+        if (modulesReady) patch.module_id = moduleId || null;
+        await call(`/api/admin/lessons/${editingId}`, 'PATCH', patch);
+        setLessons((current) =>
+          current.map((lesson) =>
+            lesson.id === editingId
+              ? { ...lesson, title, slug, content, module_id: modulesReady ? moduleId || null : lesson.module_id }
+              : lesson,
+          ),
+        );
         setMessage('Leçon mise à jour.');
       } else {
-        const data = await call('/api/admin/lessons', 'POST', {
+        const payload: Record<string, unknown> = {
           course_id: courseId,
           title,
           slug,
           content,
           status: 'draft',
           sort_order: lessons.length,
-        });
-        setLessons((current) => [...current, { id: data.id, title, slug, content, status: 'draft', sort_order: current.length }]);
+        };
+        if (modulesReady) payload.module_id = moduleId || null;
+        const data = await call('/api/admin/lessons', 'POST', payload);
+        setLessons((current) => [
+          ...current,
+          {
+            id: data.id,
+            title,
+            slug,
+            content,
+            status: 'draft',
+            sort_order: current.length,
+            module_id: modulesReady ? moduleId || null : null,
+          },
+        ]);
         setMessage('Leçon créée en brouillon.');
       }
       resetForm();
@@ -78,7 +137,9 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
     try {
       const status = lesson.status === 'published' ? 'draft' : 'published';
       await call(`/api/admin/lessons/${lesson.id}`, 'PATCH', { status });
-      setLessons((current) => current.map((item) => item.id === lesson.id ? { ...item, status } : item));
+      setLessons((current) =>
+        current.map((item) => (item.id === lesson.id ? { ...item, status } : item)),
+      );
       setMessage(`Leçon ${status === 'published' ? 'publiée' : 'dépubliée'}.`);
       router.refresh();
     } catch (error) {
@@ -113,14 +174,116 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
     setBusy(true);
     setMessage('');
     try {
-      await Promise.all(reordered.map((lesson, position) =>
-        call(`/api/admin/lessons/${lesson.id}`, 'PATCH', { sort_order: position }),
-      ));
+      await Promise.all(
+        reordered.map((lesson, position) =>
+          call(`/api/admin/lessons/${lesson.id}`, 'PATCH', { sort_order: position }),
+        ),
+      );
       setLessons(reordered.map((lesson, position) => ({ ...lesson, sort_order: position })));
       setMessage('Ordre des leçons enregistré.');
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Réordonnancement impossible. Actualisez pour vérifier l’ordre sauvegardé.');
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : 'Réordonnancement impossible. Actualisez pour vérifier l’ordre sauvegardé.',
+      );
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function addModule(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage('');
+    try {
+      const data = await call('/api/admin/modules', 'POST', {
+        course_id: courseId,
+        title: moduleTitle,
+        sort_order: modules.length,
+      });
+      setModules((current) => [
+        ...current,
+        { id: data.id, title: moduleTitle.trim(), sort_order: current.length },
+      ]);
+      setModuleTitle('');
+      setMessage('Module créé.');
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Création du module impossible.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function renameModule(module: Module) {
+    setBusy(true);
+    setMessage('');
+    try {
+      await call(`/api/admin/modules/${module.id}`, 'PATCH', { title: moduleEditTitle });
+      setModules((current) =>
+        current.map((item) =>
+          item.id === module.id ? { ...item, title: moduleEditTitle.trim() } : item,
+        ),
+      );
+      setEditingModuleId(null);
+      setModuleEditTitle('');
+      setMessage('Module renommé.');
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Renommage impossible.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeModule(module: Module) {
+    if (
+      !window.confirm(
+        `Supprimer le module « ${module.title} » ? Les leçons seront conservées sans module.`,
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      await call(`/api/admin/modules/${module.id}`, 'DELETE');
+      setModules((current) => current.filter((item) => item.id !== module.id));
+      setLessons((current) =>
+        current.map((lesson) =>
+          lesson.module_id === module.id ? { ...lesson, module_id: null } : lesson,
+        ),
+      );
+      setMessage('Module supprimé, leçons conservées.');
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Suppression impossible.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function moveModule(index: number, offset: -1 | 1) {
+    const targetIndex = index + offset;
+    if (targetIndex < 0 || targetIndex >= modules.length) return;
+    const reordered = [...modules];
+    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+    setBusy(true);
+    setMessage('');
+    try {
+      await Promise.all(
+        reordered.map((module, position) =>
+          call(`/api/admin/modules/${module.id}`, 'PATCH', { sort_order: position }),
+        ),
+      );
+      setModules(reordered.map((module, position) => ({ ...module, sort_order: position })));
+      setMessage('Ordre des modules enregistré.');
+      router.refresh();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Réordonnancement impossible.');
       router.refresh();
     } finally {
       setBusy(false);
@@ -129,12 +292,136 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
 
   return (
     <div className="management-stack">
+      <h2>Modules</h2>
+      {!modulesReady ? (
+        <p className="management-muted">
+          La table des modules n’est pas encore disponible sur cet environnement.
+          Appliquez la migration <code>20261203000100_modules_feedback_certificates.sql</code>,
+          puis rechargez la page.
+        </p>
+      ) : (
+        <>
+          <div className="management-list">
+            {modules.map((module, index) => (
+              <article className="management-row" key={module.id}>
+                <div>
+                  {editingModuleId === module.id ? (
+                    <input
+                      value={moduleEditTitle}
+                      maxLength={160}
+                      onChange={(event) => setModuleEditTitle(event.target.value)}
+                      aria-label={`Nouveau titre du module ${module.title}`}
+                    />
+                  ) : (
+                    <b>{module.title}</b>
+                  )}
+                  <small>
+                    {lessons.filter((lesson) => lesson.module_id === module.id).length} leçon
+                    {lessons.filter((lesson) => lesson.module_id === module.id).length > 1
+                      ? 's'
+                      : ''}
+                  </small>
+                </div>
+                <div className="management-row__actions">
+                  <button
+                    className="button button--ghost button--small"
+                    type="button"
+                    disabled={busy || index === 0}
+                    aria-label={`Monter ${module.title}`}
+                    onClick={() => void moveModule(index, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    className="button button--ghost button--small"
+                    type="button"
+                    disabled={busy || index === modules.length - 1}
+                    aria-label={`Descendre ${module.title}`}
+                    onClick={() => void moveModule(index, 1)}
+                  >
+                    ↓
+                  </button>
+                  {editingModuleId === module.id ? (
+                    <>
+                      <button
+                        className="button button--primary button--small"
+                        type="button"
+                        disabled={busy || !moduleEditTitle.trim()}
+                        onClick={() => void renameModule(module)}
+                      >
+                        Enregistrer
+                      </button>
+                      <button
+                        className="button button--ghost button--small"
+                        type="button"
+                        onClick={() => {
+                          setEditingModuleId(null);
+                          setModuleEditTitle('');
+                        }}
+                      >
+                        Annuler
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      className="button button--secondary button--small"
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setEditingModuleId(module.id);
+                        setModuleEditTitle(module.title);
+                      }}
+                    >
+                      Renommer
+                    </button>
+                  )}
+                  <button
+                    className="button button--ghost button--small"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void removeModule(module)}
+                  >
+                    Supprimer
+                  </button>
+                </div>
+              </article>
+            ))}
+            {!modules.length && (
+              <p className="management-muted">
+                Aucun module. Créez-en un pour regrouper les leçons du parcours.
+              </p>
+            )}
+          </div>
+          <form className="management-form" onSubmit={addModule}>
+            <h3>Ajouter un module</h3>
+            <label>
+              Titre du module
+              <input
+                required
+                maxLength={160}
+                value={moduleTitle}
+                onChange={(event) => setModuleTitle(event.target.value)}
+                placeholder="Ex. Module 1 — Les fondamentaux"
+              />
+            </label>
+            <button className="button button--secondary" disabled={busy || !moduleTitle.trim()}>
+              Créer le module
+            </button>
+          </form>
+        </>
+      )}
+
       <h2>Leçons</h2>
       {message && <p className="management-message" role="status">{message}</p>}
       <div className="management-list">
         {lessons.map((lesson, index) => (
           <article className="management-row" key={lesson.id}>
-            <div><b>{index + 1}. {lesson.title}</b><small>{lesson.slug} · {lesson.status}</small></div>
+            <div>
+              <b>{index + 1}. {lesson.title}</b>
+              <small>
+                {lesson.slug} · {lesson.status} · {moduleName(lesson.module_id)}
+              </small>
+            </div>
             <div className="management-row__actions">
               <button className="button button--ghost button--small" type="button" disabled={busy || index === 0} aria-label={`Monter ${lesson.title}`} onClick={() => void move(index, -1)}>↑</button>
               <button className="button button--ghost button--small" type="button" disabled={busy || index === lessons.length - 1} aria-label={`Descendre ${lesson.title}`} onClick={() => void move(index, 1)}>↓</button>
@@ -150,6 +437,17 @@ export default function LessonManager({ courseId, initial }: { courseId: string;
         <h3>{editingId ? 'Modifier la leçon' : 'Ajouter une leçon'}</h3>
         <label>Titre<input required maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         <label>Slug<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={160} value={slug} onChange={(event) => setSlug(event.target.value)} /></label>
+        {modulesReady ? (
+          <label>
+            Module
+            <select value={moduleId} onChange={(event) => setModuleId(event.target.value)}>
+              <option value="">Sans module</option>
+              {modules.map((module) => (
+                <option value={module.id} key={module.id}>{module.title}</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
         <label>
           Contenu (Markdown supporté)
           <textarea

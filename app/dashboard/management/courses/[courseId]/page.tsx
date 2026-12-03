@@ -23,12 +23,44 @@ export default async function ManageCoursePage({
     .maybeSingle();
   if (!course) notFound();
 
-  const { data: lessonRows } = await client
+  let lessons: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    content: string;
+    status: 'draft' | 'published';
+    sort_order: number;
+    module_id: string | null;
+  }> = [];
+  const lessonQuery = await client
     .from('lessons')
-    .select('id,title,slug,content,status,sort_order')
+    .select('id,title,slug,content,status,sort_order,module_id')
     .eq('course_id', courseId)
     .order('sort_order');
-  const lessons = lessonRows ?? [];
+  if (lessonQuery.error) {
+    const fallback = await client
+      .from('lessons')
+      .select('id,title,slug,content,status,sort_order')
+      .eq('course_id', courseId)
+      .order('sort_order');
+    lessons = (fallback.data ?? []).map((lesson) => ({
+      ...lesson,
+      module_id: null,
+    }));
+  } else {
+    lessons = (lessonQuery.data ?? []).map((lesson) => ({
+      ...lesson,
+      module_id: lesson.module_id ?? null,
+    }));
+  }
+
+  const { data: moduleRows, error: modulesError } = await client
+    .from('modules')
+    .select('id,title,sort_order')
+    .eq('course_id', courseId)
+    .order('sort_order');
+  const modules = modulesError ? [] : moduleRows ?? [];
+
   const lessonOptions = lessons.map((lesson) => ({
     id: lesson.id,
     title: lesson.title,
@@ -67,9 +99,12 @@ export default async function ManageCoursePage({
         <section className="management-card">
           <LessonManager
             courseId={course.id}
+            modules={modules}
+            modulesReady={!modulesError}
             initial={lessons.map((lesson) => ({
               ...lesson,
               content: lesson.content ?? '',
+              module_id: lesson.module_id ?? null,
             }))}
           />
         </section>

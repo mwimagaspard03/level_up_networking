@@ -27,9 +27,10 @@ type EditorQuestion = {
   type: 'single_choice' | 'short_answer';
   optionsText: string;
   answer: string;
+  explanation: string;
 };
 
-const emptyQuestion = (): EditorQuestion => ({ id: `q${Date.now().toString(36)}`, prompt: '', type: 'single_choice', optionsText: '', answer: '' });
+const emptyQuestion = (): EditorQuestion => ({ id: `q${Date.now().toString(36)}`, prompt: '', type: 'single_choice', optionsText: '', answer: '', explanation: '' });
 
 async function requestJson(url: string, method: string, body?: unknown) {
   const response = await fetch(url, {
@@ -45,6 +46,7 @@ async function requestJson(url: string, method: string, body?: unknown) {
 export default function AssessmentManager({ courseId, lessons }: { courseId: string; lessons: LessonOption[] }) {
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [answerKeys, setAnswerKeys] = useState<Record<string, Record<string, string>>>({});
+  const [explanations, setExplanations] = useState<Record<string, Record<string, string>>>({});
   const [attempts, setAttempts] = useState<Record<string, Attempt[]>>({});
   const [title, setTitle] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -59,6 +61,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
       const data = await requestJson(`/api/admin/assessments?course_id=${courseId}`, 'GET');
       setAssessments(data.assessments ?? []);
       setAnswerKeys(data.answerKeys ?? {});
+      setExplanations(data.explanations ?? {});
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Évaluations indisponibles.');
     }
@@ -72,6 +75,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
         if (!active) return;
         setAssessments(data.assessments ?? []);
         setAnswerKeys(data.answerKeys ?? {});
+        setExplanations(data.explanations ?? {});
       } catch (error) {
         if (active) setMessage(error instanceof Error ? error.message : 'Évaluations indisponibles.');
       }
@@ -94,6 +98,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
 
   function beginEdit(assessment: Assessment) {
     const keys = answerKeys[assessment.id] ?? {};
+    const notes = explanations[assessment.id] ?? {};
     setEditingId(assessment.id);
     setTitle(assessment.title);
     setInstructions(assessment.instructions);
@@ -106,6 +111,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
       answer: question.type === 'single_choice'
         ? question.options?.find((option) => option.id === keys[question.id])?.text ?? ''
         : keys[question.id] ?? '',
+      explanation: notes[question.id] ?? '',
     })));
     setMessage('Modifiez les champs puis enregistrez l’évaluation.');
   }
@@ -113,6 +119,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
   function buildPayload() {
     const publicQuestions: AssessmentQuestion[] = [];
     const answerKey: Record<string, string> = {};
+    const notes: Record<string, string> = {};
     for (const question of questions) {
       if (question.type === 'single_choice') {
         const options = question.optionsText.split('\n').map((text) => text.trim()).filter(Boolean).map((text, index) => ({ id: `o${index + 1}`, text }));
@@ -123,6 +130,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
         publicQuestions.push({ id: question.id, prompt: question.prompt, type: question.type });
         answerKey[question.id] = question.answer;
       }
+      if (question.explanation.trim()) notes[question.id] = question.explanation.trim();
     }
     return {
       course_id: courseId,
@@ -131,6 +139,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
       instructions,
       questions: publicQuestions,
       answer_key: answerKey,
+      explanations: notes,
       status: 'draft' as const,
     };
   }
@@ -168,6 +177,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
         instructions: assessment.instructions,
         questions: assessment.questions,
         answer_key: answerKeys[assessment.id],
+        explanations: explanations[assessment.id] ?? {},
         status: assessment.status === 'published' ? 'draft' : 'published',
       });
       setMessage('Publication mise à jour.');
@@ -274,6 +284,15 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
                 <label>Choix proposés (un par ligne, 2 à 6)<textarea value={question.optionsText} onChange={(event) => updateQuestion(index, { optionsText: event.target.value })} required /></label>
                 <label>Réponse attendue<select value={question.answer} onChange={(event) => updateQuestion(index, { answer: event.target.value })} required><option value="">Choisir une option</option>{question.optionsText.split('\n').map((text) => text.trim()).filter(Boolean).map((text, optionIndex) => <option value={text} key={`${optionIndex}-${text}`}>{text}</option>)}</select></label>
               </> : <label>Réponse attendue (privée)<textarea value={question.answer} onChange={(event) => updateQuestion(index, { answer: event.target.value })} required maxLength={1000} /></label>}
+              <label>
+                Explication affichée après correction (optionnel)
+                <textarea
+                  value={question.explanation}
+                  onChange={(event) => updateQuestion(index, { explanation: event.target.value })}
+                  maxLength={500}
+                  placeholder="Pourquoi cette réponse est-elle correcte ?"
+                />
+              </label>
               {questions.length > 1 && <button className="button button--ghost button--small" type="button" onClick={() => setQuestions((current) => current.filter((_, position) => position !== index))}>Retirer cette question</button>}
             </fieldset>
           ))}

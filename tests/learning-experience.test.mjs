@@ -4,6 +4,7 @@ import test from 'node:test';
 import { assessmentRpcErrorStatus } from '../src/lib/assessments/rpc-error.ts';
 import {
   parseAssessmentDefinition,
+  parseExplanations,
   parsePublicAssessmentQuestions,
   parseStudentAnswers,
 } from '../src/lib/assessments/validation.ts';
@@ -49,8 +50,31 @@ test('assessment definitions separate public questions from expected answers', (
   assert.equal(parseAssessmentDefinition(questions, { q1: 'o2' }), null);
 });
 
-test('public question parser rejects malformed or answer-bearing records', () => {
-  assert.deepEqual(parsePublicAssessmentQuestions(questions), questions);
+test('explanations are optional, bound to known questions and bounded in size', () => {
+  assert.deepEqual(parseExplanations({ q1: 'Le routage choisit le meilleur chemin.' }, answerKey), {
+    q1: 'Le routage choisit le meilleur chemin.',
+  });
+  assert.deepEqual(parseExplanations(undefined, answerKey), {});
+  assert.deepEqual(parseExplanations({ q1: '   ' }, answerKey), {});
+  assert.equal(parseExplanations({ q3: 'Inconnue' }, answerKey), null);
+  assert.equal(parseExplanations({ q1: 42 }, answerKey), null);
+  assert.equal(parseExplanations({ q1: 'a'.repeat(501) }, answerKey), null);
+  assert.equal(parseExplanations('texte', answerKey), null);
+});
+
+test('module and certificate migration stays additive and keeps keys private', async () => {
+  const migration = await source('supabase/migrations/20261203000100_modules_feedback_certificates.sql');
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS module_id uuid REFERENCES public\.modules/);
+  assert.match(migration, /ALTER TABLE public\.assessment_answer_keys[\s\S]*?explanations jsonb/);
+  assert.match(migration, /CREATE POLICY modules_read_published/);
+  assert.match(migration, /CREATE TABLE public\.certificates/);
+  assert.match(migration, /CREATE OR REPLACE FUNCTION public\.submit_quiz/);
+  assert.match(migration, /'expected', v_expected/);
+  assert.match(migration, /'explanation', coalesce\(v_explanations ->> v_qid, ''\)/);
+  assert.match(migration, /GRANT EXECUTE ON FUNCTION public\.get_certificate\(text\) TO anon, authenticated/);
+});
+
+test('public question parser rejects malformed or answer-bearing records', () => {  assert.deepEqual(parsePublicAssessmentQuestions(questions), questions);
   assert.equal(parsePublicAssessmentQuestions([{ ...questions[0], answer: 'o2' }]), null);
   assert.equal(parsePublicAssessmentQuestions([{ ...questions[0], options: [{ id: 'o1', text: 'A', correct: true }] }]), null);
   assert.equal(parsePublicAssessmentQuestions([]), null);

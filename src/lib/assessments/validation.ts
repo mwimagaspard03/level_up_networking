@@ -77,6 +77,26 @@ export function parseAssessmentDefinition(
   return { questions, answerKey };
 }
 
+export function parseExplanations(
+  value: unknown,
+  answerKey: Record<string, string>,
+): Record<string, string> | null {
+  if (value === undefined || value === null) return {};
+  if (!isRecord(value)) return null;
+
+  const explanations: Record<string, string> = {};
+  const questionIds = new Set(Object.keys(answerKey));
+
+  for (const [id, text] of Object.entries(value)) {
+    if (!questionIds.has(id)) return null;
+    if (typeof text !== 'string' || text.length > 500) return null;
+    const trimmed = text.trim();
+    if (trimmed) explanations[id] = trimmed;
+  }
+
+  return explanations;
+}
+
 export function parseStudentAnswers(
   questions: AssessmentQuestion[],
   answersValue: unknown,
