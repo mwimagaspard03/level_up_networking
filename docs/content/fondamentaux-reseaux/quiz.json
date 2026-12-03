@@ -1,0 +1,122 @@
+{
+  "title": "Quiz — Fondamentaux réseau",
+  "instructions": "10 questions sur les quatre leçons du parcours. Choisis la bonne réponse ou saisis le terme ou le nombre attendu.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Des équipements sont reliés par des câbles. Qu’est-ce qui manque encore pour former un réseau ?",
+      "options": [
+        { "id": "a", "text": "Un routeur" },
+        { "id": "b", "text": "Des protocoles communs" },
+        { "id": "c", "text": "Un serveur" },
+        { "id": "d", "text": "Une connexion Internet" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Deux sites voisins sont reliés par un lien loué à un opérateur. Ce réseau est un…",
+      "options": [
+        { "id": "a", "text": "LAN" },
+        { "id": "b", "text": "PAN" },
+        { "id": "c", "text": "WAN" },
+        { "id": "d", "text": "VLAN" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "short_answer",
+      "prompt": "Combien de liens faut-il pour mailler complètement 6 sites ? (donne le nombre)"
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Dans quel ordre les PDU apparaissent-elles lors de l’encapsulation ?",
+      "options": [
+        { "id": "a", "text": "Trame, paquet, segment, bit" },
+        { "id": "b", "text": "Segment, paquet, trame, bit" },
+        { "id": "c", "text": "Paquet, trame, segment, bit" },
+        { "id": "d", "text": "Segment, trame, paquet, bit" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "Un paquet traverse trois routeurs. Quelles adresses changent à chaque saut ?",
+      "options": [
+        { "id": "a", "text": "Les adresses IP source et destination" },
+        { "id": "b", "text": "Les adresses MAC, les adresses IP restent" },
+        { "id": "c", "text": "Aucune adresse ne change" },
+        { "id": "d", "text": "Seule l’adresse IP source change" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Quel équipement crée une frontière de domaine de diffusion ?",
+      "options": [
+        { "id": "a", "text": "Un hub" },
+        { "id": "b", "text": "Un switch de couche 2 non configuré" },
+        { "id": "c", "text": "Un routeur" },
+        { "id": "d", "text": "Un répéteur" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "single_choice",
+      "prompt": "Pour une visioconférence en direct, quel transport privilégier ?",
+      "options": [
+        { "id": "a", "text": "TCP, pour garantir l’arrivée de chaque paquet" },
+        { "id": "b", "text": "UDP, pour éviter l’attente des retransmissions" },
+        { "id": "c", "text": "ICMP, pour sa rapidité" },
+        { "id": "d", "text": "ARP, pour résoudre les adresses" }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "single_choice",
+      "prompt": "Quel ensemble identifie une connexion TCP ?",
+      "options": [
+        { "id": "a", "text": "MAC source, MAC destination, IP source, IP destination" },
+        { "id": "b", "text": "IP source, port source, IP destination, port destination" },
+        { "id": "c", "text": "Port source et port destination seulement" },
+        { "id": "d", "text": "IP source et IP destination seulement" }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "short_answer",
+      "prompt": "Un datagramme IP de 3020 octets (en-tête compris) traverse un lien de MTU 1500. Combien de fragments sont produits ? (donne le nombre)"
+    },
+    {
+      "id": "q10",
+      "type": "short_answer",
+      "prompt": "Un switch de 24 ports en full-duplex, avec un seul VLAN : combien de domaines de collision ? (donne le nombre)"
+    }
+  ],
+  "answers": {
+    "q1": "b",
+    "q2": "c",
+    "q3": "15",
+    "q4": "b",
+    "q5": "b",
+    "q6": "c",
+    "q7": "b",
+    "q8": "b",
+    "q9": "3",
+    "q10": "24"
+  },
+  "explanations": {
+    "q1": "Un réseau = équipements interconnectés + support + protocoles. Un routeur, un serveur ou Internet ne sont pas nécessaires : deux PC reliés et configurés correctement forment déjà un réseau.",
+    "q2": "C’est la propriété du lien qui décide. Un lien loué à un opérateur, même court, fait un WAN. Un LAN appartient et s’administre dans l’organisation.",
+    "q3": "Maille complète : n × (n − 1) / 2 = 6 × 5 / 2 = 15 liens.",
+    "q4": "La donnée descend : segment (couche 4), paquet (couche 3), trame (couche 2), puis bits. Chaque couche ajoute son en-tête devant les données.",
+    "q5": "Chaque routeur retire la trame reçue et en construit une nouvelle vers le saut suivant : les MAC changent. Les IP source et destination restent identiques de bout en bout (hors NAT).",
+    "q6": "Une diffusion ne traverse pas un routeur : chaque interface de routeur délimite un domaine de diffusion. Un hub ou un switch L2 non découpé en VLAN propage les diffusions.",
+    "q7": "La vidéo en direct préfère perdre une image que d’attendre une retransmission. UDP évite l’attente ; la fiabilité partielle est gérée par l’application (RTP, QUIC).",
+    "q8": "Une connexion TCP est identifiée par le quadruplet IP source, port source, IP destination, port destination. C’est ce qui permet à un serveur de servir plusieurs clients sur le même port.",
+    "q9": "Données = 3020 − 20 = 3000 octets. Par fragment : 1500 − 20 = 1480. 3000 / 1480 = 2 pleins (2960) + 40 restants, donc 3 fragments.",
+    "q10": "Chaque port de switch full-duplex est un domaine de collision distinct. 24 ports donnent 24 domaines de collision, et un seul domaine de diffusion (un VLAN)."
+  }
+}

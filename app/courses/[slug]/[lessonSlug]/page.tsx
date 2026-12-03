@@ -14,6 +14,7 @@ import LessonCompleteButton from '@/src/components/dashboard/LessonCompleteButto
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import { renderMarkdown } from '@/src/lib/markdown';
+import { readingMinutes } from '@/src/lib/reading';
 
 export const dynamic = 'force-dynamic';
 
@@ -285,7 +286,7 @@ export default async function LessonPage({
                   fontSize: '0.8rem',
                 }}
               >
-                <Clock size={14} aria-hidden="true" />~{6 + index * 2} min de lecture
+                <Clock size={14} aria-hidden="true" />~{readingMinutes(lesson.content)} min de lecture
               </p>
               <p
                 style={{

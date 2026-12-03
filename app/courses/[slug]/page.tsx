@@ -22,6 +22,7 @@ import {
   type AssessmentQuestion,
 } from '@/src/lib/assessments/validation';
 import { categoryLabel } from '@/src/lib/courses/categories';
+import { readingMinutes, formatDuration } from '@/src/lib/reading';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,6 +39,7 @@ type Lesson = {
   slug: string;
   sort_order: number;
   module_id: string | null;
+  content: string | null;
 };
 
 type CourseModule = {
@@ -84,14 +86,14 @@ export default async function CoursePage({
   let lessons: Lesson[] = [];
   const lessonQuery = await db
     .from('lessons')
-    .select('id,title,slug,sort_order,module_id')
+    .select('id,title,slug,sort_order,module_id,content')
     .eq('course_id', course.id)
     .eq('status', 'published')
     .order('sort_order');
   if (lessonQuery.error) {
     const fallback = await db
       .from('lessons')
-      .select('id,title,slug,sort_order')
+      .select('id,title,slug,sort_order,content')
       .eq('course_id', course.id)
       .eq('status', 'published')
       .order('sort_order');
@@ -200,7 +202,7 @@ export default async function CoursePage({
         <div className="nl-lesson-row__body">
           <b>{lesson.title}</b>
           <small>
-            Leçon {index + 1} · ~{5 + index * 2} min
+            Leçon {index + 1} · ~{readingMinutes(lesson.content)} min
           </small>
         </div>
         {enrolled ? (
@@ -457,7 +459,9 @@ export default async function CoursePage({
             >
               <li style={{ display: 'flex', gap: '0.5rem' }}>
                 <Clock size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
-                Environ {Math.max(1, Math.round(lessons.length * 0.4))} h de contenu
+                Environ {formatDuration(
+                  lessons.reduce((sum, lesson) => sum + readingMinutes(lesson.content), 0),
+                )} de contenu
               </li>
               <li style={{ display: 'flex', gap: '0.5rem' }}>
                 <ClipboardCheck
