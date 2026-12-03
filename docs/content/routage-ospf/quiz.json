@@ -1,0 +1,122 @@
+{
+  "title": "Quiz — Routage et OSPF",
+  "instructions": "10 questions sur la table de routage, les routes statiques et OSPF en une zone. Choisis la bonne réponse ou saisis la valeur attendue.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "short_answer",
+      "prompt": "La table contient 10.0.0.0/8 et 10.1.0.0/16. Un paquet part vers 10.1.5.5. Quel préfixe est utilisé ? (écris /xx)"
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Quelle est la distance administrative par défaut d’OSPF ?",
+      "options": [
+        { "id": "a", "text": "1" },
+        { "id": "b", "text": "90" },
+        { "id": "c", "text": "110" },
+        { "id": "d", "text": "120" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "single_choice",
+      "prompt": "Dans quel ordre un routeur choisit-il une route ?",
+      "options": [
+        { "id": "a", "text": "Métrique, puis distance administrative, puis préfixe" },
+        { "id": "b", "text": "Plus long préfixe, puis distance administrative, puis métrique" },
+        { "id": "c", "text": "Distance administrative, puis préfixe, puis métrique" },
+        { "id": "d", "text": "Ordre d’entrée dans la table" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "short_answer",
+      "prompt": "Quelle route résume 172.16.0.0/24 à 172.16.3.0/24 ? (écris le réseau et le préfixe, ex. 10.0.0.0/8)"
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "Que signifie l’astérisque dans l’entrée « S* 0.0.0.0/0 » ?",
+      "options": [
+        { "id": "a", "text": "La route est en panne" },
+        { "id": "b", "text": "C’est une route candidate par défaut" },
+        { "id": "c", "text": "La route est apprise par OSPF" },
+        { "id": "d", "text": "La route a une métrique nulle" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Comment OSPF calcule-t-il le coût d’une interface avec les réglages par défaut ?",
+      "options": [
+        { "id": "a", "text": "Bande passante de référence (100 Mb/s) divisée par la bande passante de l’interface" },
+        { "id": "b", "text": "Nombre de sauts jusqu’à la destination" },
+        { "id": "c", "text": "Somme des délais des liens" },
+        { "id": "d", "text": "Priorité de l’interface" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "single_choice",
+      "prompt": "Deux routeurs OSPF restent bloqués en EXSTART. Quelle est la cause la plus probable ?",
+      "options": [
+        { "id": "a", "text": "Une zone différente" },
+        { "id": "b", "text": "Une MTU différente sur les interfaces" },
+        { "id": "c", "text": "Un routeur ID identique" },
+        { "id": "d", "text": "Une interface passive" }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_answer",
+      "prompt": "Quel est l’intervalle Hello par défaut d’OSPF sur Ethernet, en secondes ? (donne le nombre)"
+    },
+    {
+      "id": "q9",
+      "type": "single_choice",
+      "prompt": "Quelle commande propage la route par défaut du routeur de bordure dans OSPF ?",
+      "options": [
+        { "id": "a", "text": "ip route 0.0.0.0 0.0.0.0 203.0.113.1" },
+        { "id": "b", "text": "default-information originate" },
+        { "id": "c", "text": "redistribute static" },
+        { "id": "d", "text": "passive-interface default" }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Une route statique est configurée mais absente de « show ip route ». Quelle est la cause la plus probable ?",
+      "options": [
+        { "id": "a", "text": "Le prochain saut n’est pas joignable" },
+        { "id": "b", "text": "La distance administrative est trop basse" },
+        { "id": "c", "text": "Le masque est en notation CIDR" },
+        { "id": "d", "text": "La route est trop spécifique" }
+      ]
+    }
+  ],
+  "answers": {
+    "q1": "/16",
+    "q2": "c",
+    "q3": "b",
+    "q4": "172.16.0.0/22",
+    "q5": "b",
+    "q6": "a",
+    "q7": "b",
+    "q8": "10",
+    "q9": "b",
+    "q10": "a"
+  },
+  "explanations": {
+    "q1": "Le plus long préfixe gagne : /16 est plus spécifique que /8. L’AD et la métrique ne sont comparées qu’à préfixe égal.",
+    "q2": "OSPF a une AD de 110. Connectée 0, statique 1, EIGRP 90, RIP 120, eBGP 20.",
+    "q3": "D’abord le plus long préfixe (la route la plus spécifique), puis l’AD entre préfixes identiques, puis la métrique entre routes du même protocole.",
+    "q4": "Quatre /24 contigus et alignés : 2 bits de variation, donc 24 − 2 = /22. Le bloc va de 172.16.0.0 à 172.16.3.255.",
+    "q5": "L’astérisque marque la route candidate par défaut, celle que le routeur utilise si aucune route plus spécifique ne correspond.",
+    "q6": "Coût = 100 Mb/s / bande passante. Avec la référence par défaut, 100 Mb/s et 1 Gb/s ont tous deux un coût de 1.",
+    "q7": "OSPF exige la même MTU pour échanger les DBD. Un écart bloque l’adjacence en EXSTART ou EXCHANGE. Il faut aligner la MTU.",
+    "q8": "Sur Ethernet, Hello toutes les 10 s et dead interval à 40 s. Ces valeurs doivent être identiques des deux côtés.",
+    "q9": "default-information originate annonce 0.0.0.0/0 dans OSPF. La commande ip route crée seulement la route locale au routeur.",
+    "q10": "La route n’est installée que si son prochain saut est joignable par une route connectée ou valide. Sinon elle reste hors de la table."
+  }
+}
