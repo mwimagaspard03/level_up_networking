@@ -1,11 +1,22 @@
-/* Mouvement du produit : sobre, court, fonctionnel.
-   Personnalité « Corporate » : 200–400 ms, ease-out, aucun rebond.
-   Tout est neutralisé par prefers-reduced-motion. */
+/* Mouvements du produit : entrées douces, retours courts, jamais de rebond
+   décoratif. Les durées restent sous 500 ms et tout est neutralisé par
+   prefers-reduced-motion. */
+
+@keyframes nl-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
 
 @keyframes nl-fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
   }
 
   to {
@@ -24,20 +35,36 @@
   }
 }
 
-/* Entrée décalée : --nl-i porte le rang de l'élément dans sa liste.
-   Budget total limité à 260 ms. */
-.nl-reveal {
-  animation: nl-fade-up 320ms var(--nl2-ease, ease-out) backwards;
-  animation-delay: min(calc(var(--nl-i, 0) * 35ms), 260ms);
+@keyframes nl-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.01);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-/* Accueil : une seule trajectoire, du haut vers le bas. */
+/* Entrée décalée : --nl-i porte le rang de l'élément dans sa liste. */
+.nl-reveal {
+  animation: nl-fade-up 460ms var(--nl2-ease, ease-out) backwards;
+  animation-delay: min(calc(var(--nl-i, 0) * 55ms), 440ms);
+}
+
+/* Accueil : la colonne de texte monte, l'aperçu apparaît. */
 .nl-hero .nl-pill,
 .nl-hero h1,
 .nl-hero__lead,
 .nl-hero__actions,
 .nl-hero__meta {
-  animation: nl-fade-up 360ms var(--nl2-ease, ease-out) both;
+  animation: nl-fade-up 520ms var(--nl2-ease, ease-out) both;
 }
 
 .nl-hero .nl-pill {
@@ -45,58 +72,58 @@
 }
 
 .nl-hero h1 {
-  animation-delay: 40ms;
+  animation-delay: 60ms;
 }
 
 .nl-hero__lead {
-  animation-delay: 80ms;
+  animation-delay: 120ms;
 }
 
 .nl-hero__actions {
-  animation-delay: 110ms;
+  animation-delay: 170ms;
 }
 
 .nl-hero__meta {
-  animation-delay: 140ms;
+  animation-delay: 220ms;
 }
 
 .nl-hero .nl-preview {
-  animation: nl-fade-in 420ms var(--nl2-ease, ease-out) 80ms both;
+  animation: nl-fade-in 600ms var(--nl2-ease, ease-out) 120ms both;
 }
 
-/* Quiz : le résultat se pose, la correction apparaît sans effet spectaculaire. */
+/* Quiz : la carte de résultat se pose, la correction se dévoile ligne par ligne. */
 .nl-app .nl-result {
-  animation: nl-fade-up 320ms var(--nl2-ease, ease-out) both;
+  animation: nl-pop-in 340ms var(--nl2-ease, ease-out) both;
 }
 
 .nl-app .nl-result__feedback li {
-  animation: nl-fade-up 300ms var(--nl2-ease, ease-out) both;
-  animation-delay: min(calc(var(--nl-i, 0) * 30ms), 240ms);
+  animation: nl-fade-up 380ms var(--nl2-ease, ease-out) both;
+  animation-delay: calc(var(--nl-i, 0) * 45ms);
 }
 
-/* Micro-retours : changement de couleur et d'ombre uniquement. */
 .nl-app .nl-quiz__question {
-  transition: border-color 140ms var(--nl2-ease, ease-out);
+  transition: border-color 160ms var(--nl2-ease, ease-out);
 }
 
 .nl-app .nl-quiz__question:focus-within {
-  border-color: rgb(220 180 106 / 30%);
+  border-color: rgb(232 189 99 / 35%);
 }
 
 .nl-app .nl-quiz__option {
   transition:
-    border-color 120ms var(--nl2-ease, ease-out),
-    background 120ms var(--nl2-ease, ease-out);
+    border-color 140ms var(--nl2-ease, ease-out),
+    background 140ms var(--nl2-ease, ease-out),
+    transform 140ms var(--nl2-ease, ease-out);
 }
 
 .nl-app .nl-quiz__option:active {
-  background: rgb(255 255 255 / 4%);
+  transform: scale(0.99);
 }
 
-/* Barres de progression : la valeur glisse au lieu de sauter. */
+/* Barres de progression : la valeur s'anime au lieu de sauter. */
 .nl-app .nl-progress-mini__bar span,
 .nl-hero .nl-bar span {
-  transition: width 500ms var(--nl2-ease, ease-out);
+  transition: width 700ms var(--nl2-ease, ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
