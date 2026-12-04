@@ -2455,3 +2455,44 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- En-tête membre : recherche ---------- */
+
+.nl-app .nl-app__search {
+  flex: 0 1 220px;
+}
+.nl-app .nl-app__search .nl-search {
+  max-width: none;
+  flex: none;
+}
+.nl-app .nl-app__search-link {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .nl-app .nl-app__search {
+    display: none;
+  }
+  .nl-app .nl-app__search-link {
+    display: inline-flex;
+  }
+}
+
+.nl-app .nl-app__nav a {
+  white-space: nowrap;
+}
+
+@media (max-width: 1220px) {
+  .nl-app .nl-app__search {
+    display: none;
+  }
+  .nl-app .nl-app__search-link {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 1220px) {
+  .nl-app .nl-app__user-name {
+    display: none;
+  }
+}

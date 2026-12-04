@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LogOut } from 'lucide-react';
 import BrandName from '@/src/components/branding/BrandName';
+import SearchForm from '@/src/components/layout/SearchForm';
 
 type AppHeaderProps = {
   displayName: string | null;
@@ -11,7 +12,7 @@ type AppHeaderProps = {
 const links = [
   { key: 'dashboard', href: '/dashboard', label: 'Tableau de bord' },
   { key: 'learning', href: '/dashboard/learning', label: 'Mon apprentissage' },
-  { key: 'courses', href: '/courses', label: 'Catalogue' },
+  { key: 'courses', href: '/courses', label: 'Cours' },
 ] as const;
 
 function initials(name: string | null): string {
@@ -52,7 +53,18 @@ export default function AppHeader({
               Gestion
             </Link>
           ) : null}
+          <Link className="nl-app__search-link" href="/recherche">
+            Recherche
+          </Link>
         </nav>
+
+        <div className="nl-app__search">
+          <SearchForm
+            id="nl-app-search"
+            label="Rechercher un cours ou une leçon"
+            placeholder="Rechercher…"
+          />
+        </div>
 
         <div className="nl-app__user">
           <span className="nl-app__avatar" aria-hidden="true">

@@ -572,3 +572,12 @@ Les fiches d’objectifs vivent dans `src/lib/courses/outline.ts`. Les objectifs
 | A6 | Métadonnées à 13 px minimum | fait |
 
 Structure : promesse et preuve, trois points d’entrée, aperçu de leçon, six domaines CCNA avec leurs poids, résultat et CTA final. La FAQ quitte l’accueil et vit sur `/faq` ; le pied de page pointe vers cette page.
+### Lot 5 — Header et navigation (fait)
+
+| # | Correction | État |
+|---|---|---|
+| H1 | Une seule entrée « Cours », fin du doublon Parcours / Cours | fait |
+| H2 | Recherche globale : barre dans les deux en-têtes, page `/recherche` | fait |
+| H5 | Un seul bouton primaire par en-tête | fait |
+
+La recherche porte sur les titres de parcours et de leçons. Résultats groupés, suggestions, état vide et lien vers le catalogue. Sur petit écran, la barre laisse place à un lien « Recherche » dans la navigation.

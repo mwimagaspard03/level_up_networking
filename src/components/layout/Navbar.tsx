@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight, Menu } from "lucide-react";
 import BrandName from "../branding/BrandName";
+import SearchForm from "./SearchForm";
 
 const navigation = [
-  { href: "/#parcours", label: "Parcours" },
   { href: "/courses", label: "Cours" },
   { href: "/#comment", label: "Comment ça marche" },
   { href: "/faq", label: "FAQ" },
@@ -15,13 +15,21 @@ export default function Navbar() {
       <div className="nl-container nl-nav__inner">
         <BrandName />
 
-        <nav className="nl-nav__links" aria-label="Navigation principale">
-          {navigation.map((item) => (
-            <Link href={item.href} key={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="nl-nav__middle">
+          <nav className="nl-nav__links" aria-label="Navigation principale">
+            {navigation.map((item) => (
+              <Link href={item.href} key={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <SearchForm
+            id="nl-nav-search"
+            label="Rechercher un cours ou une leçon"
+            placeholder="Rechercher…"
+          />
+        </div>
 
         <div className="nl-nav__actions">
           <Link className="nl-btn nl-btn--ghost nl-btn--sm" href="/login">
@@ -38,6 +46,12 @@ export default function Navbar() {
             <Menu size={20} aria-hidden="true" />
           </summary>
           <nav className="nl-mobile__panel" aria-label="Navigation mobile">
+            <SearchForm
+              id="nl-mobile-search"
+              label="Rechercher un cours ou une leçon"
+              placeholder="Rechercher…"
+              className="nl-search--mobile"
+            />
             {navigation.map((item) => (
               <Link href={item.href} key={item.href}>
                 {item.label}
