@@ -11,7 +11,8 @@ import {
   Waypoints,
   type LucideIcon,
 } from 'lucide-react';
-import { categoryLabel } from '@/src/lib/courses/categories';
+import { categoryLabel, levelLabel } from '@/src/lib/courses/categories';
+import { formatDuration } from '@/src/lib/reading';
 
 export type CourseCardData = {
   id: string;
@@ -21,6 +22,7 @@ export type CourseCardData = {
   category: string;
   lessonCount?: number;
   completedCount?: number;
+  minutes?: number;
 };
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -60,7 +62,7 @@ export default function CourseCard({
     >
       <div className="nl-course__visual">
         <div className="nl-course__cat">
-          <small>Parcours</small>
+          <small>{levelLabel(course.category)}</small>
           <b>{categoryLabel(course.category)}</b>
         </div>
         <span className="nl-course__glyph" aria-hidden="true">
@@ -82,7 +84,11 @@ export default function CourseCard({
           </span>
           <span>
             <Clock size={13} aria-hidden="true" />
-            {total > 0 ? `~${Math.max(1, Math.round(total * 0.4))} h` : 'Bientôt'}
+            {course.minutes && course.minutes > 0
+              ? formatDuration(course.minutes)
+              : total > 0
+                ? `~${Math.max(1, Math.round(total * 0.4))} h`
+                : 'Bientôt'}
           </span>
         </div>
 

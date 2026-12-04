@@ -5,6 +5,7 @@ import Footer from '@/src/components/layout/Footer';
 import CourseExplorer from '@/src/components/courses/CourseExplorer';
 import type { CourseCardData } from '@/src/components/courses/CourseCard';
 import { getRequestIdentity } from '@/src/lib/auth/server';
+import { readingMinutes } from '@/src/lib/reading';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -43,21 +44,28 @@ export default async function CoursesPage() {
       const rows = (data ?? []) as Array<Omit<CourseCardData, 'lessonCount'>>;
       const ids = rows.map((row) => row.id);
 
-      // Leçons publiées, regroupées par cours (compteurs + progression).
+      // Leçons publiées, regroupées par cours (compteurs, progression, durée).
       const lessonsByCourse = new Map<string, string[]>();
+      const minutesByCourse = new Map<string, number>();
       if (ids.length > 0) {
         const { data: lessons } = await supabase
           .from('lessons')
-          .select('id,course_id')
+          .select('id,course_id,content')
           .in('course_id', ids)
           .eq('status', 'published');
         for (const lesson of (lessons ?? []) as Array<{
           id: string;
           course_id: string;
+          content: string | null;
         }>) {
           const list = lessonsByCourse.get(lesson.course_id) ?? [];
           list.push(lesson.id);
           lessonsByCourse.set(lesson.course_id, list);
+          minutesByCourse.set(
+            lesson.course_id,
+            (minutesByCourse.get(lesson.course_id) ?? 0) +
+              readingMinutes(lesson.content),
+          );
         }
       }
 
@@ -91,6 +99,7 @@ export default async function CoursesPage() {
           ...row,
           lessonCount: lessonIds.length,
           completedCount: lessonIds.filter((id) => completed.has(id)).length,
+          minutes: minutesByCourse.get(row.id) ?? 0,
         };
       });
     }
@@ -135,7 +144,11 @@ export default async function CoursesPage() {
           </p>
         </div>
       ) : (
-        <CourseExplorer courses={courses} enrolledIds={enrolledIds} />
+        <CourseExplorer
+          courses={courses}
+          enrolledIds={enrolledIds}
+          isAuthenticated={Boolean(profile)}
+        />
       )}
     </div>
   );

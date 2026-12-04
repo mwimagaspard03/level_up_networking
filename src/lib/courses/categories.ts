@@ -18,3 +18,35 @@ export function categoryLabel(category: string | null | undefined): string {
 }
 
 export const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
+
+export type CourseLevel = 'debutant' | 'intermediaire' | 'avance' | 'tous';
+
+const CATEGORY_LEVELS: Record<string, CourseLevel> = {
+  networking_fundamentals: 'debutant',
+  ipv4_subnetting: 'debutant',
+  packet_tracer: 'debutant',
+  switching: 'intermediaire',
+  routing: 'intermediaire',
+  ip_services: 'intermediaire',
+  ipv6: 'intermediaire',
+  security: 'intermediaire',
+  wireless: 'intermediaire',
+  wan: 'avance',
+  revision: 'tous',
+};
+
+export const LEVEL_LABELS: Record<CourseLevel, string> = {
+  debutant: 'Débutant',
+  intermediaire: 'Intermédiaire',
+  avance: 'Avancé',
+  tous: 'Tous niveaux',
+};
+
+export function courseLevel(category: string | null | undefined): CourseLevel {
+  if (!category) return 'tous';
+  return CATEGORY_LEVELS[category] ?? 'tous';
+}
+
+export function levelLabel(category: string | null | undefined): string {
+  return LEVEL_LABELS[courseLevel(category)];
+}

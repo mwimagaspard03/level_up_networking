@@ -536,3 +536,15 @@ Le reste — palette, animations, cartes — est secondaire tant que ces trois p
 | — | Page dédiée par examen, hors tableau de bord | fait |
 
 Reste ouvert : E7, ventilation du résultat par domaine CCNA. Les questions ne portent pas encore de métadonnée de domaine ; cela demande d'enrichir les 120 questions puis de republier les évaluations.
+### Lot 2 — Catalogue (fait)
+
+| # | Correction | État |
+|---|---|---|
+| B1 | Niveau et durée réelle sur chaque carte | fait |
+| B2 | État de progression par cours (inscrit) | fait |
+| B3 | Filtres en axes : thème, niveau, progression | fait (durée en tri, les cours font tous 36–39 min) |
+| B4 | Tri : recommandé, durée, progression, A→Z | fait |
+| B5 | État vide avec réinitialisation | fait |
+| B6 | Action adaptée : Découvrir / Continuer / Revoir | fait |
+
+Note : la durée est calculée depuis le contenu des leçons (200 mots/min), plus depuis un compteur forfaitaire. Le filtre de durée a été remplacé par « Ma progression », la distribution réelle (36–39 min) ne permettant pas de bandes utiles.

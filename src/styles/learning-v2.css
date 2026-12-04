@@ -2183,3 +2183,182 @@
     top: 0;
   }
 }
+
+/* ---------- Catalogue : filtres et tri ---------- */
+
+.nl-app .nl-catalog {
+  display: grid;
+  grid-template-columns: 258px minmax(0, 1fr);
+  gap: 1.6rem;
+  align-items: start;
+}
+.nl-app .nl-catalog__side {
+  position: sticky;
+  top: 84px;
+  display: grid;
+  gap: 1.15rem;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--nl2-border);
+  border-radius: var(--nl2-radius);
+  background: var(--nl2-surface);
+  padding: 1rem;
+}
+.nl-app .nl-catalog__side summary {
+  display: none;
+}
+.nl-app .nl-catalog__group h2 {
+  margin: 0 0 0.5rem;
+  color: var(--nl2-muted);
+  font-family: var(--nl2-font);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nl-app .nl-catalog__options {
+  display: grid;
+  gap: 0.15rem;
+}
+.nl-app .nl-filter-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.42rem 0.55rem;
+  background: transparent;
+  color: var(--nl2-steel);
+  font-family: var(--nl2-font);
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms var(--nl2-ease), color 140ms var(--nl2-ease);
+}
+.nl-app .nl-filter-chip span {
+  color: var(--nl2-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.nl-app .nl-filter-chip:hover {
+  background: rgb(148 163 184 / 7%);
+  color: var(--nl2-ice);
+}
+.nl-app .nl-filter-chip[aria-pressed="true"] {
+  border-color: rgb(232 189 99 / 35%);
+  background: rgb(232 189 99 / 10%);
+  color: var(--nl2-gold);
+}
+.nl-app .nl-filter-chip[aria-pressed="true"] span {
+  color: var(--nl2-gold);
+}
+.nl-app .nl-catalog__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  padding: 0.3rem 0;
+  background: none;
+  color: var(--nl2-muted);
+  font-family: var(--nl2-font);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+}
+.nl-app .nl-catalog__reset:hover:not(:disabled) {
+  color: var(--nl2-ice);
+}
+.nl-app .nl-catalog__reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.nl-app .nl-catalog .nl-search {
+  max-width: none;
+}
+.nl-app .nl-catalog__results {
+  min-width: 0;
+}
+.nl-app .nl-catalog__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.nl-app .nl-catalog__bar p {
+  margin: 0;
+  color: var(--nl2-steel);
+  font-size: 0.85rem;
+}
+.nl-app .nl-catalog__bar p b {
+  color: var(--nl2-ice);
+  font-family: var(--nl2-display);
+  font-size: 1rem;
+}
+.nl-app .nl-catalog__hint {
+  color: var(--nl2-muted);
+}
+.nl-app .nl-catalog__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+}
+.nl-app .nl-catalog__sort select {
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 8px;
+  padding: 0.4rem 0.55rem;
+  background: rgb(10 18 32 / 80%);
+  color: var(--nl2-ice);
+  font-family: var(--nl2-font);
+  font-size: 0.8rem;
+}
+.nl-app .nl-catalog__sort select:focus {
+  outline: none;
+  border-color: var(--nl2-gold);
+  box-shadow: 0 0 0 3px rgb(232 189 99 / 12%);
+}
+
+@media (max-width: 980px) {
+  .nl-app .nl-catalog {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .nl-app .nl-catalog__side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .nl-app .nl-catalog__side summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--nl2-ice);
+    font-family: var(--nl2-display);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .nl-app .nl-catalog__side summary::-webkit-details-marker {
+    display: none;
+  }
+  .nl-app .nl-catalog__side summary::after {
+    content: '＋';
+    color: var(--nl2-muted);
+    font-weight: 400;
+  }
+  .nl-app .nl-catalog__side[open] summary::after {
+    content: '−';
+  }
+  .nl-app .nl-catalog__side[open] summary {
+    margin-bottom: 0.9rem;
+  }
+  .nl-app .nl-catalog__options {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
