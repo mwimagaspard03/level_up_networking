@@ -63,7 +63,7 @@ export default function AppHeader({
             <button
               className="nl-app__logout"
               type="submit"
-              aria-label="Se déconnecter"
+              aria-label="Déconnexion"
             >
               <LogOut size={14} aria-hidden="true" />
               <span className="nl-app__logout-label">Déconnexion</span>

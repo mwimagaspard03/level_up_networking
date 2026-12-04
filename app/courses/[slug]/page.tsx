@@ -424,29 +424,51 @@ export default async function CoursePage({
                     }}
                   >
                     <ClipboardCheck size={17} aria-hidden="true" />
-                    Quiz final
+                    Évaluations
                   </span>
                 </h2>
               </div>
-              {assessments.map((assessment) => (
-                <div key={assessment.id}>
-                  <h3
-                    style={{
-                      margin: '0 0 0.35rem',
-                      fontFamily: 'var(--nl2-display)',
-                      fontSize: '1rem',
-                    }}
-                  >
-                    {assessment.title}
-                  </h3>
-                  <QuizRunner
-                    assessment={assessment}
-                    courseSlug={slug}
-                    timeLimitSeconds={assessment.time_limit_seconds}
-                    kind={assessment.time_limit_seconds ? 'exam' : 'quiz'}
-                  />
-                </div>
-              ))}
+              {assessments.map((assessment) =>
+                assessment.time_limit_seconds ? (
+                  <article className="nl-exam-card" key={assessment.id}>
+                    <div className="nl-exam-card__body">
+                      <span className="nl-exam-card__eyebrow">
+                        Examen blanc · chronométré
+                      </span>
+                      <h3>{assessment.title}</h3>
+                      <p>
+                        {assessment.questions.length} questions ·{' '}
+                        {Math.round(assessment.time_limit_seconds / 60)} min ·
+                        seuil 82/100
+                      </p>
+                    </div>
+                    <Link
+                      className="nl-btn nl-btn--primary nl-btn--sm"
+                      href={`/courses/${slug}/examens/${assessment.id}`}
+                    >
+                      <Play size={14} aria-hidden="true" />
+                      Commencer
+                    </Link>
+                  </article>
+                ) : (
+                  <div key={assessment.id}>
+                    <h3
+                      style={{
+                        margin: '0 0 0.35rem',
+                        fontFamily: 'var(--nl2-display)',
+                        fontSize: '1rem',
+                      }}
+                    >
+                      {assessment.title}
+                    </h3>
+                    <QuizRunner
+                      assessment={assessment}
+                      courseSlug={slug}
+                      kind="quiz"
+                    />
+                  </div>
+                ),
+              )}
             </section>
           ) : null}
         </div>

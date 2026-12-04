@@ -1,0 +1,106 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import AppHeader from '@/src/components/dashboard/AppHeader';
+import ExamRunner from '@/src/components/dashboard/ExamRunner';
+import { getRequestIdentity } from '@/src/lib/auth/server';
+import { parsePublicAssessmentQuestions } from '@/src/lib/assessments/validation';
+
+export const dynamic = 'force-dynamic';
+
+export default async function ExamPage({
+  params,
+}: {
+  params: Promise<{ slug: string; assessmentId: string }>;
+}) {
+  const { slug, assessmentId } = await params;
+
+  let identity;
+  try {
+    identity = await getRequestIdentity();
+  } catch {
+    return (
+      <main className="nl-app">
+        <div className="nl-container nl-app__main">
+          <div className="nl-empty">
+            <h1>Connexion indisponible</h1>
+            <p>La configuration d’authentification n’est pas disponible.</p>
+            <Link className="nl-btn nl-btn--primary" href="/login">
+              Retour à la connexion
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (!identity.profile) {
+    redirect(
+      `/login?next=${encodeURIComponent(`/courses/${slug}/examens/${assessmentId}`)}`,
+    );
+  }
+
+  const { client, profile } = identity;
+
+  const { data: course } = await client
+    .from('courses')
+    .select('id,title,slug')
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+
+  if (!course) notFound();
+
+  const { data: enrollment } = await client
+    .from('enrollments')
+    .select('id')
+    .eq('course_id', course.id)
+    .eq('user_id', profile.id)
+    .maybeSingle();
+
+  if (!enrollment) redirect(`/courses/${slug}`);
+
+  const { data: assessment } = await client
+    .from('assessments')
+    .select('id,title,instructions,questions,time_limit_seconds')
+    .eq('id', assessmentId)
+    .eq('course_id', course.id)
+    .eq('status', 'published')
+    .maybeSingle();
+
+  if (!assessment) notFound();
+
+  const questions = parsePublicAssessmentQuestions(assessment.questions);
+  const timeLimit = assessment.time_limit_seconds ?? 0;
+
+  if (!questions || timeLimit < 60) notFound();
+
+  return (
+    <div className="nl-app nl-app--exam">
+      <AppHeader
+        displayName={profile.display_name}
+        role={profile.role}
+        active="learning"
+      />
+
+      <main className="nl-container nl-app__main nl-app__main--exam">
+        <nav className="nl-exam__breadcrumb" aria-label="Fil d’Ariane">
+          <Link href={`/courses/${slug}`}>← {course.title}</Link>
+          <span aria-hidden="true">/</span>
+          <span>Examen blanc</span>
+        </nav>
+
+        <ExamRunner
+          assessment={{
+            id: assessment.id,
+            title: assessment.title,
+            instructions: assessment.instructions,
+            questions,
+          }}
+          courseSlug={slug}
+          courseTitle={course.title}
+          timeLimitSeconds={timeLimit}
+        />
+      </main>
+    </div>
+  );
+}

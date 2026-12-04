@@ -504,3 +504,35 @@ Trois corrections avant toute refonte :
 3. Rendre l'examen utilisable : une question à la fois, navigation, revue.
 
 Le reste — palette, animations, cartes — est secondaire tant que ces trois points ne sont pas réglés.
+
+---
+
+## 11. Suivi des corrections
+
+### Lot 0 — P0 (fait, commit `e44c892`)
+
+| # | Correction | État |
+|---|---|---|
+| 1 | Chiffres de l'accueil calculés depuis la base | fait |
+| 2 | FAQ alignée sur l'inscription libre | fait |
+| 3 | Contraste et tailles minimales de texte | fait |
+| 4 | Lecture de la leçon : 46 rem, 18 px, 1,75 | fait |
+| 5 | Boutons copier sur les blocs de code (31/31) | fait |
+| 6 | Sommaire et navigation de leçon | existant, conservé |
+| 7 | Ordre des titres et nom accessible de la marque | fait |
+| 8 | Lighthouse accessibilité 100 sur accueil, catalogue, leçon | fait |
+
+### Lot 1 — Examens (fait)
+
+| # | Correction | État |
+|---|---|---|
+| E1 | Une question par écran au lieu de 60 d'un bloc | fait |
+| E2 | Palette numérotée : répondue, vide, marquée | fait |
+| E3 | Écran de revue avant remise, avec questions sans réponse | fait |
+| E4 | Navigation précédent/suivant et barre de progression | fait |
+| E5 | Chrono dans les tokens du thème | fait |
+| E6 | Avertissement avant de quitter l'épreuve | fait |
+| E8 | Reprise après rechargement (copie et échéance) | fait |
+| — | Page dédiée par examen, hors tableau de bord | fait |
+
+Reste ouvert : E7, ventilation du résultat par domaine CCNA. Les questions ne portent pas encore de métadonnée de domaine ; cela demande d'enrichir les 120 questions puis de republier les évaluations.
