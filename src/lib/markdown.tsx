@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import CodeBlock from '@/src/components/lesson/CodeBlock';
 
 const INLINE = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\((https?:\/\/[^\s)]+)\))/g;
 
@@ -76,11 +77,7 @@ export function renderMarkdown(source: string | null | undefined): ReactNode {
         i += 1;
       }
       i += 1;
-      blocks.push(
-        <pre key={key}>
-          <code>{buffer.join('\n')}</code>
-        </pre>,
-      );
+      blocks.push(<CodeBlock key={key} code={buffer.join('\n')} />);
       continue;
     }
 

@@ -1,0 +1,506 @@
+# Audit UX/UI — NETWORKING LEVEL UP
+
+Date : 4 décembre 2026
+Périmètre : site public et parcours d'apprentissage
+Méthode : inspection des écrans rendus, mesures DOM, Lighthouse, revue du code des composants
+Auteur : revue UX/UI
+
+---
+
+## 1. Méthode et périmètre
+
+### Écrans inspectés en rendu réel
+
+| Écran | Route | État |
+|---|---|---|
+| Accueil | `/` | complet |
+| Catalogue | `/courses` | complet |
+| Page cours | `/courses/labs-packet-tracer` | complet |
+| Page examen | `/courses/examens-blancs` | complet |
+| Leçon | `/courses/labs-packet-tracer/lab-vlan-intervlan` | aperçu gratuit |
+| Connexion | `/login` | complet |
+| Inscription | `/signup` | complet |
+| Tableau de bord | `/dashboard` | redirigé vers `/login` |
+| Quiz et examens | composant `QuizRunner` | revue de code |
+
+### Outils
+
+- Lighthouse (accessibilité, bonnes pratiques, SEO).
+- Mesures dans le DOM : tailles de police, largeurs de lecture, ordre des titres, contraste calculé par axe.
+- Revue du code de `QuizRunner.tsx` pour les états non accessibles sans compte.
+
+### Limites
+
+- Les écrans authentifiés (tableau de bord, quiz en cours, résultat) n'ont pas été observés en rendu. Les constats les concernant viennent du code.
+- Pas de test avec utilisateurs réels ni de lecteur d'écran. Les problèmes d'accessibilité sont ceux détectés automatiquement, plus une revue manuelle.
+- Pas de mesure de performance de chargement (hors périmètre).
+
+---
+
+## 2. Synthèse
+
+Le contenu est solide. La présentation dessert le produit.
+
+| Dimension | Note | Commentaire |
+|---|---|---|
+| Clarté de l'offre | 3/5 | promesse correcte, mais répétitive et non prouvée |
+| Hiérarchie visuelle | 2/5 | tout est au même niveau ; 47 textes sous 13 px sur l'accueil |
+| Navigation | 3/5 | fonctionnelle, mais « Parcours » et « Cours » se chevauchent |
+| Lecture des leçons | 2/5 | colonne trop large, aucun repère de progression, code non copiable |
+| Quiz et examens | 2/5 | 60 questions sur une seule page, pas de navigation ni de revue |
+| Cohérence des données | 1/5 | chiffres faux sur l'accueil, FAQ contredit l'inscription |
+| Accessibilité | 3/5 | 94–98 Lighthouse, mais contraste et tailles de texte échouent |
+| Confiance | 2/5 | promesses marketing, chiffres incohérents, pas de preuve pédagogique |
+
+**Verdict** : le site raconte qu'il est une plateforme moderne. Il ne montre pas encore qu'il est une école réseau crédible. La refonte doit surtout retirer du bruit et rendre la lecture et la progression évidentes.
+
+---
+
+## 3. Constats transverses
+
+### T1 — Identité visuelle générique (P1)
+
+Marine + doré, halos radiaux, grille en fond, boutons en pilule, libellés en majuscules espacées. C'est le vocabulaire visuel de dizaines de produits SaaS. Rien ne renvoie au réseau : pas de schéma, pas de topologie, pas de commande, pas de tableau.
+
+**Impact** : faible différenciation, impression de template.
+
+**Recommandation** : choisir une identité « carnet de labo ». Un seul accent, surfaces neutres, zéro halo, zéro grille décorative. Réserver la couleur aux états et aux actions. Introduire des éléments métier : blocs CLI, schémas, tableaux d'adressage.
+
+### T2 — Chiffres incohérents (P0)
+
+L'accueil affiche en dur :
+
+```
+3 parcours · 12 leçons · 100 % gratuit
+```
+
+Le catalogue annonce 13 parcours et 49 leçons. La section gamification affiche « 3 / 6 débloqués » sans lien avec la progression réelle.
+
+**Impact** : perte de crédibilité immédiate. Un étudiant CCNA remarque ce genre d'erreur.
+
+**Recommandation** : calculer les chiffres depuis la base, ou les supprimer. Ne jamais afficher une statistique décorative.
+
+### T3 — FAQ contradictoire avec l'inscription (P0)
+
+La FAQ indique que les comptes sont créés « sur invitation » et invite à contacter l'équipe. L'inscription est ouverte, avec un bouton « Créer mon compte ».
+
+**Impact** : l'utilisateur ne sait pas s'il peut s'inscrire.
+
+**Recommandation** : trancher le modèle d'accès et aligner les deux textes.
+
+### T4 — Typographie trop petite (P0)
+
+Mesures sur l'accueil : 47 nœuds de texte sous 13 px, dont :
+
+- 8 px pour « LEARN · CONNECT · BUILD · GROW » ;
+- 10,24 px pour des métadonnées ;
+- 11,52 px pour les statistiques.
+
+Catalogue : 35 nœuds sous 13 px, dont 13 à 9,92 px.
+
+**Impact** : lisibilité dégradée, surtout mobile et basse vision. Échec des recommandations de taille minimale.
+
+**Recommandation** : plancher à 13 px pour les métadonnées, 16 px pour le corps, 18 px pour la lecture longue. Réduire le nombre de niveaux.
+
+### T5 — Contraste insuffisant (P0)
+
+Lighthouse échoue sur l'accueil et le catalogue.
+
+| Texte | Fond | Contraste | Taille |
+|---|---|---|---|
+| `#6b7c93` | `#0d1626` | 4,25:1 | 11,84 px |
+| `#6b7c93` | `#0c111b` | 4,43:1 | 10,24 px |
+
+Le seuil AA est 4,5:1. Le texte échoue et il est en plus trop petit.
+
+**Recommandation** : remplacer la couleur muted par une valeur à au moins 5:1, et ne pas l'utiliser pour du texte porteur d'information.
+
+### T6 — Structure sémantique incorrecte (P1)
+
+- Sur l'accueil et le catalogue, un `<h4>` apparaît après des `<h2>` sans `<h3>` intermédiaire (titres du pied de page).
+- Le lien de marque a un `aria-label` qui ne contient pas le texte visible (« LEARN · CONNECT · BUILD · GROW »).
+
+**Impact** : navigation par titres et lecteurs d'écran dégradés.
+
+**Recommandation** : corriger l'ordre des titres, aligner l'`aria-label` sur le texte visible, ou masquer le texte décoratif aux technologies d'assistance.
+
+### T7 — Navigation redondante (P1)
+
+Le header propose « Parcours » (ancre vers les domaines) et « Cours » (catalogue). Les deux mènent à des listes de cours. Les ancres `#parcours`, `#cours`, `#comment`, `#faq` coexistent avec des pages dédiées.
+
+**Impact** : l'utilisateur ne sait pas où trouver la liste complète.
+
+**Recommandation** : une seule entrée « Cours » vers `/courses`, et réserver les ancres à la page d'accueil.
+
+### T8 — Absence de recherche globale (P1)
+
+La recherche n'existe que dans le catalogue. Aucun champ dans le header.
+
+**Impact** : un utilisateur qui connaît un sujet (« OSPF », « VLAN ») doit passer par le catalogue.
+
+**Recommandation** : recherche globale, avec résultats leçon et cours.
+
+### T9 — Motion décorative et incohérente (P2)
+
+Halos animés, badge flottant, apparitions décalées sur 13 cartes. Certaines transitions durent 220 ms, d'autres 460 ms. Le badge flottant boucle en permanence.
+
+**Impact** : bruit visuel, sensation de démo.
+
+**Recommandation** : trois durées, une courbe, aucun mouvement en boucle. Le mouvement sert l'apparition et le changement d'état, rien d'autre.
+
+### T10 — Absence de preuve pédagogique (P1)
+
+L'accueil promet « niveau supérieur », mais ne montre aucun extrait de leçon, aucun schéma, aucune commande, aucun exemple d'examen. La seule preuve est une carte de tableau de bord fictive.
+
+**Impact** : l'utilisateur doit s'inscrire pour savoir à quoi ressemble le contenu.
+
+**Recommandation** : montrer une vraie leçon courte, un extrait de lab, un exemple de question corrigée.
+
+---
+
+## 4. Écran par écran
+
+### A. Accueil
+
+**Ce qui marche**
+- Promesse claire.
+- Deux actions visibles.
+- Aperçu de tableau de bord.
+
+**Constats**
+
+| # | Sévérité | Constat | Preuve | Recommandation |
+|---|---|---|---|---|
+| A1 | P0 | Statistiques fausses | « 3 parcours · 12 leçons » alors que 13 et 49 | Calculer ou supprimer |
+| A2 | P1 | Deux CTA concurrents | « Commencer gratuitement » + « Voir comment ça marche » | Un seul CTA primaire, le second en lien texte |
+| A3 | P1 | Aucune preuve de contenu | pas d'extrait de leçon | Ajouter un aperçu réel |
+| A4 | P1 | Page trop longue | 11 sections, 6 domaines, 3 cours, gamification, créateur, FAQ, CTA | Réduire à 5 blocs |
+| A5 | P2 | Libellé « Nouveau · Parcours réseaux 2026 » | pilule décorative | Supprimer ou rendre factuel |
+| A6 | P2 | Métadonnées à 8–11 px | mesure DOM | Plancher 13 px |
+
+**Structure cible proposée**
+1. Promesse + CTA unique + preuve chiffrée réelle.
+2. Trois points d'entrée : débuter, réviser, passer l'examen.
+3. Aperçu d'une leçon réelle.
+4. Couverture CCNA (6 domaines, avec poids).
+5. Témoignage ou résultat, puis CTA final.
+
+---
+
+### B. Catalogue
+
+**Ce qui marche**
+- Recherche présente.
+- Filtres par thème.
+- Cartes homogènes.
+
+**Constats**
+
+| # | Sévérité | Constat | Preuve | Recommandation |
+|---|---|---|---|---|
+| B1 | P0 | Aucun niveau ni durée sur les cartes | carte = titre, description, « 4 leçons », « ~2 h » | Ajouter niveau, durée et prérequis |
+| B2 | P0 | Pas de distinction « commencé / terminé » avant inscription | 13 cartes identiques | Badge d'état et progression |
+| B3 | P1 | 11 puces de filtres au même niveau | capture | Regrouper en 3 axes : thème, niveau, durée |
+| B4 | P1 | Tri absent | ordre imposé | Trier par recommandé, durée, progression |
+| B5 | P1 | Aucun résultat vide expliqué | non vérifié | Message + suggestion |
+| B6 | P2 | « Découvrir » répété 13 fois | capture | Un lien par carte suffit, ou carte entière cliquable |
+
+**Structure cible** : colonne de filtres à gauche (ou tiroir mobile), résultats à droite, carte avec objectif, niveau, durée, progression, action unique.
+
+---
+
+### C. Page cours
+
+**Ce qui marche**
+- Titre, description, CTA, statistiques, programme.
+- Retour au catalogue.
+
+**Constats**
+
+| # | Sévérité | Constat | Preuve | Recommandation |
+|---|---|---|---|---|
+| C1 | P0 | Statistiques trompeuses sur un cours d'examen | « 1 leçon · 0 terminées · — quiz · 0 % » | Afficher « 2 examens » et non « 1 leçon » |
+| C2 | P1 | Aucun objectif pédagogique | description seule | Liste « à la fin, tu sauras… » |
+| C3 | P1 | Aucun prérequis | absent | Bloc prérequis et public visé |
+| C4 | P1 | Programme sans durée par leçon | liste de titres | Durée, type (leçon, lab, quiz), statut |
+| C5 | P2 | Double CTA inscription | header + hero | Un seul dans le contenu |
+| C6 | P2 | Progression à 0 % sans compte | capture | Masquer la progression si non inscrit |
+
+---
+
+### D. Leçon
+
+**Ce qui marche**
+- Colonne de contenu lisible.
+- Titres de section.
+- Blocs de code nombreux.
+- Sommaire du parcours collant et navigation précédent/suivant en bas de page.
+
+**Constats**
+
+| # | Sévérité | Constat | Preuve | Recommandation |
+|---|---|---|---|---|
+| D1 | P0 | Largeur de lecture excessive | paragraphe mesuré à 937 px, 16 px, soit ~110–120 caractères | Colonne 680–720 px, 18 px, 1,7 |
+| D2 | P0 | 31 blocs de code, 0 bouton copier | mesure DOM | Bouton copier sur chaque bloc |
+| D3 | P1 | Pas de sommaire des sections de la leçon | la colonne de droite liste les leçons du parcours, pas les sections | Sommaire des sections, en plus du parcours |
+| D4 | P1 | Progression invisible pendant la lecture | seulement en haut de page | Barre de progression + statut |
+| D5 | P1 | Navigation précédent/suivant uniquement en bas de page | `nl-reader__actions` en fin d'article | Barre de navigation collante |
+| D6 | P1 | Le programme et les repères occupent le premier écran | capture | Déplacer le programme en fin de leçon ou en tiroir |
+| D7 | P2 | Pas d'encadré « À retenir » normalisé | contenu | Composant réutilisable |
+| D8 | P2 | Pas de quiz de fin de leçon visible | à vérifier | Lien explicite vers le quiz |
+
+**Structure cible**
+- En-tête : fil d'Ariane, titre, durée, statut.
+- Colonne 720 px + sommaire 220 px.
+- Blocs : objectif, contenu, commandes, « À retenir », quiz.
+- Pied : précédent / suivant.
+
+---
+
+### E. Quiz et examens
+
+**Constats issus du code**
+
+| # | Sévérité | Constat | Preuve | Recommandation |
+|---|---|---|---|---|
+| E1 | P0 | 60 questions rendues sur une seule page | `assessment.questions.map` | Une question par écran, ou pagination par blocs |
+| E2 | P0 | Aucune navigation par question | pas de palette | Palette numérotée avec états répondu / vide / marqué |
+| E3 | P0 | Pas d'écran de revue avant remise | soumission directe | Revue des questions non répondues |
+| E4 | P1 | Bouton de remise uniquement en bas | capture de code | Barre d'action collante |
+| E5 | P1 | Minuteur blanc sur thème sombre | `background: '#fff'` | Utiliser les tokens du thème |
+| E6 | P1 | Aucun avertissement avant de quitter | à vérifier | Confirmation `beforeunload` |
+| E7 | P2 | Résultat sans ventilation par domaine | feedback par question | Score par domaine CCNA |
+| E8 | P2 | Pas de sauvegarde de progression | état local | Reprise après rechargement |
+
+---
+
+### F. Connexion et inscription
+
+**Ce qui marche**
+- Deux colonnes claires.
+- Champs étiquetés.
+- Message de longueur du mot de passe.
+
+**Constats**
+
+| # | Sévérité | Constat | Recommandation |
+|---|---|---|---|
+| F1 | P1 | Quatre champs sur l'inscription, sans indicateur de force | Ajouter un retour progressif |
+| F2 | P1 | Pas de bouton afficher/masquer le mot de passe | Ajouter |
+| F3 | P1 | Pas de mention de conditions ni de confidentialité | Ajouter une ligne explicite |
+| F4 | P2 | Panneau marketing très long sur mobile | Réduire à une phrase |
+| F5 | P2 | Erreurs de champ non observées | Validation en ligne, message sous le champ |
+
+---
+
+### G. Tableau de bord
+
+Non observé en rendu. Revue de code seulement. Points à vérifier :
+
+- hiérarchie entre reprise, progression et badges ;
+- nombre d'actions concurrentes ;
+- lisibilité de la série et de l'XP ;
+- état vide pour un nouveau compte.
+
+---
+
+### H. Header et footer
+
+| # | Sévérité | Constat | Recommandation |
+|---|---|---|---|
+| H1 | P1 | « Parcours » et « Cours » redondants | Une seule entrée |
+| H2 | P1 | Pas de recherche | Recherche globale |
+| H3 | P1 | Ordre des titres du footer invalide | Corriger h4 → h3 |
+| H4 | P2 | `aria-label` de marque incomplet | Aligner sur le texte visible |
+| H5 | P2 | CTA « Commencer » en doré, identique partout | Un seul style d'action |
+
+---
+
+## 5. Parcours utilisateurs
+
+### P1 — Nouveau visiteur
+
+1. Accueil : promesse claire, mais chiffres faux.
+2. Il ne voit aucun contenu réel.
+3. Il clique « Commencer » ou « Cours ».
+4. Catalogue : 13 cartes identiques, pas de niveau.
+5. Il choisit au hasard.
+6. Page cours : CTA, programme, mais pas d'objectif.
+7. Leçon : lecture large, sans sommaire.
+8. Quiz : mur de questions.
+
+**Frictions majeures** : preuve absente, choix du cours, lecture, quiz.
+
+### P2 — Étudiant qui révise
+
+1. Il cherche « OSPF » : pas de recherche globale.
+2. Il ouvre le catalogue, filtre « Routage ».
+3. Il trouve la leçon, mais pas de reprise ni de statut.
+4. Il quitte sans savoir où il en est.
+
+**Frictions** : recherche, reprise, progression.
+
+### P3 — Candidat CCNA
+
+1. Il cherche les examens blancs.
+2. Page examen : « 1 leçon » au lieu de « 2 examens ».
+3. Il s'inscrit pour voir.
+4. Examen : 60 questions d'un bloc, pas de palette.
+5. Résultat : score global, pas de domaines faibles.
+
+**Frictions** : découverte, crédibilité, conditions d'examen, diagnostic.
+
+---
+
+## 6. Accessibilité
+
+### Résultats Lighthouse
+
+| Page | Accessibilité | Bonnes pratiques | SEO |
+|---|---|---|---|
+| Accueil | 94 | 100 | 100 |
+| Catalogue | 95 | 100 | 100 |
+| Leçon | 98 | 100 | 100 |
+
+### Échecs automatiques
+
+| Règle | Pages | Détail |
+|---|---|---|
+| `color-contrast` | accueil, catalogue | 10 nœuds ; 4,25:1 et 4,43:1 |
+| `heading-order` | accueil, catalogue, leçon | `h4` du footer après `h2` |
+| `label-content-name-mismatch` | accueil, catalogue, leçon | lien de marque, texte visible non inclus |
+
+### Points manuels
+
+- Tailles de texte sous 13 px.
+- Chrono du quiz en blanc sur fond sombre.
+- Blocs de code sans alternative copiable.
+- Aucun lien d'évitement (« aller au contenu ») observé.
+- Focus visible présent sur les liens, à vérifier sur les cartes et champs.
+
+### Cible
+
+- WCAG 2.2 AA.
+- Contraste ≥ 4,5:1 pour tout texte, ≥ 3:1 pour les composants.
+- Taille minimale 13 px, corps 16 px.
+- Navigation complète au clavier.
+- Lighthouse accessibilité ≥ 98 sur les trois pages.
+
+---
+
+## 7. Priorisation
+
+### P0 — Corriger avant toute refonte visuelle
+
+| # | Action | Écran | Effort |
+|---|---|---|---|
+| 1 | Corriger les chiffres de l'accueil | Accueil | 1 h |
+| 2 | Aligner FAQ et inscription | Contenu | 30 min |
+| 3 | Contraste et tailles de texte | Global | 3 h |
+| 4 | Largeur et typographie de lecture | Leçon | 4 h |
+| 5 | Boutons copier sur les blocs de code | Leçon | 3 h |
+| 6 | Sommaire et navigation de leçon | Leçon | 1 j |
+| 7 | Pagination ou une question par écran | Quiz | 2 j |
+| 8 | Palette de questions + revue | Examens | 2 j |
+
+### P1 — Structure et cohérence
+
+| # | Action | Effort |
+|---|---|---|
+| 9 | Design system : tokens, composants, états | 1 j |
+| 10 | Header unique avec recherche | 1 j |
+| 11 | Catalogue : filtres, tri, niveaux, progression | 1,5 j |
+| 12 | Page cours : objectifs, prérequis, programme détaillé | 1 j |
+| 13 | Refonte de l'accueil en 5 blocs | 1 j |
+| 14 | Correction de l'ordre des titres et des libellés | 2 h |
+
+### P2 — Finition
+
+| # | Action | Effort |
+|---|---|---|
+| 15 | Motion : 3 durées, 1 courbe, zéro boucle | 3 h |
+| 16 | Résultat par domaine CCNA | 1 j |
+| 17 | Inscription : force du mot de passe, affichage, conditions | 3 h |
+| 18 | États vides, erreurs, chargements | 1 j |
+| 19 | Tests 360 / 768 / 1280 / 1440 | 4 h |
+
+---
+
+## 8. Recommandations de refonte
+
+### Design system
+
+- **Couleur** : 3 neutres + 1 accent + 2 sémantiques. Aucun dégradé décoratif.
+- **Typographie** : 5 tailles utiles (13, 16, 18, 24, 32). Lecture longue en 18 px / 1,7.
+- **Espacement** : échelle 4 px.
+- **Rayons** : 4 px pour les contrôles, 8 px pour les cartes.
+- **Ombres** : une seule, réservée aux éléments flottants.
+- **Composants** : bouton, champ, carte, encadré, code, tableau, progression, onglet, badge, fil d'Ariane.
+
+### Modèles d'écran
+
+1. **Leçon** : 720 px + sommaire, blocs normalisés, quiz de fin.
+2. **Catalogue** : filtres à gauche, cartes enrichies.
+3. **Cours** : objectifs, prérequis, programme, CTA unique.
+4. **Examen** : une question à la fois, palette, revue, résultat par domaine.
+
+### Motion
+
+- 120 ms : retour immédiat.
+- 220 ms : composant.
+- 320 ms : page.
+- Courbe unique `cubic-bezier(0.2, 0, 0, 1)`.
+- Aucune animation en boucle.
+- `prefers-reduced-motion` respecté.
+
+### Contenu
+
+- Remplacer les promesses par des preuves.
+- Une phrase par idée.
+- Chiffres calculés, jamais écrits en dur.
+- Un seul vocabulaire : « cours », « leçon », « quiz », « examen ».
+
+---
+
+## 9. Indicateurs de succès
+
+À mesurer avant et après :
+
+| Indicateur | Cible |
+|---|---|
+| Taux d'inscription depuis l'accueil | +20 % |
+| Temps avant première leçon | < 90 s |
+| Taux de complétion de la première leçon | > 60 % |
+| Taux de lancement du quiz de fin | > 40 % |
+| Taux de complétion d'un examen blanc | > 70 % |
+| Lighthouse accessibilité | ≥ 98 |
+| Textes sous 13 px | 0 |
+| Contraste < 4,5:1 | 0 |
+
+---
+
+## 10. Annexe — mesures
+
+| Mesure | Accueil | Catalogue | Leçon |
+|---|---|---|---|
+| Nœuds de texte < 13 px | 47 | 35 | 9 |
+| Plus petite police | 8 px | 8 px | 8 px |
+| H1 | 48 px | 28,8 px | 36 px |
+| Corps | 14,4 px | 13,28 px | 16 px |
+| Largeur du paragraphe | — | — | 937 px |
+| Blocs `<pre>` | — | — | 31 |
+| Boutons copier | — | — | 0 |
+| Contraste minimal détecté | 4,25:1 | 4,25:1 | conforme |
+| Lighthouse accessibilité | 94 | 95 | 98 |
+
+---
+
+## Conclusion
+
+Trois corrections avant toute refonte :
+
+1. Arrêter d'afficher des chiffres faux.
+2. Rendre la leçon confortable à lire et à copier.
+3. Rendre l'examen utilisable : une question à la fois, navigation, revue.
+
+Le reste — palette, animations, cartes — est secondaire tant que ces trois points ne sont pas réglés.

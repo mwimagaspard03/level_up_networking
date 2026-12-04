@@ -17,7 +17,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Plateforme</h4>
+            <h3>Plateforme</h3>
             <ul>
               <li>
                 <Link href="/courses">Catalogue des cours</Link>
@@ -35,7 +35,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Ressources</h4>
+            <h3>Ressources</h3>
             <ul>
               <li>
                 <Link href="/#faq">Questions fréquentes</Link>
@@ -50,7 +50,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4>Engagement</h4>
+            <h3>Engagement</h3>
             <ul>
               <li>
                 <span style={{ color: "var(--nl2-muted)", fontSize: "0.86rem" }}>

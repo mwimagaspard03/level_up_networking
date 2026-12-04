@@ -9,7 +9,11 @@ import {
   Zap,
 } from "lucide-react";
 
-export default function Hero() {
+export default function Hero({
+  stats,
+}: {
+  stats: { courses: number; lessons: number } | null;
+}) {
   return (
     <section className="nl-hero" id="accueil" aria-labelledby="hero-title">
       <div className="nl-container nl-hero__inner">
@@ -42,20 +46,22 @@ export default function Hero() {
             </Link>
           </div>
 
-          <div className="nl-hero__meta" aria-label="En quelques chiffres">
-            <div className="nl-hero__stat">
-              <b>3</b>
-              <span>parcours</span>
+          {stats ? (
+            <div className="nl-hero__meta" aria-label="En quelques chiffres">
+              <div className="nl-hero__stat">
+                <b>{stats.courses}</b>
+                <span>parcours</span>
+              </div>
+              <div className="nl-hero__stat">
+                <b>{stats.lessons}</b>
+                <span>leçons</span>
+              </div>
+              <div className="nl-hero__stat">
+                <b>100 %</b>
+                <span>gratuit</span>
+              </div>
             </div>
-            <div className="nl-hero__stat">
-              <b>12</b>
-              <span>leçons</span>
-            </div>
-            <div className="nl-hero__stat">
-              <b>100 %</b>
-              <span>gratuit</span>
-            </div>
-          </div>
+          ) : null}
         </div>
 
         <div className="nl-preview">

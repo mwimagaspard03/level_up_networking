@@ -456,7 +456,7 @@
 }
 .nl-app .nl-course__cat small {
   color: var(--nl2-muted);
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -498,7 +498,7 @@
   flex: 1;
   margin: 0;
   color: var(--nl2-steel);
-  font-size: 0.83rem;
+  font-size: 0.9rem;
   line-height: 1.6;
 }
 .nl-app .nl-course__meta {
@@ -508,7 +508,7 @@
   gap: 0.9rem;
   margin-top: 0;
   color: var(--nl2-muted);
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
 }
 .nl-app .nl-course__meta span {
   display: inline-flex;
@@ -587,7 +587,7 @@
   background: transparent;
   color: var(--nl2-steel);
   font-family: var(--nl2-font);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   cursor: pointer;
   transition: all 160ms var(--nl2-ease);
 }
@@ -763,12 +763,93 @@
   letter-spacing: -0.03em;
 }
 .nl-app .nl-prose {
+  max-width: 46rem;
   color: #c3cfdd;
-  font-size: 1rem;
-  line-height: 1.85;
+  font-size: 1.125rem;
+  line-height: 1.75;
 }
 .nl-app .nl-prose p {
   margin: 0 0 1.1rem;
+}
+.nl-app .nl-prose h2,
+.nl-app .nl-prose h3,
+.nl-app .nl-prose h4 {
+  margin: 2rem 0 0.75rem;
+  color: var(--nl2-ice);
+  font-family: var(--nl2-display);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.nl-app .nl-prose h2 {
+  font-size: 1.5rem;
+}
+.nl-app .nl-prose h3 {
+  font-size: 1.2rem;
+}
+.nl-app .nl-prose h4 {
+  font-size: 1.02rem;
+}
+.nl-app .nl-prose ul,
+.nl-app .nl-prose ol {
+  margin: 0 0 1.1rem;
+  padding-left: 1.35rem;
+}
+.nl-app .nl-prose li {
+  margin-bottom: 0.4rem;
+}
+.nl-app .nl-prose blockquote {
+  margin: 1.4rem 0;
+  border-left: 2px solid var(--nl2-gold);
+  padding: 0.2rem 0 0.2rem 1rem;
+  color: var(--nl2-steel);
+}
+.nl-app .nl-prose a {
+  color: var(--nl2-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nl-app .nl-prose :not(pre) > code {
+  border: 1px solid var(--nl2-border);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  background: rgb(148 163 184 / 8%);
+  color: var(--nl2-gold);
+  font-family: var(--nl2-mono);
+  font-size: 0.88em;
+}
+.nl-app .nl-code {
+  position: relative;
+  margin: 1.3rem 0;
+}
+.nl-app .nl-code pre {
+  overflow-x: auto;
+  margin: 0;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 8px;
+  padding: 2.3rem 1rem 1rem;
+  background: #0a1120;
+  color: #d7e2f0;
+  font-family: var(--nl2-mono);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.nl-app .nl-code__copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 5px;
+  padding: 0.3rem 0.55rem;
+  background: var(--nl2-surface-2);
+  color: var(--nl2-steel);
+  font-family: var(--nl2-font);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.nl-app .nl-code__copy:hover {
+  border-color: var(--nl2-gold);
+  color: var(--nl2-ice);
 }
 .nl-app .nl-prose p:first-child::first-letter {
   float: left;

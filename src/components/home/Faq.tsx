@@ -7,7 +7,7 @@ const questions = [
   {
     question: "Comment créer mon compte ?",
     answer:
-      "Les comptes sont créés sur invitation afin de garantir un suivi de qualité. Si tu n’as pas encore d’invitation, parcours le catalogue public et contacte l’équipe pour rejoindre la prochaine session.",
+      "Crée ton compte gratuitement depuis la page d’inscription : un nom, un e-mail et un mot de passe suffisent. Aucune invitation n’est nécessaire pour commencer.",
   },
   {
     question: "Les quiz sont-ils corrigés automatiquement ?",

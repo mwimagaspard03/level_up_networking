@@ -17,7 +17,7 @@
   --nl2-blue-2: #7cbcf5;
   --nl2-ice: #f4f7fb;
   --nl2-steel: #93a3b8;
-  --nl2-muted: #6b7c93;
+  --nl2-muted: #8b9bb0;
   --nl2-success: #3dd68c;
   --nl2-danger: #ff7b7b;
   --nl2-radius-sm: 10px;
@@ -55,6 +55,19 @@
 
 .nl-section--tight {
   padding-block: clamp(3rem, 6vw, 5rem);
+}
+
+.nl-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .nl-eyebrow {
@@ -244,7 +257,7 @@
 
 .nl-brand__text small {
   color: var(--nl2-muted);
-  font-size: 0.5rem;
+  font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.16em;
 }
@@ -440,7 +453,7 @@
 
 .nl-hero__stat span {
   color: var(--nl2-muted);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1136,7 +1149,7 @@
   line-height: 1.65;
 }
 
-.nl-footer h4 {
+.nl-footer h3 {
   margin: 0 0 0.9rem;
   color: var(--nl2-ice);
   font-size: 0.78rem;
