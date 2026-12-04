@@ -794,6 +794,12 @@
   margin: 0 0 1.1rem;
   padding-left: 1.35rem;
 }
+.nl-app .nl-prose ul {
+  list-style: disc;
+}
+.nl-app .nl-prose ol {
+  list-style: decimal;
+}
 .nl-app .nl-prose li {
   margin-bottom: 0.4rem;
 }
@@ -1149,13 +1155,13 @@
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1020px) {
+@media (max-width: 900px) {
 .nl-app .nl-dash, .nl-app .nl-course-layout, .nl-app .nl-reader {
     grid-template-columns: 1fr;
   }
 .nl-app .nl-reader__side {
     position: static;
-    order: -1;
+    order: 2;
   }
 }
 
@@ -2495,4 +2501,208 @@
   .nl-app .nl-app__user-name {
     display: none;
   }
+}
+
+/* ---------- Lecture : sommaire, encadrés, navigation ---------- */
+
+.nl-app .nl-reader__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-bottom: 1.6rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--nl2-border);
+  color: var(--nl2-steel);
+  font-size: 0.8125rem;
+}
+.nl-app .nl-reader__topbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 8px;
+  padding: 0.35rem 0.55rem;
+  color: var(--nl2-steel);
+  transition: color 160ms var(--nl2-ease), background 160ms var(--nl2-ease);
+}
+.nl-app .nl-reader__topbar a:hover {
+  background: rgb(148 163 184 / 8%);
+  color: var(--nl2-ice);
+}
+.nl-app .nl-reader__position {
+  color: var(--nl2-muted);
+  font-family: var(--nl2-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+.nl-app .nl-prose h2[id],
+.nl-app .nl-prose h3[id] {
+  scroll-margin-top: 0.5rem;
+}
+
+.nl-app .nl-sections {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: section;
+}
+.nl-app .nl-sections a {
+  display: block;
+  border-left: 2px solid var(--nl2-border);
+  padding: 0.35rem 0 0.35rem 0.7rem;
+  color: var(--nl2-steel);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.nl-app .nl-sections a:hover {
+  border-left-color: var(--nl2-gold);
+  color: var(--nl2-ice);
+}
+
+.nl-app .nl-takeaway {
+  margin: 2rem 0 0;
+  border: 1px solid rgb(232 189 99 / 22%);
+  border-radius: 12px;
+  padding: 1.2rem 1.35rem;
+  background: rgb(232 189 99 / 6%);
+}
+.nl-app .nl-takeaway h2 {
+  margin: 0 0 0.6rem;
+  color: var(--nl2-gold);
+  font-family: var(--nl2-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.nl-app .nl-takeaway__body {
+  color: #c3cfdd;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.nl-app .nl-takeaway__body p {
+  margin: 0 0 0.7rem;
+}
+.nl-app .nl-takeaway__body p:last-child,
+.nl-app .nl-takeaway__body ul:last-child {
+  margin-bottom: 0;
+}
+.nl-app .nl-takeaway__body ul,
+.nl-app .nl-takeaway__body ol {
+  margin: 0 0 0.7rem;
+  padding-left: 1.2rem;
+}
+.nl-app .nl-takeaway__body ul {
+  list-style: disc;
+}
+.nl-app .nl-takeaway__body ol {
+  list-style: decimal;
+}
+.nl-app .nl-takeaway__body li {
+  margin-bottom: 0.3rem;
+}
+
+.nl-app .nl-lesson-quiz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.4rem;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 12px;
+  padding: 1.1rem 1.25rem;
+  background: var(--nl2-surface);
+}
+.nl-app .nl-lesson-quiz h2 {
+  margin: 0.4rem 0 0;
+  font-family: var(--nl2-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.nl-app .nl-lesson-quiz p {
+  max-width: 46ch;
+  margin: 0.35rem 0 0;
+  color: var(--nl2-steel);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.nl-app .nl-reader__dock {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  grid-column: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 1.6rem;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 999px;
+  padding: 0.4rem 0.5rem;
+  background: rgb(10 18 32 / 92%);
+  box-shadow: 0 18px 40px rgb(2 6 14 / 45%);
+  backdrop-filter: blur(14px);
+}
+.nl-app .nl-reader__dock-link {
+  display: inline-flex;
+  max-width: 42%;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 999px;
+  padding: 0.45rem 0.7rem;
+  color: var(--nl2-ice);
+  font-size: 0.8rem;
+}
+.nl-app .nl-reader__dock-link:hover {
+  background: rgb(148 163 184 / 8%);
+}
+.nl-app .nl-reader__dock-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nl-app .nl-reader__dock-link em {
+  display: block;
+  overflow: hidden;
+  color: var(--nl2-muted);
+  font-size: 0.68rem;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nl-app .nl-reader__dock-link--next {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.nl-app .nl-reader__dock-position {
+  color: var(--nl2-muted);
+  font-family: var(--nl2-mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .nl-app .nl-reader__dock-link em,
+  .nl-app .nl-reader__dock-position {
+    display: none;
+  }
+  .nl-app .nl-reader__dock-link {
+    max-width: 46%;
+  }
+  .nl-app .nl-reader__dock {
+    bottom: 0.6rem;
+  }
+}
+
+.nl-app .nl-prose--after {
+  margin-top: 1.8rem;
+}
+.nl-app .nl-prose--after > h3:first-child {
+  margin-top: 0;
 }

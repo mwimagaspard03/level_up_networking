@@ -581,3 +581,15 @@ Structure : promesse et preuve, trois points d’entrée, aperçu de leçon, six
 | H5 | Un seul bouton primaire par en-tête | fait |
 
 La recherche porte sur les titres de parcours et de leçons. Résultats groupés, suggestions, état vide et lien vers le catalogue. Sur petit écran, la barre laisse place à un lien « Recherche » dans la navigation.
+### Lot 6 — Leçon (fait)
+
+| # | Correction | État |
+|---|---|---|
+| L1 | Sommaire des sections de la leçon, ancres stables | fait |
+| L2 | Navigation précédent/suivant collante en bas de lecture | fait |
+| L3 | Encadré « À retenir » extrait du résumé de la leçon | fait |
+| L4 | Lien vers le quiz du parcours en fin de leçon | fait |
+| L5 | Titre dupliqué dans le markdown retiré | fait |
+| L6 | Listes et sous-titres rendus correctement | fait |
+
+Le sommaire liste les sections `##` et pointe vers des ancres stables, avec un décalage qui tient compte de l’en-tête fixe. Le bloc « Résumé » devient un encadré « À retenir » ; les sections qui le suivent restent dans le flux. Les quiz de parcours sans durée s’ouvrent désormais : le lecteur d’examen affiche « Sans chrono » et ne soumet plus à zéro.

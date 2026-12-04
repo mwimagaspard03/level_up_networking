@@ -51,6 +51,89 @@ const isBlockStart = (line: string) =>
   /^\s*(#{1,3}\s|```|>\s?|[-*]\s+|\d+[.)]\s+)/.test(line) ||
   /^\s*(-{3,}|\*{3,})\s*$/.test(line);
 
+/** Identifiant stable pour ancrer un titre de leçon. */
+export function headingId(text: string): string {
+  return (
+    text
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\*\*|`|\[|\]|\([^)]*\)/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'section'
+  );
+}
+
+export type LessonHeading = { id: string; text: string };
+
+/** Liste les sections de niveau 2 d'une leçon, sans le titre du document. */
+export function extractLessonHeadings(
+  source: string | null | undefined,
+): LessonHeading[] {
+  const lines = (source ?? '').replace(/\r\n/g, '\n').split('\n');
+  const headings: LessonHeading[] = [];
+  const seen = new Map<string, number>();
+
+  for (const line of lines) {
+    const match = line.match(/^\s*##\s+(.*)$/);
+    if (!match) continue;
+    const raw = match[1].trim();
+    const text = raw.replace(/\*\*/g, '').replace(/`/g, '');
+    const base = headingId(text);
+    const count = (seen.get(base) ?? 0) + 1;
+    seen.set(base, count);
+    headings.push({ id: count > 1 ? `${base}-${count}` : base, text });
+  }
+
+  return headings;
+}
+
+export type LessonSummary = {
+  body: string;
+  summary: string | null;
+  summaryTitle: string | null;
+  after: string;
+};
+
+/**
+ * Sépare le bloc « Résumé » du corps de la leçon.
+ * La page le rend dans un encadré « À retenir » commun à toutes les leçons.
+ * Les sections qui suivent le résumé restent dans le corps, après l’encadré.
+ */
+export function splitLessonSummary(
+  source: string | null | undefined,
+): LessonSummary {
+  const text = (source ?? '').replace(/\r\n/g, '\n');
+  const lines = text.split('\n');
+  let index = -1;
+
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    if (/^\s*##\s+.*(résumé|retenir)/i.test(lines[i])) {
+      index = i;
+      break;
+    }
+  }
+
+  if (index === -1) {
+    return { body: text, summary: null, summaryTitle: null, after: '' };
+  }
+
+  let end = lines.length;
+  for (let i = index + 1; i < lines.length; i += 1) {
+    if (/^\s*##\s+/.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+
+  return {
+    body: lines.slice(0, index).join('\n'),
+    summary: lines.slice(index + 1, end).join('\n').trim() || null,
+    summaryTitle: lines[index].replace(/^\s*##\s+/, '').trim(),
+    after: lines.slice(end).join('\n').trim(),
+  };
+}
+
 /**
  * Rendu Markdown minimal, sans dépendance et sans `dangerouslySetInnerHTML`.
  * Couvre : titres (#, ##, ###), gras, italique, code, liens http(s), listes,
@@ -59,6 +142,7 @@ const isBlockStart = (line: string) =>
 export function renderMarkdown(source: string | null | undefined): ReactNode {
   const lines = (source ?? '').replace(/\r\n/g, '\n').split('\n');
   const blocks: ReactNode[] = [];
+  const anchorCounts = new Map<string, number>();
   let i = 0;
 
   while (i < lines.length) {
@@ -84,10 +168,18 @@ export function renderMarkdown(source: string | null | undefined): ReactNode {
     const heading = line.match(/^\s*(#{1,3})\s+(.*)$/);
     if (heading) {
       const level = heading[1].length;
-      const text = inline(heading[2].trim(), key);
-      if (level === 1) blocks.push(<h2 key={key}>{text}</h2>);
-      else if (level === 2) blocks.push(<h3 key={key}>{text}</h3>);
-      else blocks.push(<h4 key={key}>{text}</h4>);
+      const rawText = heading[2].trim();
+      const text = inline(rawText, key);
+      if (level <= 2) {
+        const base = headingId(rawText.replace(/\*\*/g, '').replace(/`/g, ''));
+        const count = (anchorCounts.get(base) ?? 0) + 1;
+        anchorCounts.set(base, count);
+        blocks.push(
+          <h2 key={key} id={count > 1 ? `${base}-${count}` : base}>
+            {text}
+          </h2>,
+        );
+      } else blocks.push(<h3 key={key}>{text}</h3>);
       i += 1;
       continue;
     }
@@ -101,8 +193,18 @@ export function renderMarkdown(source: string | null | undefined): ReactNode {
     if (/^\s*[-*]\s+/.test(line)) {
       const items: string[] = [];
       while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*[-*]\s+/, ''));
+        items.push(lines[i].replace(/^\s*[-*]\s+/, '').trim());
         i += 1;
+        // Lignes de continuation indentées : elles appartiennent au même item.
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          /^\s+/.test(lines[i]) &&
+          !isBlockStart(lines[i])
+        ) {
+          items[items.length - 1] += ` ${lines[i].trim()}`;
+          i += 1;
+        }
       }
       blocks.push(
         <ul key={key}>
@@ -117,8 +219,17 @@ export function renderMarkdown(source: string | null | undefined): ReactNode {
     if (/^\s*\d+[.)]\s+/.test(line)) {
       const items: string[] = [];
       while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
-        items.push(lines[i].replace(/^\s*\d+[.)]\s+/, ''));
+        items.push(lines[i].replace(/^\s*\d+[.)]\s+/, '').trim());
         i += 1;
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          /^\s+/.test(lines[i]) &&
+          !isBlockStart(lines[i])
+        ) {
+          items[items.length - 1] += ` ${lines[i].trim()}`;
+          i += 1;
+        }
       }
       blocks.push(
         <ol key={key}>

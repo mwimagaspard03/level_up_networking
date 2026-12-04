@@ -83,6 +83,8 @@ export default function ExamRunner({
 }: ExamRunnerProps) {
   const router = useRouter();
   const total = assessment.questions.length;
+  // Un quiz de parcours peut ne pas avoir de limite de temps.
+  const timed = timeLimitSeconds > 0;
 
   const [screen, setScreen] = useState<Screen>('intro');
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -113,7 +115,7 @@ export default function ExamRunner({
       if (!raw) return;
       const stored = JSON.parse(raw) as StoredState;
       if (!stored || typeof stored.deadline !== 'number') return;
-      if (stored.deadline <= Date.now()) {
+      if (stored.deadline > 0 && stored.deadline <= Date.now()) {
         window.localStorage.removeItem(storageKey(assessment.id));
         return;
       }
@@ -163,12 +165,12 @@ export default function ExamRunner({
   }, [screen]);
 
   const start = useCallback(() => {
-    const deadline = Date.now() + timeLimitSeconds * 1000;
+    const deadline = timed ? Date.now() + timeLimitSeconds * 1000 : 0;
     deadlineRef.current = deadline;
     setAnswers({});
     setFlagged(new Set());
     setIndex(0);
-    setRemaining(timeLimitSeconds);
+    setRemaining(timed ? timeLimitSeconds : 0);
     setTimedOut(false);
     setResult(null);
     setScreen('exam');
@@ -180,7 +182,7 @@ export default function ExamRunner({
     } catch {
       /* stockage local indisponible */
     }
-  }, [assessment.id, timeLimitSeconds]);
+  }, [assessment.id, timed, timeLimitSeconds]);
 
   const submitAnswers = useCallback(
     async (payload: Record<string, string>, automatic = false) => {
@@ -246,6 +248,7 @@ export default function ExamRunner({
 
   // Chrono : démarre au clic, continue pendant la revue, soumet à zéro.
   useEffect(() => {
+    if (!timed) return;
     if (screen !== 'exam' && screen !== 'review') return;
 
     const tick = () => {
@@ -262,7 +265,7 @@ export default function ExamRunner({
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [screen, submitAnswers]);
+  }, [screen, submitAnswers, timed]);
 
   // Sauvegarde locale à chaque changement utile.
   useEffect(() => {
@@ -341,7 +344,9 @@ export default function ExamRunner({
     <div className="nl-exam">
       {screen === 'intro' ? (
         <section className="nl-exam__intro">
-          <p className="nl-exam__eyebrow">Examen blanc · {courseTitle}</p>
+          <p className="nl-exam__eyebrow">
+            {timed ? 'Examen blanc' : 'Quiz du parcours'} · {courseTitle}
+          </p>
           <h1>{assessment.title}</h1>
           <p className="nl-exam__lede">{assessment.instructions}</p>
 
@@ -352,7 +357,7 @@ export default function ExamRunner({
             </div>
             <div>
               <dt>Durée</dt>
-              <dd>{formatClock(timeLimitSeconds)}</dd>
+              <dd>{timed ? formatClock(timeLimitSeconds) : 'Illimitée'}</dd>
             </div>
             <div>
               <dt>Seuil</dt>
@@ -365,7 +370,11 @@ export default function ExamRunner({
           </dl>
 
           <ul className="nl-exam__rules">
-            <li>Le chrono démarre au clic et ne s’arrête pas pendant la revue.</li>
+            <li>
+              {timed
+                ? 'Le chrono démarre au clic et ne s’arrête pas pendant la revue.'
+                : 'Pas de chrono : prends le temps de réfléchir et de revoir ta copie.'}
+            </li>
             <li>Une seule réponse par question. Les questions vides comptent fausses.</li>
             <li>Tu peux marquer une question pour y revenir avant de remettre.</li>
             <li>La copie est conservée si tu recharges la page.</li>
@@ -374,7 +383,7 @@ export default function ExamRunner({
           <div className="nl-exam__intro-actions">
             <button type="button" className="nl-btn nl-btn--primary" onClick={start}>
               <Timer size={16} aria-hidden="true" />
-              Commencer l’examen
+              {timed ? 'Commencer l’examen' : 'Commencer le quiz'}
             </button>
             <Link className="nl-btn nl-btn--ghost" href={`/courses/${courseSlug}`}>
               Retour au parcours
@@ -408,14 +417,22 @@ export default function ExamRunner({
 
       {screen === 'exam' && current ? (
         <>
-          <div className="nl-exam__bar" role="timer" aria-label="Temps restant">
-            <span
-              className={`nl-exam__clock${remaining <= 300 ? ' nl-exam__clock--low' : ''}`}
-            >
-              <Clock size={16} aria-hidden="true" />
-              <b>{formatClock(remaining)}</b>
-              <span>restant</span>
-            </span>
+          <div
+            className="nl-exam__bar"
+            role={timed ? 'timer' : undefined}
+            aria-label={timed ? 'Temps restant' : undefined}
+          >
+            {timed ? (
+              <span
+                className={`nl-exam__clock${remaining <= 300 ? ' nl-exam__clock--low' : ''}`}
+              >
+                <Clock size={16} aria-hidden="true" />
+                <b>{formatClock(remaining)}</b>
+                <span>restant</span>
+              </span>
+            ) : (
+              <span className="nl-exam__count">Sans chrono</span>
+            )}
             <span className="nl-exam__count">
               {answeredCount}/{total} répondues
             </span>
@@ -678,7 +695,9 @@ export default function ExamRunner({
             <div>
               <h1>
                 {result.score >= passingScore
-                  ? 'Examen réussi'
+                  ? timed
+                    ? 'Examen réussi'
+                    : 'Quiz réussi'
                   : 'Seuil non atteint'}
               </h1>
               <p>

@@ -13,7 +13,11 @@ import Footer from '@/src/components/layout/Footer';
 import LessonCompleteButton from '@/src/components/dashboard/LessonCompleteButton';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
-import { renderMarkdown } from '@/src/lib/markdown';
+import {
+  extractLessonHeadings,
+  renderMarkdown,
+  splitLessonSummary,
+} from '@/src/lib/markdown';
 import { readingMinutes } from '@/src/lib/reading';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +28,17 @@ type LessonSummary = {
   slug: string;
   sort_order: number;
 };
+
+/** Retire le titre H1 du markdown quand il répète le titre de la page. */
+function stripDuplicateTitle(source: string, title: string): string {
+  const lines = source.split('\n');
+  const first = lines.findIndex((line) => line.trim());
+  if (first === -1) return source;
+  const match = lines[first].match(/^\s*#\s+(.*)$/);
+  if (!match) return source;
+  if (match[1].trim().toLowerCase() !== title.trim().toLowerCase()) return source;
+  return [...lines.slice(0, first), ...lines.slice(first + 1)].join('\n');
+}
 
 export default async function LessonPage({
   params,
@@ -127,6 +142,36 @@ export default async function LessonPage({
   }
 
   const isDone = completedIds.has(lesson.id);
+  const {
+    body: rawBody,
+    summary: lessonSummary,
+    summaryTitle,
+    after: lessonAfter,
+  } = splitLessonSummary(lesson.content);
+  const lessonBody = stripDuplicateTitle(rawBody, lesson.title);
+  const headings = [
+    ...extractLessonHeadings(lessonBody),
+    ...(lessonSummary
+      ? [{ id: 'takeaway-title', text: summaryTitle ?? 'Résumé' }]
+      : []),
+    ...extractLessonHeadings(lessonAfter),
+  ];
+
+  let assessment: { id: string; title: string } | null = null;
+  if (enrolled) {
+    try {
+      const { data } = await db
+        .from('assessments')
+        .select('id,title')
+        .eq('course_id', course.id)
+        .eq('status', 'published')
+        .order('created_at')
+        .limit(1);
+      assessment = ((data ?? []) as Array<{ id: string; title: string }>)[0] ?? null;
+    } catch {
+      assessment = null;
+    }
+  }
 
   const content = (
       <div className="nl-container nl-app__main">
@@ -145,6 +190,31 @@ export default async function LessonPage({
 
         <div className="nl-reader">
           <article>
+            <nav
+              className="nl-reader__topbar"
+              aria-label="Navigation rapide entre les leçons"
+            >
+              {previous ? (
+                <Link href={`/courses/${slug}/${previous.slug}`}>
+                  <ArrowLeft size={14} aria-hidden="true" />
+                  Précédent
+                </Link>
+              ) : (
+                <span aria-hidden="true" />
+              )}
+              <span className="nl-reader__position">
+                Leçon {index + 1} / {lessons.length}
+              </span>
+              {next ? (
+                <Link href={`/courses/${slug}/${next.slug}`}>
+                  Suivant
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link href={`/courses/${slug}`}>Fin du parcours</Link>
+              )}
+            </nav>
+
             <header className="nl-reader__head">
               <span className="nl-eyebrow">
                 Leçon {index + 1} sur {lessons.length}
@@ -153,12 +223,27 @@ export default async function LessonPage({
             </header>
 
             <div className="nl-prose">
-              {lesson.content?.trim() ? (
-                renderMarkdown(lesson.content)
+              {lessonBody.trim() ? (
+                renderMarkdown(lessonBody)
               ) : (
                 <p>Cette leçon n’a pas encore de contenu.</p>
               )}
             </div>
+
+            {lessonSummary ? (
+              <aside className="nl-takeaway" aria-labelledby="takeaway-title">
+                <h2 id="takeaway-title">À retenir</h2>
+                <div className="nl-takeaway__body">
+                  {renderMarkdown(lessonSummary)}
+                </div>
+              </aside>
+            ) : null}
+
+            {lessonAfter ? (
+              <div className="nl-prose nl-prose--after">
+                {renderMarkdown(lessonAfter)}
+              </div>
+            ) : null}
 
             {isPreview ? (
               <div className="nl-preview-cta">
@@ -202,42 +287,44 @@ export default async function LessonPage({
               />
             )}
 
-            <nav
-              className="nl-reader__actions"
-              aria-label="Navigation entre les leçons"
-            >
-              {previous ? (
+            {assessment ? (
+              <aside className="nl-lesson-quiz" aria-labelledby="lesson-quiz-title">
+                <div>
+                  <span className="nl-eyebrow">Examen du parcours</span>
+                  <h2 id="lesson-quiz-title">{assessment.title}</h2>
+                  <p>
+                    Questions corrigées et expliquées. Tu peux le retenter autant
+                    de fois que nécessaire.
+                  </p>
+                </div>
                 <Link
                   className="nl-btn nl-btn--ghost nl-btn--sm"
-                  href={`/courses/${slug}/${previous.slug}`}
+                  href={`/courses/${slug}/examens/${assessment.id}`}
                 >
-                  <ArrowLeft size={14} aria-hidden="true" />
-                  Précédent
-                </Link>
-              ) : (
-                <span />
-              )}
-              {next ? (
-                <Link
-                  className="nl-btn nl-btn--ghost nl-btn--sm"
-                  href={`/courses/${slug}/${next.slug}`}
-                >
-                  Suivant
+                  Passer l’examen
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
-              ) : (
-                <Link
-                  className="nl-btn nl-btn--primary nl-btn--sm"
-                  href={`/courses/${slug}`}
-                >
-                  Terminer le parcours
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              )}
-            </nav>
+              </aside>
+            ) : null}
+
           </article>
 
           <aside className="nl-reader__side">
+            {headings.length > 1 ? (
+              <section className="nl-panel">
+                <div className="nl-panel__head">
+                  <h2 style={{ fontSize: '0.9rem' }}>Dans cette leçon</h2>
+                </div>
+                <ol className="nl-sections">
+                  {headings.map((heading) => (
+                    <li key={heading.id}>
+                      <a href={`#${heading.id}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+
             <section className="nl-panel">
               <div className="nl-panel__head">
                 <h2 style={{ fontSize: '0.9rem' }}>Dans ce parcours</h2>
@@ -303,6 +390,54 @@ export default async function LessonPage({
               </p>
             </section>
           </aside>
+
+          {!isPreview ? (
+            <nav
+              className="nl-reader__dock"
+              aria-label="Navigation collante entre les leçons"
+            >
+              {previous ? (
+                <Link
+                  className="nl-reader__dock-link"
+                  href={`/courses/${slug}/${previous.slug}`}
+                >
+                  <ArrowLeft size={15} aria-hidden="true" />
+                  <span>
+                    <em>Précédent</em>
+                    {previous.title}
+                  </span>
+                </Link>
+              ) : (
+                <span />
+              )}
+              <span className="nl-reader__dock-position">
+                {index + 1} / {lessons.length}
+              </span>
+              {next ? (
+                <Link
+                  className="nl-reader__dock-link nl-reader__dock-link--next"
+                  href={`/courses/${slug}/${next.slug}`}
+                >
+                  <span>
+                    <em>Suivant</em>
+                    {next.title}
+                  </span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  className="nl-reader__dock-link nl-reader__dock-link--next"
+                  href={`/courses/${slug}`}
+                >
+                  <span>
+                    <em>Dernière leçon</em>
+                    Terminer le parcours
+                  </span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              )}
+            </nav>
+          ) : null}
         </div>
       </div>
   );

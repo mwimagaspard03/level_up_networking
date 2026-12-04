@@ -70,9 +70,10 @@ export default async function ExamPage({
   if (!assessment) notFound();
 
   const questions = parsePublicAssessmentQuestions(assessment.questions);
+  // Durée absente ou nulle : quiz de parcours sans chrono.
   const timeLimit = assessment.time_limit_seconds ?? 0;
 
-  if (!questions || timeLimit < 60) notFound();
+  if (!questions) notFound();
 
   return (
     <div className="nl-app nl-app--exam">
@@ -86,7 +87,7 @@ export default async function ExamPage({
         <nav className="nl-exam__breadcrumb" aria-label="Fil d’Ariane">
           <Link href={`/courses/${slug}`}>← {course.title}</Link>
           <span aria-hidden="true">/</span>
-          <span>Examen blanc</span>
+          <span>{timeLimit > 0 ? 'Examen blanc' : 'Quiz du parcours'}</span>
         </nav>
 
         <ExamRunner
