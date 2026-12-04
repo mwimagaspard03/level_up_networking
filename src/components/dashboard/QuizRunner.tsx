@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -234,7 +235,7 @@ export default function QuizRunner({
           ) : null}
 
           <ul className="nl-result__feedback">
-            {result.feedback.map((item) => {
+            {result.feedback.map((item, feedbackIndex) => {
               const question = assessment.questions.find(
                 (candidate) => candidate.id === item.id,
               );
@@ -246,7 +247,11 @@ export default function QuizRunner({
                   : item.expected ?? '';
 
               return (
-                <li key={item.id} data-correct={item.correct}>
+                <li
+                  key={item.id}
+                  data-correct={item.correct}
+                  style={{ '--nl-i': feedbackIndex } as CSSProperties}
+                >
                   <span className="nl-result__line">
                     {item.correct ? (
                       <CheckCircle2 size={14} aria-hidden="true" />
@@ -293,7 +298,7 @@ export default function QuizRunner({
           </div>
         </div>
       ) : showStart ? (
-        <div className="nl-notice" style={{ display: 'block' }}>
+        <div className="nl-notice nl-reveal" style={{ display: 'block' }}>
           <p
             style={{
               display: 'flex',

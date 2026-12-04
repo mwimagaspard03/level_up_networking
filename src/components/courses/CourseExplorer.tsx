@@ -83,12 +83,13 @@ export default function CourseExplorer({
             {filtered.length} parcours {filtered.length > 1 ? 'disponibles' : 'disponible'}
           </p>
           <div className="nl-course-grid">
-            {filtered.map((course) => {
+            {filtered.map((course, index) => {
               const enrolled = enrolledIds.includes(course.id);
               return (
                 <CourseCard
                   key={course.id}
                   course={course}
+                  index={index}
                   showProgress={enrolled}
                   actionLabel={enrolled ? 'Continuer' : 'Découvrir'}
                 />

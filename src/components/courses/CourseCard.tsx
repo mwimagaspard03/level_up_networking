@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import {
   Binary,
   BookOpen,
@@ -36,6 +37,8 @@ type CourseCardProps = {
   href?: string;
   actionLabel?: string;
   showProgress?: boolean;
+  /** Rang de la carte dans sa grille, pour décaler son apparition. */
+  index?: number;
 };
 
 export default function CourseCard({
@@ -43,6 +46,7 @@ export default function CourseCard({
   href,
   actionLabel = 'Découvrir',
   showProgress = false,
+  index = 0,
 }: CourseCardProps) {
   const Icon = CATEGORY_ICONS[course.category] ?? BookOpen;
   const total = course.lessonCount ?? 0;
@@ -50,7 +54,10 @@ export default function CourseCard({
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
   return (
-    <article className="nl-course">
+    <article
+      className="nl-course nl-reveal"
+      style={{ '--nl-i': index } as CSSProperties}
+    >
       <div className="nl-course__visual">
         <div className="nl-course__cat">
           <small>Parcours</small>
