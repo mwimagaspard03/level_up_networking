@@ -5,6 +5,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   ipv6: 'IPv6',
   security: 'Sécurité',
   wireless: 'Wi-Fi',
+  wan: 'WAN & cloud',
   switching: 'Commutation',
   routing: 'Routage',
   packet_tracer: 'Packet Tracer',

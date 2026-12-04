@@ -1,0 +1,140 @@
+{
+  "title": "Quiz — WAN, cloud et virtualisation",
+  "instructions": "10 questions sur les liens WAN, le SD-WAN, la redondance, le cloud et la virtualisation. Choisis la bonne réponse ou saisis la valeur attendue.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Que désigne le demarc sur un lien WAN ?",
+      "options": [
+        { "id": "a", "text": "Le point de démarcation entre le réseau de l’opérateur et celui du client" },
+        { "id": "b", "text": "Le routeur central de l’opérateur" },
+        { "id": "c", "text": "Le serveur DHCP du site" },
+        { "id": "d", "text": "La salle de serveurs" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Un lien a 64 Ko de fenêtre TCP et 100 ms de RTT. Quel débit maximal approximatif par flux ?",
+      "options": [
+        { "id": "a", "text": "Environ 5 Mb/s" },
+        { "id": "b", "text": "Environ 50 Mb/s" },
+        { "id": "c", "text": "Environ 500 kb/s" },
+        { "id": "d", "text": "Environ 500 Mb/s" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "single_choice",
+      "prompt": "Pour combien de sites un maillage complet de lignes dédiées demande-t-il 45 liens ?",
+      "options": [
+        { "id": "a", "text": "10 sites" },
+        { "id": "b", "text": "9 sites" },
+        { "id": "c", "text": "15 sites" },
+        { "id": "d", "text": "45 sites" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Quel est le rôle principal d’un contrôleur SD-WAN ?",
+      "options": [
+        { "id": "a", "text": "Pousser la politique et les clés aux routeurs de site" },
+        { "id": "b", "text": "Transporter tout le trafic des sites" },
+        { "id": "c", "text": "Remplacer le switch de cœur" },
+        { "id": "d", "text": "Attribuer les adresses IP" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "Pourquoi une route de secours sans track ne bascule-t-elle pas ?",
+      "options": [
+        { "id": "a", "text": "La route principale reste installée tant que l’interface est up" },
+        { "id": "b", "text": "Le routeur refuse deux routes par défaut" },
+        { "id": "c", "text": "Le protocole OSPF l’interdit" },
+        { "id": "d", "text": "La distance administrative est trop basse" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Quelle affirmation décrit VRRP ?",
+      "options": [
+        { "id": "a", "text": "Un FHRP standard, avec un maître et des backups" },
+        { "id": "b", "text": "Un protocole de routage interne" },
+        { "id": "c", "text": "Un protocole de chiffrement WAN" },
+        { "id": "d", "text": "Un mécanisme de QoS" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "single_choice",
+      "prompt": "Dans le cloud, qui est responsable de la configuration d’un bucket de stockage ?",
+      "options": [
+        { "id": "a", "text": "Le client" },
+        { "id": "b", "text": "Le fournisseur, toujours" },
+        { "id": "c", "text": "L’opérateur télécom" },
+        { "id": "d", "text": "Personne, c’est automatique" }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "single_choice",
+      "prompt": "Que facture principalement un fournisseur cloud sur le réseau ?",
+      "options": [
+        { "id": "a", "text": "La sortie de données (egress)" },
+        { "id": "b", "text": "L’entrée de données" },
+        { "id": "c", "text": "Le DNS interne" },
+        { "id": "d", "text": "Les requêtes HTTP entrantes" }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "single_choice",
+      "prompt": "Quelle est la différence principale entre une VM et un conteneur ?",
+      "options": [
+        { "id": "a", "text": "La VM embarque un noyau complet, le conteneur partage celui de l’hôte" },
+        { "id": "b", "text": "Le conteneur est toujours plus sécurisé" },
+        { "id": "c", "text": "La VM ne peut pas accéder au réseau" },
+        { "id": "d", "text": "Le conteneur ne peut exécuter qu’un seul processus" }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Que signifie un RPO de 5 minutes ?",
+      "options": [
+        { "id": "a", "text": "On accepte de perdre au maximum 5 minutes de données" },
+        { "id": "b", "text": "Le service doit redémarrer en 5 minutes" },
+        { "id": "c", "text": "La sauvegarde dure 5 minutes" },
+        { "id": "d", "text": "Le lien bascule en 5 minutes" }
+      ]
+    }
+  ],
+  "answers": {
+    "q1": "a",
+    "q2": "a",
+    "q3": "a",
+    "q4": "a",
+    "q5": "a",
+    "q6": "a",
+    "q7": "a",
+    "q8": "a",
+    "q9": "a",
+    "q10": "a"
+  },
+  "explanations": {
+    "q1": "Le demarc est la limite de responsabilité : l’opérateur gère le côté réseau, le client gère le CPE et au-delà.",
+    "q2": "Débit ≈ fenêtre / RTT = 65 536 × 8 / 0,1 ≈ 5,2 Mb/s, soit environ 5 Mb/s par flux unique.",
+    "q3": "n(n−1)/2 = 10 × 9 / 2 = 45 liens. Pour 9 sites, 36 liens.",
+    "q4": "Le contrôleur SD-WAN distribue la politique et les clés. Le trafic passe par les routeurs de site, pas par le contrôleur.",
+    "q5": "Sans track, la route principale reste installée même si le lien ne transporte plus rien. Le trafic part dans un trou noir.",
+    "q6": "VRRP est un FHRP standard : une adresse virtuelle partagée, un maître et des backups, RFC 5798.",
+    "q7": "Le client reste responsable de la configuration, des accès et des données. Le fournisseur garantit l’infrastructure.",
+    "q8": "L’entrée est souvent gratuite, la sortie (egress) est facturée, ainsi que le trafic entre zones ou régions.",
+    "q9": "Une VM embarque un système complet avec son noyau. Un conteneur isole des processus sur le noyau partagé de l’hôte.",
+    "q10": "RPO = perte de données maximale acceptable. RTO = temps de rétablissement maximal."
+  }
+}
