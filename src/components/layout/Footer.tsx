@@ -38,7 +38,7 @@ export default function Footer() {
             <h3>Ressources</h3>
             <ul>
               <li>
-                <Link href="/#faq">Questions fréquentes</Link>
+                <Link href="/faq">Questions fréquentes</Link>
               </li>
               <li>
                 <Link href="/#apropos">À propos</Link>

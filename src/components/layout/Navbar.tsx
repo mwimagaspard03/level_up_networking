@@ -6,7 +6,7 @@ const navigation = [
   { href: "/#parcours", label: "Parcours" },
   { href: "/courses", label: "Cours" },
   { href: "/#comment", label: "Comment ça marche" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/faq", label: "FAQ" },
 ];
 
 export default function Navbar() {

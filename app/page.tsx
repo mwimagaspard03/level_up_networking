@@ -1,25 +1,26 @@
-import AboutPlatform from "@/src/components/home/AboutPlatform";
-import CallToAction from "@/src/components/home/CallToAction";
-import Categories from "@/src/components/home/Categories";
-import Faq from "@/src/components/home/Faq";
-import FeaturedCourses from "@/src/components/home/FeaturedCourses";
-import Gamification from "@/src/components/home/Gamification";
+import CcnaCoverage from "@/src/components/home/CcnaCoverage";
+import EntryPoints from "@/src/components/home/EntryPoints";
 import Hero from "@/src/components/home/Hero";
-import HowItWorks from "@/src/components/home/HowItWorks";
-import TopicsStrip from "@/src/components/home/TopicsStrip";
+import LessonPreview from "@/src/components/home/LessonPreview";
+import Results from "@/src/components/home/Results";
 import Footer from "@/src/components/layout/Footer";
 import Navbar from "@/src/components/layout/Navbar";
-import { createSupabaseServerClient } from "@/src/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/src/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
-async function getContentStats(): Promise<{
+type ContentStats = {
   courses: number;
   lessons: number;
-} | null> {
+  questions: number;
+  exams: number;
+};
+
+async function getContentStats(): Promise<ContentStats | null> {
   try {
-    const supabase = await createSupabaseServerClient();
-    const [courses, lessons] = await Promise.all([
+    // Compteurs publics : lecture agrégée côté serveur, sans données d'élève.
+    const supabase = createSupabaseAdminClient();
+    const [courses, lessons, assessments] = await Promise.all([
       supabase
         .from("courses")
         .select("id", { count: "exact", head: true })
@@ -28,11 +29,28 @@ async function getContentStats(): Promise<{
         .from("lessons")
         .select("id", { count: "exact", head: true })
         .eq("status", "published"),
+      supabase
+        .from("assessments")
+        .select("questions,time_limit_seconds")
+        .eq("status", "published"),
     ]);
-    if (courses.error || lessons.error) return null;
+    if (courses.error || lessons.error || assessments.error) return null;
+
+    const rows = (assessments.data ?? []) as Array<{
+      questions: unknown;
+      time_limit_seconds: number | null;
+    }>;
+    const questions = rows.reduce(
+      (sum, row) => sum + (Array.isArray(row.questions) ? row.questions.length : 0),
+      0,
+    );
+    const exams = rows.filter((row) => row.time_limit_seconds !== null).length;
+
     return {
       courses: courses.count ?? 0,
       lessons: lessons.count ?? 0,
+      questions,
+      exams,
     };
   } catch {
     return null;
@@ -50,14 +68,10 @@ export default async function HomePage() {
       <Navbar />
       <main id="main-content">
         <Hero stats={stats} />
-        <TopicsStrip />
-        <HowItWorks />
-        <Categories />
-        <FeaturedCourses />
-        <Gamification />
-        <AboutPlatform />
-        <Faq />
-        <CallToAction />
+        <EntryPoints />
+        <LessonPreview />
+        <CcnaCoverage />
+        <Results stats={stats} />
       </main>
       <Footer />
     </div>

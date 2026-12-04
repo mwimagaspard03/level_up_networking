@@ -560,3 +560,15 @@ Note : la durée est calculée depuis le contenu des leçons (200 mots/min), plu
 | C6 | CTA principal unique : s’inscrire, commencer, reprendre ou revoir | fait |
 
 Les fiches d’objectifs vivent dans `src/lib/courses/outline.ts`. Les objectifs de leçon sont extraits du bloc « Objectifs » du markdown, sans duplication de contenu.
+### Lot 4 — Accueil (fait)
+
+| # | Correction | État |
+|---|---|---|
+| A1 | Chiffres calculés depuis la base, questions et examens compris | fait |
+| A2 | Un seul CTA primaire, catalogue en lien texte | fait |
+| A3 | Aperçu d’une leçon réelle avec extrait et objectifs | fait |
+| A4 | Accueil réduit à 5 blocs | fait |
+| A5 | Pilule décorative remplacée par un repère factuel | fait |
+| A6 | Métadonnées à 13 px minimum | fait |
+
+Structure : promesse et preuve, trois points d’entrée, aperçu de leçon, six domaines CCNA avec leurs poids, résultat et CTA final. La FAQ quitte l’accueil et vit sur `/faq` ; le pied de page pointe vers cette page.
