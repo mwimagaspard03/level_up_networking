@@ -252,7 +252,7 @@ Un WLC unique est un point de défaillance. Trois modèles existent.
 ```
 N+1        un contrôleur de secours pour plusieurs contrôleurs actifs
 1+1        deux contrôleurs, l’un veille sur l’autre
-HA         paire active/active ou active/standby, synchronisation d’état
+HA         paire active/standby (SSO), état synchronisé
 ```
 
 ```
@@ -272,8 +272,9 @@ rien le jour de la panne.
 
 1. **« Un AP neuf fonctionne dès qu’il est branché. »** Non : il doit joindre un contrôleur. Sans
    découverte (option 43, DNS), il reste en attente et ne diffuse rien.
-2. **« CAPWAP chiffre les données client. »** Le canal de contrôle est en DTLS ; le trafic client
-   peut être chiffré par WPA2/WPA3, pas par CAPWAP.
+2. **« CAPWAP chiffre les données client. »** Le canal de contrôle est toujours en DTLS. Le canal
+   de données peut aussi être chiffré en DTLS, mais le trafic client reste protégé par
+   WPA2/WPA3, pas par CAPWAP seul.
 3. **« FlexConnect est toujours meilleur. »** Non : il simplifie le site distant, mais réduit la
    centralisation de la politique et complique l’itinérance L3.
 4. **« L’itinérance est décidée par le contrôleur. »** Non : c’est le client qui décide. Le

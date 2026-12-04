@@ -186,7 +186,7 @@ Pour le détecter, comparer `traceroute` depuis les deux extrémités. Si les ch
 aligner les métriques ou les AD. Sur un réseau simple, la cause est presque toujours une route
 statique ou une route par défaut placée d’un seul côté.
 
-## 8. Exemple : MTU différente
+## 8. Exemple chiffré : MTU différente
 
 Deux routeurs sont reliés, les interfaces sont up, les aires et les masques correspondent, mais
 le voisin reste en `EXSTART`.

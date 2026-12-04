@@ -741,7 +741,7 @@
     "q30": "Sur Ethernet, OSPF envoie un Hello toutes les 10 s et déclare un voisin mort après 40 s.",
     "q31": "passive-interface annonce le réseau sans envoyer ni recevoir de Hello. C’est le réglage recommandé côté LAN.",
     "q32": "Coût = référence / bande passante. 100 Mb/s divisé par 1 Gb/s donne 0,1, arrondi au minimum à 1.",
-    "q33": "EXSTART bloque souvent quand les MTU diffèrent ou quand l’authentification ne correspond pas.",
+    "q33": "EXSTART bloque souvent quand les MTU diffèrent ou quand les router-id sont dupliqués. Une authentification différente bloque plus tôt, en INIT ou DOWN.",
     "q34": "Le routeur prend la plus haute adresse de loopback, sinon la plus haute adresse d’interface active.",
     "q35": "HSRP fournit une IP et une MAC virtuelles partagées entre un routeur actif et un routeur de secours.",
     "q36": "preempt permet au routeur le plus prioritaire de reprendre le rôle actif dès son retour.",

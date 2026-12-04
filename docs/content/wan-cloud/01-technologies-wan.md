@@ -210,8 +210,8 @@ n’est pas une panne : c’est la fenêtre. TCP window scaling et des flux para
 problème.
 
 ```
-RTT 10 ms    5,2 Mb/s avec 64 Ko
-RTT 100 ms   0,52 Mb/s avec 64 Ko
+RTT 10 ms    52,4 Mb/s avec 64 Ko
+RTT 100 ms   5,2 Mb/s avec 64 Ko
 ```
 
 Le même lien, deux RTT différents, deux débits. Un utilisateur qui se plaint d’un transfert lent vers

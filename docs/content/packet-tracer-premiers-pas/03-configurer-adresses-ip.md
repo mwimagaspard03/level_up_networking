@@ -279,6 +279,48 @@ PC2 : 192.168.1.20/24  passerelle 192.168.1.1
 Si le masque, le réseau ou la passerelle diffèrent, le problème est là. Le ping ne répare rien ;
 il révèle.
 
+## 9 bis. Vérifier et renouveler un bail DHCP
+
+Un client qui affiche une adresse correcte ne prouve pas que le serveur a répondu : l’adresse peut
+être statique ou venir d’un autre serveur. La preuve est le bail, visible sur le routeur.
+
+```
+R1# show ip dhcp binding
+IP address      Client-ID/              Lease expiration        Type
+                Hardware address
+192.168.10.101  0060.2F84.4AB6          Dec 05 2026 10:14 AM    Automatic
+```
+
+`Automatic` signifie que l’adresse a été louée dynamiquement. Un bail `Manual` correspond à une
+réservation par adresse MAC. L’heure d’expiration se calcule à partir de la durée `lease` du pool.
+
+```
+R1# show ip dhcp pool LAN-COMPTA
+Pool LAN-COMPTA :
+ Utilization mark (high/low)    : 100 / 0
+ Subnet size (first/next)       : 0 / 0
+ Total addresses                : 254
+ Leased addresses               : 3
+ Pending event                  : none
+```
+
+`Leased addresses` compte les baux actifs. Si le compteur atteint le total, le pool est épuisé et
+les nouveaux clients n’obtiennent rien.
+
+Pour forcer un client à repartir de zéro, dans Packet Tracer : **Desktop > Command Prompt**, puis
+
+```
+ipconfig /release
+ipconfig /renew
+```
+
+Le client redemande un bail. Un test utile : changer le `default-router` du pool, renouveler, et
+vérifier que la passerelle reçue suit. Cela prouve que le client lit bien l’option, pas seulement
+qu’il a une adresse.
+
+Pour libérer un bail côté serveur : `clear ip dhcp binding 192.168.10.101`. Sans cette commande, le
+serveur garde l’adresse réservée jusqu’à expiration, même si le poste est éteint.
+
 ## 10. Erreurs fréquentes
 
 1. **« Une adresse statique peut être dans la plage DHCP. »** Non : le serveur peut la donner à

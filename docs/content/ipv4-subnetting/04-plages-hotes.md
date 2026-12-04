@@ -201,7 +201,9 @@ les adresses restantes.
 ```
 
 **`/31`** — 2 adresses, les deux utilisables sur un lien point à point (RFC 3021). Pas de
-réseau ni de diffusion « perdus ». Certains équipements anciens le refusent.
+réseau ni de diffusion « perdus ». Certains équipements anciens le refusent. Sur un réseau de
+50 liens série, un /31 économise 100 adresses par rapport à un /30 : le gain est réel à l’échelle
+d’un opérateur, marginal sur un site unique.
 
 **`/32`** — 1 adresse. Utilisé pour une route vers un hôte précis ou une interface de boucle
 locale. On ne peut pas y placer deux machines.

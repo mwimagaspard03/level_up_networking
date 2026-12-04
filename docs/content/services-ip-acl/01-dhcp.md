@@ -73,8 +73,9 @@ Le **REQUEST** est envoyé en diffusion, pas en unicast vers le serveur. Cela pe
 serveurs DHCP du segment d’apprendre quelle offre a été retenue : les autres libèrent leur
 proposition.
 
-Un serveur qui n’a plus d’adresse répond **NAK** (*negative acknowledgement*) ; le client repart en
-DISCOVER.
+Un serveur dont le pool est épuisé ne répond pas : le client finit par abandonner et repart en
+DISCOVER. Un **NAK** répond à une demande invalide, par exemple une adresse hors du sous-réseau
+ou déjà prise ; le client repart alors en DISCOVER.
 
 ## 3. Le bail et ses temporisateurs
 
@@ -111,7 +112,7 @@ ip dhcp excluded-address   plage retirée du pool
 network                    sous-réseau servi
 default-router             passerelle envoyée aux clients
 dns-server                 liste ordonnée de serveurs DNS
-lease 0 8 0                jours heures minutes → 8 jours
+lease 0 8 0                jours heures minutes → 0 jour 8 heures, soit 8 heures
 ```
 
 Les exclusions couvrent les adresses fixes : passerelle, serveurs, imprimantes, équipements
@@ -164,9 +165,9 @@ R1(config)# interface GigabitEthernet0/0.20
 R1(config-subif)# ip helper-address 192.168.99.10
 ```
 
-`ip helper-address` convertit la diffusion en **unicast** vers le serveur, en gardant l’adresse
-source du client. Le serveur choisit le pool selon l’adresse de l’interface d’arrivée (GIADDR),
-pas selon l’adresse du client, qui est encore `0.0.0.0`.
+`ip helper-address` convertit la diffusion en **unicast** vers le serveur et remplace l’adresse
+source par celle de l’interface du relais, recopiée dans le champ GIADDR. Le serveur choisit le
+pool selon cette adresse d’interface, pas selon le client, qui est encore `0.0.0.0`.
 
 ```
 Sans relais                          Avec relais

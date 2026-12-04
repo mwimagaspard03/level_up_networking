@@ -97,7 +97,7 @@ R1(config)# router ospf 1
 R1(config-router)# distance 90
 ```
 
-OSPF passe alors à une AD de 90, devant EIGRP (90 aussi) et devant RIP (120). Sur une route
+OSPF passe alors à une AD de 90, à égalité avec EIGRP interne (90) et devant RIP (120). Sur une route
 statique, la valeur se place en fin de commande :
 
 ```

@@ -94,7 +94,7 @@ appliquer.
 Plusieurs postes sortent par un groupe d’adresses publiques. Une ACL définit le trafic à traduire.
 
 ```
-R1(config)# ip nat pool PUBLIC 203.0.113.10 203.0.113.20 netmask 255.255.255.248
+R1(config)# ip nat pool PUBLIC 203.0.113.10 203.0.113.20 netmask 255.255.255.224
 R1(config)# access-list 1 permit 192.168.10.0 0.0.0.255
 R1(config)# ip nat inside source list 1 pool PUBLIC
 ```

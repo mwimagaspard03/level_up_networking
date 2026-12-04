@@ -5,7 +5,7 @@
     {
       "id": "q1",
       "type": "single_choice",
-      "prompt": "Quels canaux 2,4 GHz ne se chevauchent pas ?",
+      "prompt": "Quel plan de canaux 2,4 GHz est non chevauchant dans la réglementation FCC (Amérique du Nord) ?",
       "options": [
         { "id": "a", "text": "1, 6 et 11" },
         { "id": "b", "text": "1, 2 et 3" },
@@ -120,7 +120,7 @@
     "q10": "a"
   },
   "explanations": {
-    "q1": "Les canaux 1, 6 et 11 sont espacés de 25 MHz, ce qui évite le recouvrement des canaux de 20 MHz. Les autres combinaisons se chevauchent.",
+    "q1": "Aux États-Unis (FCC), seuls les canaux 1, 6 et 11 sont espacés de 25 MHz, ce qui évite le recouvrement des canaux de 20 MHz. En Europe (ETSI, 13 canaux), 1/5/9/13 est aussi valide.",
     "q2": "CAPWAP (RFC 5415) relie l’AP au contrôleur. Il utilise UDP 5246 pour le contrôle et UDP 5247 pour les données.",
     "q3": "CAPWAP contrôle utilise UDP 5246, chiffré en DTLS. Les données passent par UDP 5247.",
     "q4": "FlexConnect commute le trafic client sur le switch local et permet à l’AP de continuer à servir les clients si le WLC tombe.",

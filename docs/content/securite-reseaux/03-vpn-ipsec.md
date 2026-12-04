@@ -119,6 +119,11 @@ IKEv2   plus robuste, moins d’échanges, supporte la mobilité
 Les deux extrémités doivent proposer au moins une combinaison commune. Un désaccord sur un seul
 paramètre bloque la phase 1 ; c’est la cause la plus fréquente d’un tunnel qui ne monte pas.
 
+IKE utilise UDP 500. Derrière un NAT, le NAT-T bascule sur UDP 4500 pour encapsuler les échanges.
+Une PSK convient à un lab ; un certificat passe mieux à l’échelle, car il évite de partager un
+secret identique sur tous les sites. La **PFS** (*perfect forward secrecy*) régénère les clés de
+phase 2 sans réutiliser celles de phase 1 : la compromission d’une clé ne remonte pas dans le temps.
+
 ## 6. Configurer un tunnel site à site
 
 Sur R1 :

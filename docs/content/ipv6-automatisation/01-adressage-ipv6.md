@@ -337,7 +337,18 @@ configurer évite les préfixes choisis au hasard, impossibles à résumer plus 
 5. **« On peut ignorer IPv6 puisqu’on utilise IPv4. »** Non : les systèmes activent IPv6 par
    défaut. Un réseau non maîtrisé en IPv6 crée des chemins non surveillés.
 
-## 14. Vérifie ta compréhension
+## 14. Résumé
+
+- IPv6 utilise 128 bits, notés en huit groupes hexadécimaux séparés par `:`.
+- `::` remplace une ou plusieurs suites contiguës de groupes nuls, une seule fois par adresse.
+- `2000::/3` est global, `fe80::/10` link-local, `fc00::/7` unique local, `ff00::/8` multicast.
+- IPv6 n’a pas de diffusion : multicast et anycast remplacent le broadcast.
+- L’en-tête IPv6 est fixe, sans somme de contrôle ni fragmentation par les routeurs.
+- SLAAC construit l’adresse à partir du préfixe annoncé dans le Router Advertisement.
+- NDP remplace ARP et DAD vérifie qu’une adresse n’est pas déjà utilisée.
+- Un /64 est requis pour SLAAC ; le plan d’adressage se fait sur les 16 bits du milieu.
+
+## 15. Vérifie ta compréhension
 
 **1.** Compacte `2001:0db8:0000:0000:0001:0000:0000:0001`.
 

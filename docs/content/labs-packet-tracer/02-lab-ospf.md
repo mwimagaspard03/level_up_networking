@@ -147,7 +147,7 @@ une interface tombe.
 R1# show ip ospf neighbor
 Neighbor ID   Pri  State      Dead Time  Address      Interface
 2.2.2.2         1  FULL/DR    00:00:35   10.0.12.2    Gi0/1
-3.3.3.3         1  FULL/BDR   00:00:33   10.0.13.2    Gi0/2
+3.3.3.3         1  FULL/DR    00:00:33   10.0.13.2    Gi0/2
 ```
 
 ```
@@ -182,8 +182,8 @@ un routeur éteint.
 ```
 R1# show ip ospf interface brief
 Interface   PID  Area  IP Address/Mask  Cost  State  Nbrs F/C
-Gi0/1       1    0     10.0.12.1/30     1     P2P    1/1
-Gi0/2       1    0     10.0.13.1/30     1     P2P    1/1
+Gi0/1       1    0     10.0.12.1/30     1     BDR    1/1
+Gi0/2       1    0     10.0.13.1/30     1     BDR    1/1
 Gi0/0       1    0     192.168.1.1/24   1     DR     0/0
 Lo0         1    0     1.1.1.1/32       1     LOOP   0/0
 ```
@@ -369,8 +369,9 @@ ou plus évite de traiter un lien 100 Mb/s comme équivalent à un lien 1 Gb/s.
 
 ### Réponses
 
-**1.** Un **MTU différent** entre les deux interfaces, ou une **authentification** mal alignée. Vérifier
-aussi que les paquets Hello ne sont pas filtrés.
+**1.** Un **MTU différent** entre les deux interfaces, ou un **router-id dupliqué**. Vérifier aussi que
+les paquets Hello ne sont pas filtrés. Une authentification différente bloque plus tôt, en `INIT`
+ou `DOWN`.
 
 **2.** Parce que le router-id élu automatiquement dépend des interfaces actives. S’il change, les
 adjacences se réinitialisent et le diagnostic devient difficile.

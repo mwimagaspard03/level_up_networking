@@ -100,7 +100,7 @@ performance dégradée sans lien down.
 /28   255.255.255.240   16 adresses, 14 hôtes
 /29   255.255.255.248   8 adresses, 6 hôtes
 /30   255.255.255.252   4 adresses, 2 hôtes
-/31   255.255.255.254   2 adresses, 0 hôte (lien point à point)
+/31   255.255.255.254   2 adresses utilisables (RFC 3021, point à point)
 /32   255.255.255.255   1 adresse
 ```
 

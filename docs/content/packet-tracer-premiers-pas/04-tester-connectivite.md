@@ -72,6 +72,18 @@ R1# ping 192.168.2.10 source 192.168.1.1
 Cela vérifie le chemin **depuis cette interface**, pas depuis l’interface de sortie choisie par
 défaut. Utile quand un routeur a plusieurs chemins.
 
+Le ping accepte aussi la taille et le nombre de paquets :
+
+```
+R1# ping 192.168.2.10 repeat 100 size 1500 df-bit
+```
+
+`size 1500` envoie 1500 octets de charge utile ICMP, au-delà de la MTU d’un lien classique.
+`df-bit` interdit la fragmentation : si un routeur doit fragmenter, il renvoie un message ICMP
+« fragmentation needed ». Un petit ping qui passe et un grand ping qui échoue indiquent un problème
+de MTU, pas de routage. `repeat 100` détecte une perte intermittente qu’un ping de cinq paquets
+manque.
+
 ## 3. Traceroute : où le chemin s’arrête
 
 `traceroute` envoie des paquets avec un TTL croissant. Chaque routeur qui voit le TTL tomber à
@@ -274,7 +286,7 @@ PC1 `192.168.1.10` envoie un ping vers `192.168.2.10`. Le TTL initial est 128.
 PC1 → R1 : TTL 128, R1 décrémente à 127
 R1 → PC3 : TTL 127
 PC3 répond avec TTL 128 (sa propre pile)
-PC1 reçoit la réponse avec TTL 128
+PC1 reçoit la réponse avec TTL 127
 ```
 
 Le TTL de la **réponse** ne renseigne pas sur le chemin aller. Pour connaître le nombre de sauts,

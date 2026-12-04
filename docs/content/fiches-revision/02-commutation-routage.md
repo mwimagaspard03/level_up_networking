@@ -205,7 +205,7 @@ S*   0.0.0.0/0 [1/0] via 203.0.113.2
 ```
 [AD/métrique]   plus petite AD gagne
 Même AD         plus petite métrique gagne
-Même coût       la première installée reste (pas d’ECMP par défaut sur IOS classique)
+Même coût       jusqu’à 4 chemins installés (maximum-paths 4), ECMP actif
 ```
 
 ## 7. Routes statiques
@@ -459,8 +459,8 @@ Le chemin A est enfin choisi. La référence par défaut date d’une époque o�
 **1.** Le bundle est **suspendu** : les paramètres doivent être identiques. Corriger le mode des deux
 côtés.
 
-**2.** Souvent un **MTU différent** ou une authentification mal alignée. Vérifier aussi les ACL sur
-les multicast OSPF.
+**2.** Souvent un **MTU différent** ou un **router-id dupliqué**. Vérifier aussi les ACL sur
+les multicast OSPF. Une authentification différente bloque plus tôt, en `INIT` ou `DOWN`.
 
 **3.** Il permet au routeur de **reprendre le rôle actif** dès qu’il redevient le plus prioritaire.
 Sans preempt, le routeur de secours garde le rôle.

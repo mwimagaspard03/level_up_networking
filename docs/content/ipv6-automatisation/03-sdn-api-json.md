@@ -356,7 +356,18 @@ change et le contrôleur agrège. Le choix dépend de la précision nécessaire,
 5. **« Une API REST garde la session ouverte. »** Non : REST est sans état. Chaque requête porte
    son authentification.
 
-## 14. Vérifie ta compréhension
+## 14. Résumé
+
+- SDN sépare le plan de contrôle du plan de données ; l’underlay continue de router.
+- L’API northbound relie les applications au contrôleur, la southbound le contrôleur aux équipements.
+- REST est sans état : chaque requête porte son authentification.
+- GET lit, POST crée, PUT remplace, PATCH modifie partiellement, DELETE supprime.
+- 2xx succès, 3xx redirection, 4xx erreur du client, 5xx erreur du serveur.
+- JSON exige des guillemets doubles, pas de virgule finale, pas de commentaire.
+- NETCONF utilise SSH et XML, RESTCONF HTTPS et JSON ou XML, YANG décrit le modèle.
+- La télémétrie pousse les données au collecteur, au lieu d’interroger chaque équipement.
+
+## 15. Vérifie ta compréhension
 
 **1.** Quel verbe HTTP utilise-t-on pour modifier un seul champ d’un équipement ?
 

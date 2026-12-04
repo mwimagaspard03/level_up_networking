@@ -212,10 +212,9 @@ Total : 2
 qu’un seul.
 
 ```
-SW1 : PC-A (1), PC-B (1), lien vers hub (1)      → 3
-Hub : PC-D + PC-E + son lien                      → 1
-SW2 : PC-F (1), PC-G (1)                          → 2
-Total : 6
+SW1 : PC-A, PC-B, segment hub (PC-D + PC-E), lien R1   → 4
+SW2 : PC-F, PC-G, lien R1                              → 3
+Total : 7
 ```
 
 Sur un switch, 24 ports actifs en full-duplex donnent 24 domaines de collision et **un seul**

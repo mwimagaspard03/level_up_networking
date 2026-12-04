@@ -155,6 +155,11 @@ Limites
 Une ligne dédiée sans redondance est un point unique de panne. Les architectures sérieuses prévoient
 deux liens, éventuellement chez deux opérateurs différents.
 
+« Privé » décrit le chemin, pas la confidentialité : le trafic traverse des équipements
+d’opérateur. Une exigence de chiffrement de bout en bout impose IPsec ou TLS par-dessus la ligne
+dédiée. Vérifier aussi le SLA : un débit garanti ne couvre pas toujours la latence ni le taux de
+perte, et les deux comptent pour la voix.
+
 ## 7. Adressage et VPC
 
 Un **VPC** (*Virtual Private Cloud*) est un réseau virtuel isolé chez le fournisseur.

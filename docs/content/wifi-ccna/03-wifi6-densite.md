@@ -158,7 +158,8 @@ rapport entre le signal et le bruit de fond.
 
 ## 8. QoS et voix
 
-Le Wi-Fi n’a pas de priorité native. **WMM** (*Wi-Fi Multimedia*) définit quatre catégories.
+Le Wi-Fi dispose d’une QoS native avec 802.11e et ses quatre catégories EDCA. **WMM** en est la
+certification Wi-Fi Alliance.
 
 ```
 Voix (AC_VO)        priorité la plus haute, petits paquets réguliers

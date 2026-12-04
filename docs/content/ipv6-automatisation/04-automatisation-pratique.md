@@ -412,7 +412,18 @@ l’heure d’écriture. C’est l’argument réel de l’automatisation, pas l
 5. **« L’inventaire peut contenir les mots de passe en clair. »** Non : `ansible-vault` ou un coffre
    externe. Un inventaire est souvent copié et partagé.
 
-## 14. Vérifie ta compréhension
+## 14. Résumé
+
+- `curl -k` désactive la vérification du certificat : à réserver au lab.
+- Un jeton se demande une fois, se stocke hors du dépôt et s’envoie dans l’en-tête `Authorization`.
+- `jq` filtre un JSON sans écrire de script complet.
+- Un playbook décrit l’état voulu ; l’inventaire décrit les hôtes et leurs groupes.
+- L’idempotence se prouve par `changed=0` au second passage.
+- `--check` simule sans modifier ; `--diff` montre l’écart.
+- Les secrets passent par `ansible-vault` ou un coffre externe, jamais en clair dans Git.
+- Chaque automatisation prévoit une sauvegarde et un retour arrière testé.
+
+## 15. Vérifie ta compréhension
 
 **1.** Un script reçoit `429`. Que signifie ce code et que fait-on ?
 

@@ -352,7 +352,7 @@ Quel chemin OSPF choisit-il avec la référence par défaut ?
 ### Réponses
 
 **1.** Ils ne deviennent pas voisins. Les temporisateurs Hello et Dead doivent correspondre
-exactement. L’état reste `Down` ou `Init` selon le sens des Hellos.
+exactement. Un Hello dont le timer diffère est rejeté : l’état du voisin reste `Down`.
 
 **2.** Le routeur de priorité 200 est **DR**. Parmi les deux autres, le plus haut router ID devient
 **BDR**. L’élection n’est pas préemptive : un routeur plus prioritaire arrivé après ne remplace

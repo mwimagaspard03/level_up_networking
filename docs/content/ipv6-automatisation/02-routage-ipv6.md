@@ -81,9 +81,12 @@ Un routeur qui reçoit des RA sur une interface installe une route par défaut a
 
 ```
 R1# show ipv6 route
-S*  ::/0 [1/0]
+ND*  ::/0 [2/0]
      via FE80::2, GigabitEthernet0/1
 ```
+
+Le code `ND` signifie « Neighbor Discovery » : la route vient d’un RA, avec une distance
+administrative de 2. Une route par défaut statique porterait `S*` et la distance 1.
 
 Cette route disparaît si les RA cessent. Elle ne dépend pas d’une configuration locale. En
 diagnostic, vérifier `show ipv6 routers` pour voir les RA reçus :
@@ -172,8 +175,8 @@ S*   route par défaut statique
 Une adresse d’interface crée deux entrées : le réseau `C` et l’adresse `L` en `/128`. La route `L`
 sert à recevoir le trafic destiné au routeur lui-même.
 
-Il n’y a pas d’entrée pour la link-local dans la table de routage globale : elle est traitée
-localement, sur le lien.
+Il n’y a pas d’entrée pour le réseau `FE80::/64` : chaque adresse link-local apparaît en `/128`
+avec le code `L` et le type `receive`, traitée localement sur son lien.
 
 ## 6. Double pile
 
@@ -319,7 +322,7 @@ Sending 5, 100-byte ICMP Echos to 2001:DB8:2::1, timeout is 2 seconds:
 Un ping vers une adresse link-local exige l’interface de sortie :
 
 ```
-ping ipv6 fe80::2 interface GigabitEthernet0/1
+ping ipv6 fe80::2 GigabitEthernet0/1
 ```
 
 Un échec alors que la route existe pointe vers NDP, une ACLv6 ou un filtrage ICMPv6. Vérifier d’abord

@@ -72,6 +72,18 @@ SW1(config-if)# no shutdown
 
 Réactiver sans corriger la cause remet le port en erreur quelques secondes plus tard.
 
+Un lien qui monte mais perd des trames se lit avec les compteurs :
+
+```
+SW1# show interfaces FastEthernet0/1 counters errors
+Port    Align-Err  FCS-Err  Xmit-Err  Rcv-Err  UnderSize  OutDiscards
+Fa0/1           0       12         0        0          0            0
+```
+
+Des `FCS-Err` qui augmentent accusent le câble, le connecteur ou un désaccord de duplex. Des
+`OutDiscards` signalent plutôt une saturation ou une politique QoS. Un compteur qui reste à zéro
+après plusieurs minutes de trafic est une preuve ; un compteur isolé ne l’est pas.
+
 ## 3. Étape 2 : le VLAN du port
 
 ```

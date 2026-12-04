@@ -52,7 +52,7 @@ NAT
   traduction   adresse de Gi0/1, surcharge
 
 ACL
-  refuser      PC1 en 192.168.1.50 vers 8.8.8.8
+  refuser      PC1 en 192.168.1.100 vers 8.8.8.8
   autoriser    tout le reste
   application  entrée de Gi0/0
 ```
@@ -181,10 +181,10 @@ puis la table de traductions. Une table vide signifie que le trafic n’arrive p
 
 ## 6. Étape 4 : l’ACL
 
-Objectif : le PC en `192.168.1.50` ne doit pas joindre `8.8.8.8`, les autres oui.
+Objectif : le PC en `192.168.1.100` ne doit pas joindre `8.8.8.8`, les autres oui.
 
 ```
-R1(config)# access-list 100 deny ip host 192.168.1.50 host 8.8.8.8
+R1(config)# access-list 100 deny ip host 192.168.1.100 host 8.8.8.8
 R1(config)# access-list 100 permit ip any any
 R1(config)# interface GigabitEthernet0/0
 R1(config-if)# ip access-group 100 in
@@ -202,14 +202,14 @@ Une ACL se lit de haut en bas et s’arrête à la première correspondance.
 ```
 R1# show access-lists
 Extended IP access list 100
-    10 deny ip host 192.168.1.50 host 8.8.8.8
+    10 deny ip host 192.168.1.100 host 8.8.8.8
     20 permit ip any any
 ```
 
 Test :
 
 ```
-PC1 (192.168.1.50)> ping 8.8.8.8
+PC1 (192.168.1.100)> ping 8.8.8.8
 Destination host unreachable
 
 PC2 (192.168.1.101)> ping 8.8.8.8
@@ -222,7 +222,7 @@ Un `ping` refusé par une ACL sur le routeur renvoie souvent « administratively
 ```
 R1# show ip nat translations verbose
 Pro Inside global      Inside local       Outside local      Outside global
-icmp 203.0.113.1:12   192.168.1.50:12    8.8.8.8:12         8.8.8.8:12
+icmp 203.0.113.1:12   192.168.1.100:12    8.8.8.8:12         8.8.8.8:12
     create 00:02:14, use 00:00:02, timeout 00:00:58
 ```
 
@@ -241,7 +241,7 @@ Sortie Gi0/1     filtre après le NAT, adresses déjà traduites
 ```
 
 Une ACL appliquée en sortie de l’interface externe voit les adresses publiques. Une règle qui vise
-`192.168.1.50` ne correspond plus après traduction. C’est pourquoi l’ACL de filtrage interne se place
+`192.168.1.100` ne correspond plus après traduction. C’est pourquoi l’ACL de filtrage interne se place
 en entrée du LAN.
 
 ```
@@ -273,7 +273,7 @@ Test complet
 ```
 R1# show access-lists 100
 Extended IP access list 100
-    10 deny ip host 192.168.1.50 host 8.8.8.8 (4 matches)
+    10 deny ip host 192.168.1.100 host 8.8.8.8 (4 matches)
     20 permit ip any any (12 matches)
 ```
 

@@ -274,6 +274,60 @@ Sur un projet, documente systématiquement :
 Un fichier `.pkt` sans plan d’adressage est difficile à reprendre, même par son auteur une
 semaine plus tard.
 
+## 10 bis. Lire une configuration ligne par ligne
+
+`show running-config` n’affiche pas les commandes dans l’ordre de frappe : IOS régénère le fichier
+par blocs. Savoir le lire évite de croire qu’une commande a disparu.
+
+```
+R1# show running-config
+Building configuration...
+!
+hostname R1
+!
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/1
+ ip address 10.0.12.1 255.255.255.252
+!
+ip route 192.168.2.0 255.255.255.0 10.0.12.2
+!
+line con 0
+ logging synchronous
+!
+end
+```
+
+Chaque `!` sépare un bloc. Une interface absente de la sortie n’existe pas sur le modèle ou n’a
+jamais été configurée. `no ip address` signifie qu’aucune adresse n’est posée. `shutdown` apparaît
+seulement quand l’interface est administratively down ; son absence vaut `no shutdown`.
+
+Comparer les deux mémoires :
+
+```
+show running-config     configuration active, en RAM
+show startup-config     configuration chargée au démarrage, en NVRAM
+```
+
+Une modification non sauvegardée disparaît au redémarrage. `write memory` ou `copy running-config
+startup-config` fige l’état courant. Sur un lab, sauvegarder avant de tester une panne permet de
+revenir à une base saine.
+
+Le contrôle le plus rapide reste la liste des interfaces :
+
+```
+R1# show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     192.168.1.1     YES manual up                    up
+GigabitEthernet0/1     10.0.12.1       YES manual up                    up
+```
+
+Les colonnes `Status` et `Protocol` doivent afficher `up` toutes les deux. `administratively down`
+signifie un `shutdown` oublié ; `down/down` pointe vers le câble ou l’équipement distant.
+
 ## 11. Erreurs fréquentes
 
 1. **« Le routeur route dès qu’il est branché. »** Non : il faut une adresse sur chaque

@@ -248,6 +248,34 @@ Fa0/2                        notconnect   1            auto   auto 10/100BaseTX
 `connected` sur `Fa0/1` et `notconnect` sur `Fa0/2` localise la panne sur le second lien. Sans
 cette commande, on devine ; avec elle, on sait.
 
+## 10 bis. Sauvegarder et partager un fichier .pkt
+
+Un laboratoire Packet Tracer se sauvegarde dans un fichier `.pkt`. Le menu **File > Save As**
+demande un nom et un dossier. Un fichier `.pkt` contient la topologie, les configurations et les
+positions des fenêtres. Il ne contient pas les fichiers d’un vrai équipement.
+
+Trois habitudes évitent de perdre le travail :
+
+```
+1. Sauvegarder avant chaque manipulation risquée
+2. Garder un fichier par étape : lab-01, lab-02, lab-03
+3. Nommer le fichier avec la date ou la version
+```
+
+La copie d’un fichier `.pkt` d’un poste à un autre fonctionne comme n’importe quel fichier. Une
+version plus récente peut refuser d’ouvrir un fichier créé par une version plus ancienne : garder
+la même version de Packet Tracer pour un groupe. Renommer l’extension ne change pas le format et
+empêche l’ouverture.
+
+Pour un travail noté, **Tools > Activity Wizard** permet d’enregistrer une configuration de
+référence et de vérifier automatiquement la topologie rendue. L’étudiant ouvre le fichier, réalise
+la configuration, puis clique sur **Check Results**. Le corrigé reste dans le fichier : ne pas le
+distribuer tel quel.
+
+Avant de fermer, relire la topologie : un câble mal branché reste visible à l’écran, mais une
+adresse oubliée ne se voit qu’avec `show ip interface brief`. Sauvegarder ne prouve pas que le
+laboratoire fonctionne ; tester le ping le prouve.
+
 ## 11. Erreurs fréquentes
 
 1. **« Packet Tracer simule un vrai routeur. »** Non, il simule un sous-ensemble. Une commande

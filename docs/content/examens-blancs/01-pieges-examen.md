@@ -149,8 +149,8 @@ reste sur un seul lien.
 
 ## 9. Placer le NAT et l’ACL dans le mauvais ordre
 
-Le routeur route d’abord, traduit ensuite, puis applique les ACL selon l’interface et
-la direction. Une ACL en sortie de l’interface publique voit les adresses déjà
+Le routeur applique d’abord l’ACL d’entrée, puis route, puis traduit, puis applique
+l’ACL de sortie. Une ACL en sortie de l’interface publique voit les adresses déjà
 traduites. Une règle qui vise une adresse privée ne correspond plus.
 
 ```

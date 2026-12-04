@@ -42,7 +42,7 @@ segmentation : un invité ne doit pas atteindre le réseau de gestion.
 WEP     RC4 avec clé courte et IV répétés      cassable en minutes
 WPA     TKIP, correctif temporaire sur WEP     obsolète
 WPA2    AES-CCMP, standard 802.11i             encore très répandu
-WPA3    AES-GCMP, SAE, protections renforcées  recommandé
+WPA3    SAE, CCMP-128, GCMP-256 en Enterprise  recommandé
 ```
 
 WEP ne doit plus être utilisé, même pour un invité. WPA/TKIP est obsolète et souvent refusé par les

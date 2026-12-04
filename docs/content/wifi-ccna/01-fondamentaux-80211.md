@@ -165,9 +165,9 @@ d’association.
 
 ```
 1. Scan           le client écoute les beacons ou envoie des probe requests
-2. Authentification  ouverte ou 802.1X (échange initial)
+2. Authentification 802.11 ouverte (le plus courant)
 3. Association    le client demande à rejoindre le BSS
-4. Sécurité       handshake WPA2/WPA3, clés dérivées
+4. 802.1X puis sécurité  EAP après association, handshake WPA2/WPA3
 5. DHCP           le client obtient une adresse IP
 6. Résolution     DNS, puis accès aux services
 ```

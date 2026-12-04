@@ -285,6 +285,15 @@ SW1(config)# interface GigabitEthernet0/1
 SW1(config-if)# switchport trunk allowed vlan add 99
 ```
 
+Pour joindre le switch depuis un autre réseau, le routeur a besoin d’une sous-interface dans le
+VLAN 99 :
+
+```
+R1(config)# interface GigabitEthernet0/0.99
+R1(config-subif)# encapsulation dot1Q 99
+R1(config-subif)# ip address 192.168.99.1 255.255.255.0
+```
+
 ```
 add 99   ajoute le VLAN sans écraser la liste existante
 ```

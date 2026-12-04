@@ -87,6 +87,11 @@ VLAN natif. Sinon :
 Bonne pratique : mettre le VLAN natif sur un VLAN dédié, inutilisé pour le trafic, par exemple
 le VLAN 99.
 
+Le VLAN natif ne concerne que les trames non étiquetées. Une trame reçue avec une étiquette
+appartient au VLAN indiqué par l’étiquette, jamais au VLAN natif. Configurer un VLAN natif dédié
+ne supprime donc pas le trafic du VLAN 1 : il le rend visible, étiqueté, et le sépare du trafic
+non étiqueté. Vérifier avec `show interfaces trunk`, qui affiche le VLAN natif des deux côtés.
+
 ## 4. Configurer un trunk
 
 Sur les switches récents, l’encapsulation est 802.1Q par défaut. Sur les modèles plus anciens, il
@@ -122,12 +127,14 @@ transporte un VLAN inutile transporte aussi ses diffusions.
 **DTP** (*Dynamic Trunking Protocol*) permet à deux ports de négocier un trunk.
 
 ```
-Mode local        Mode distant      Résultat
-dynamic auto      dynamic auto      accès (pas de trunk)
-dynamic auto      dynamic desirable trunk
-dynamic desirable dynamic desirable trunk
-trunk             toute mode        trunk
-access            toute mode        accès
+Mode local         Mode distant              Résultat
+dynamic auto       dynamic auto              accès (pas de trunk)
+dynamic auto       dynamic desirable         trunk
+dynamic desirable dynamic desirable         trunk
+trunk              dynamic auto/desirable    trunk
+trunk              access                    pas de trunk
+access             access/dynamic            accès
+access             trunk                     connectivité limitée
 ```
 
 En pratique, on désactive DTP sur les ports d’accès et sur les trunks fixés :
