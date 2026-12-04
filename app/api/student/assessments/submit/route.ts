@@ -45,9 +45,8 @@ export async function POST(request: NextRequest) {
     answers[key] = value;
   }
 
-  if (Object.keys(answers).length === 0) {
-    return json({ error: 'Réponds au moins à une question.' }, 400);
-  }
+  // Un examen chronométré peut être remis sans réponse : le score vaut alors 0.
+  // Les quiz classiques imposent une réponse via le formulaire côté client.
 
   const { data, error } = await client.rpc('submit_quiz', {
     p_assessment_id: body.assessment_id,

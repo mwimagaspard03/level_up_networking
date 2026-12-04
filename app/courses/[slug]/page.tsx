@@ -31,6 +31,7 @@ type PublicAssessment = {
   title: string;
   instructions: string;
   questions: AssessmentQuestion[];
+  time_limit_seconds: number | null;
 };
 
 type Lesson = {
@@ -152,13 +153,35 @@ export default async function CoursePage({
 
     if (enrolled) {
       try {
-        const { data } = await db
+        const primary = await db
           .from('assessments')
-          .select('id,title,instructions,questions')
+          .select('id,title,instructions,questions,time_limit_seconds')
           .eq('course_id', course.id)
           .eq('status', 'published')
           .order('created_at', { ascending: false });
-        assessments = (data ?? []).flatMap((assessment) => {
+        let rows: Array<{
+          id: string;
+          title: string;
+          instructions: string;
+          questions: unknown;
+          time_limit_seconds: number | null;
+        }> = [];
+        if (primary.error) {
+          // Compatibilité avant l’ajout de la colonne time_limit_seconds.
+          const fallback = await db
+            .from('assessments')
+            .select('id,title,instructions,questions')
+            .eq('course_id', course.id)
+            .eq('status', 'published')
+            .order('created_at', { ascending: false });
+          rows = (fallback.data ?? []).map((assessment) => ({
+            ...assessment,
+            time_limit_seconds: null,
+          }));
+        } else {
+          rows = primary.data ?? [];
+        }
+        assessments = rows.flatMap((assessment) => {
           const questions = parsePublicAssessmentQuestions(assessment.questions);
           return questions
             ? [
@@ -167,6 +190,7 @@ export default async function CoursePage({
                   title: assessment.title,
                   instructions: assessment.instructions,
                   questions,
+                  time_limit_seconds: assessment.time_limit_seconds ?? null,
                 },
               ]
             : [];
@@ -415,7 +439,12 @@ export default async function CoursePage({
                   >
                     {assessment.title}
                   </h3>
-                  <QuizRunner assessment={assessment} courseSlug={slug} />
+                  <QuizRunner
+                    assessment={assessment}
+                    courseSlug={slug}
+                    timeLimitSeconds={assessment.time_limit_seconds}
+                    kind={assessment.time_limit_seconds ? 'exam' : 'quiz'}
+                  />
                 </div>
               ))}
             </section>

@@ -1,0 +1,767 @@
+{
+  "title": "Examen blanc 2 — CCNA 200-301",
+  "instructions": "60 questions · 75 minutes · seuil de réussite 82/100. Une seule réponse par question. Les questions sans réponse comptent fausses. Le chrono démarre au clic. Ne consulte aucun support pendant l’épreuve.",
+  "time_limit_seconds": 4500,
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "À quelle couche OSI un switch classique travaille-t-il principalement ?",
+      "options": [
+        { "id": "a", "text": "Couche 1" },
+        { "id": "b", "text": "Couche 3" },
+        { "id": "c", "text": "Couche 2" },
+        { "id": "d", "text": "Couche 4" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Quel équipement sépare deux domaines de diffusion ?",
+      "options": [
+        { "id": "a", "text": "Un hub" },
+        { "id": "b", "text": "Un routeur" },
+        { "id": "c", "text": "Un répéteur" },
+        { "id": "d", "text": "Un câble croisé" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "single_choice",
+      "prompt": "Quel est l’ordre du three-way handshake TCP ?",
+      "options": [
+        { "id": "a", "text": "SYN, SYN-ACK, ACK" },
+        { "id": "b", "text": "SYN, ACK, SYN-ACK" },
+        { "id": "c", "text": "ACK, SYN, SYN-ACK" },
+        { "id": "d", "text": "SYN-ACK, SYN, ACK" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Quel protocole résout une adresse IPv4 en adresse MAC ?",
+      "options": [
+        { "id": "a", "text": "DNS" },
+        { "id": "b", "text": "DHCP" },
+        { "id": "c", "text": "ICMP" },
+        { "id": "d", "text": "ARP" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "Quel type ICMP correspond à une demande d’écho (ping) ?",
+      "options": [
+        { "id": "a", "text": "0" },
+        { "id": "b", "text": "8" },
+        { "id": "c", "text": "3" },
+        { "id": "d", "text": "11" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Quel masque correspond à 10.0.0.0/8 ?",
+      "options": [
+        { "id": "a", "text": "255.0.0.0" },
+        { "id": "b", "text": "255.255.0.0" },
+        { "id": "c", "text": "255.255.255.0" },
+        { "id": "d", "text": "255.240.0.0" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "single_choice",
+      "prompt": "Quelle est l’adresse réseau de 172.16.5.203/29 ?",
+      "options": [
+        { "id": "a", "text": "172.16.5.192" },
+        { "id": "b", "text": "172.16.5.200" },
+        { "id": "c", "text": "172.16.5.203" },
+        { "id": "d", "text": "172.16.5.208" }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "short_answer",
+      "prompt": "Combien d’hôtes utilisables contient un /30 ? (donne le nombre)"
+    },
+    {
+      "id": "q9",
+      "type": "single_choice",
+      "prompt": "Quelle adresse est la boucle locale IPv6 ?",
+      "options": [
+        { "id": "a", "text": "::1" },
+        { "id": "b", "text": "fe80::1" },
+        { "id": "c", "text": "2001:db8::1" },
+        { "id": "d", "text": "ff02::1" }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Que désigne ff02::2 en IPv6 ?",
+      "options": [
+        { "id": "a", "text": "Tous les hôtes du lien" },
+        { "id": "b", "text": "Les serveurs DHCPv6" },
+        { "id": "c", "text": "Les routeurs OSPF" },
+        { "id": "d", "text": "Tous les routeurs du lien" }
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "single_choice",
+      "prompt": "Quelle catégorie de câble suffit pour du 1 Gb/s sur 100 m ?",
+      "options": [
+        { "id": "a", "text": "Cat 3" },
+        { "id": "b", "text": "Cat 5e" },
+        { "id": "c", "text": "Cat 5" },
+        { "id": "d", "text": "Cat 4" }
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "single_choice",
+      "prompt": "Quel avantage la fibre a-t-elle sur le cuivre ?",
+      "options": [
+        { "id": "a", "text": "Elle est toujours moins chère" },
+        { "id": "b", "text": "Elle fournit du PoE" },
+        { "id": "c", "text": "Elle est insensible aux interférences électromagnétiques" },
+        { "id": "d", "text": "Elle utilise des connecteurs RJ45" }
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "single_choice",
+      "prompt": "Quel est le principal effet d’un VLAN ?",
+      "options": [
+        { "id": "a", "text": "Chiffrer le trafic" },
+        { "id": "b", "text": "Augmenter la vitesse du lien" },
+        { "id": "c", "text": "Supprimer le besoin de passerelle" },
+        { "id": "d", "text": "Réduire le domaine de diffusion" }
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "single_choice",
+      "prompt": "Quelle commande associe une sous-interface au VLAN 20 ?",
+      "options": [
+        { "id": "a", "text": "encapsulation dot1Q 20" },
+        { "id": "b", "text": "switchport access vlan 20" },
+        { "id": "c", "text": "vlan 20 subinterface" },
+        { "id": "d", "text": "ip address 20 vlan" }
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "single_choice",
+      "prompt": "Quel risque DTP représente-t-il sur un port utilisateur ?",
+      "options": [
+        { "id": "a", "text": "Une boucle OSPF" },
+        { "id": "b", "text": "Un switch spoofing qui négocie un trunk" },
+        { "id": "c", "text": "Une attaque par déni de service DHCP" },
+        { "id": "d", "text": "Un conflit d’adresse MAC" }
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "single_choice",
+      "prompt": "Quelle est la bonne pratique pour le VLAN natif d’un trunk ?",
+      "options": [
+        { "id": "a", "text": "Garder le VLAN 1" },
+        { "id": "b", "text": "Utiliser le VLAN de gestion" },
+        { "id": "c", "text": "Utiliser un VLAN dédié, inutilisé par les postes" },
+        { "id": "d", "text": "Le désactiver avec no native" }
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "single_choice",
+      "prompt": "Combien de temps prend approximativement la convergence STP classique ?",
+      "options": [
+        { "id": "a", "text": "30 à 50 secondes" },
+        { "id": "b", "text": "Moins d’une seconde" },
+        { "id": "c", "text": "5 secondes" },
+        { "id": "d", "text": "10 minutes" }
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "single_choice",
+      "prompt": "Que fait Root Guard sur un port ?",
+      "options": [
+        { "id": "a", "text": "Il accélère PortFast" },
+        { "id": "b", "text": "Il autorise le port à devenir racine" },
+        { "id": "c", "text": "Il bloque les BPDU entrants" },
+        { "id": "d", "text": "Il empêche le port de devenir pont racine" }
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "single_choice",
+      "prompt": "Sur quel type de port active-t-on PortFast ?",
+      "options": [
+        { "id": "a", "text": "Un trunk entre deux switches" },
+        { "id": "b", "text": "Un port d’accès relié à un poste" },
+        { "id": "c", "text": "Un port EtherChannel" },
+        { "id": "d", "text": "Un port relié à un autre switch" }
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "short_answer",
+      "prompt": "Combien de liens actifs un bundle LACP peut-il agréger au maximum ? (donne le nombre)"
+    },
+    {
+      "id": "q21",
+      "type": "single_choice",
+      "prompt": "Quels modes sont propres à PAgP ?",
+      "options": [
+        { "id": "a", "text": "active et passive" },
+        { "id": "b", "text": "on et off" },
+        { "id": "c", "text": "desirable et auto" },
+        { "id": "d", "text": "root et designated" }
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "single_choice",
+      "prompt": "Quel port UDP transporte les données CAPWAP ?",
+      "options": [
+        { "id": "a", "text": "5247" },
+        { "id": "b", "text": "5246" },
+        { "id": "c", "text": "1812" },
+        { "id": "d", "text": "4500" }
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "single_choice",
+      "prompt": "Quel chiffrement WPA2 utilise-t-il ?",
+      "options": [
+        { "id": "a", "text": "WEP" },
+        { "id": "b", "text": "TKIP seulement" },
+        { "id": "c", "text": "DES" },
+        { "id": "d", "text": "AES-CCMP" }
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "single_choice",
+      "prompt": "Quelle technologie Wi-Fi 6 améliore l’efficacité en forte densité ?",
+      "options": [
+        { "id": "a", "text": "WEP" },
+        { "id": "b", "text": "OFDMA" },
+        { "id": "c", "text": "CSMA/CD" },
+        { "id": "d", "text": "STP" }
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "single_choice",
+      "prompt": "Quelle distance administrative a une route directement connectée ?",
+      "options": [
+        { "id": "a", "text": "0" },
+        { "id": "b", "text": "1" },
+        { "id": "c", "text": "110" },
+        { "id": "d", "text": "255" }
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "single_choice",
+      "prompt": "Quelle route est appelée route par défaut en IPv4 ?",
+      "options": [
+        { "id": "a", "text": "255.255.255.255/32" },
+        { "id": "b", "text": "127.0.0.0/8" },
+        { "id": "c", "text": "0.0.0.0/0" },
+        { "id": "d", "text": "224.0.0.0/4" }
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "single_choice",
+      "prompt": "Quel est le rôle d’une route statique flottante ?",
+      "options": [
+        { "id": "a", "text": "Remplacer OSPF" },
+        { "id": "b", "text": "Servir de route de secours avec une distance administrative plus élevée" },
+        { "id": "c", "text": "Créer un VLAN" },
+        { "id": "d", "text": "Traduire les adresses" }
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "single_choice",
+      "prompt": "À quelle aire OSPF les autres aires doivent-elles se raccorder ?",
+      "options": [
+        { "id": "a", "text": "Aire 1" },
+        { "id": "b", "text": "Aire 100" },
+        { "id": "c", "text": "Aire 255" },
+        { "id": "d", "text": "Aire 0" }
+      ]
+    },
+    {
+      "id": "q29",
+      "type": "single_choice",
+      "prompt": "Que décrit une LSA de type 1 OSPF ?",
+      "options": [
+        { "id": "a", "text": "Les liens d’un routeur" },
+        { "id": "b", "text": "Un réseau externe" },
+        { "id": "c", "text": "Un résumé d’aire" },
+        { "id": "d", "text": "Un routeur ASBR" }
+      ]
+    },
+    {
+      "id": "q30",
+      "type": "single_choice",
+      "prompt": "Sur un segment Ethernet OSPF, quel état est normal entre deux routeurs non DR/BDR ?",
+      "options": [
+        { "id": "a", "text": "FULL" },
+        { "id": "b", "text": "EXSTART" },
+        { "id": "c", "text": "2-WAY" },
+        { "id": "d", "text": "DOWN" }
+      ]
+    },
+    {
+      "id": "q31",
+      "type": "single_choice",
+      "prompt": "Comment OSPF calcule-t-il le coût d’une interface ?",
+      "options": [
+        { "id": "a", "text": "Nombre de sauts multiplié par 10" },
+        { "id": "b", "text": "Bande passante de référence divisée par la bande passante de l’interface" },
+        { "id": "c", "text": "Somme des adresses IP" },
+        { "id": "d", "text": "Distance administrative divisée par 10" }
+      ]
+    },
+    {
+      "id": "q32",
+      "type": "single_choice",
+      "prompt": "Que couvre network 10.0.0.0 0.0.0.255 area 0 ?",
+      "options": [
+        { "id": "a", "text": "Tout 10.0.0.0/8" },
+        { "id": "b", "text": "Une seule adresse" },
+        { "id": "c", "text": "Un /16" },
+        { "id": "d", "text": "10.0.0.0/24" }
+      ]
+    },
+    {
+      "id": "q33",
+      "type": "single_choice",
+      "prompt": "Dans show ip route, que signifie le code O ?",
+      "options": [
+        { "id": "a", "text": "Route apprise par OSPF" },
+        { "id": "b", "text": "Route connectée" },
+        { "id": "c", "text": "Route statique" },
+        { "id": "d", "text": "Route par défaut" }
+      ]
+    },
+    {
+      "id": "q34",
+      "type": "single_choice",
+      "prompt": "Quel message IPv6 permet à un hôte de construire une adresse en SLAAC ?",
+      "options": [
+        { "id": "a", "text": "Neighbor Solicitation" },
+        { "id": "b", "text": "Echo Request" },
+        { "id": "c", "text": "Router Advertisement" },
+        { "id": "d", "text": "Redirect" }
+      ]
+    },
+    {
+      "id": "q35",
+      "type": "single_choice",
+      "prompt": "À quoi sert DAD en IPv6 ?",
+      "options": [
+        { "id": "a", "text": "À choisir le routeur par défaut" },
+        { "id": "b", "text": "À vérifier qu’une adresse n’est pas déjà utilisée" },
+        { "id": "c", "text": "À traduire IPv6 vers IPv4" },
+        { "id": "d", "text": "À compresser l’adresse" }
+      ]
+    },
+    {
+      "id": "q36",
+      "type": "single_choice",
+      "prompt": "Quelle est la priorité HSRP par défaut ?",
+      "options": [
+        { "id": "a", "text": "1" },
+        { "id": "b", "text": "10" },
+        { "id": "c", "text": "255" },
+        { "id": "d", "text": "100" }
+      ]
+    },
+    {
+      "id": "q37",
+      "type": "single_choice",
+      "prompt": "Quelle affirmation est vraie pour VRRP ?",
+      "options": [
+        { "id": "a", "text": "C’est un standard ouvert, RFC 5798" },
+        { "id": "b", "text": "C’est réservé aux routeurs Cisco" },
+        { "id": "c", "text": "Il remplace STP" },
+        { "id": "d", "text": "Il ne fonctionne qu’en IPv6" }
+      ]
+    },
+    {
+      "id": "q38",
+      "type": "single_choice",
+      "prompt": "Une route statique principale est up mais le prochain saut ne répond plus. Que permet IP SLA avec track ?",
+      "options": [
+        { "id": "a", "text": "Chiffrer la route" },
+        { "id": "b", "text": "Augmenter la bande passante" },
+        { "id": "c", "text": "Basculer vers la route de secours" },
+        { "id": "d", "text": "Créer un VLAN" }
+      ]
+    },
+    {
+      "id": "q39",
+      "type": "single_choice",
+      "prompt": "Deux routeurs OSPF ont des clés d’authentification différentes. Que se passe-t-il ?",
+      "options": [
+        { "id": "a", "text": "Les routes sont apprises sans authentification" },
+        { "id": "b", "text": "Aucune adjacence ne se forme" },
+        { "id": "c", "text": "OSPF passe en IPv6" },
+        { "id": "d", "text": "Le routeur redémarre" }
+      ]
+    },
+    {
+      "id": "q40",
+      "type": "single_choice",
+      "prompt": "Quel usage correspond au NAT statique ?",
+      "options": [
+        { "id": "a", "text": "Partager une adresse publique entre tous les postes" },
+        { "id": "b", "text": "Traduire un pool dynamique" },
+        { "id": "c", "text": "Filtrer le trafic" },
+        { "id": "d", "text": "Publier un serveur interne sur une adresse publique fixe" }
+      ]
+    },
+    {
+      "id": "q41",
+      "type": "single_choice",
+      "prompt": "Quelle commande affiche les traductions NAT actives ?",
+      "options": [
+        { "id": "a", "text": "show ip nat translations" },
+        { "id": "b", "text": "show ip route" },
+        { "id": "c", "text": "show access-lists" },
+        { "id": "d", "text": "show ip dhcp binding" }
+      ]
+    },
+    {
+      "id": "q42",
+      "type": "short_answer",
+      "prompt": "Quel port UDP écoute un serveur DHCP ? (donne le numéro)"
+    },
+    {
+      "id": "q43",
+      "type": "single_choice",
+      "prompt": "Quel port utilise DNS pour les requêtes classiques ?",
+      "options": [
+        { "id": "a", "text": "123" },
+        { "id": "b", "text": "161" },
+        { "id": "c", "text": "53" },
+        { "id": "d", "text": "443" }
+      ]
+    },
+    {
+      "id": "q44",
+      "type": "single_choice",
+      "prompt": "Quel port UDP reçoit les traps SNMP ?",
+      "options": [
+        { "id": "a", "text": "161" },
+        { "id": "b", "text": "162" },
+        { "id": "c", "text": "514" },
+        { "id": "d", "text": "123" }
+      ]
+    },
+    {
+      "id": "q45",
+      "type": "short_answer",
+      "prompt": "Quel port UDP utilise Syslog ? (donne le numéro)"
+    },
+    {
+      "id": "q46",
+      "type": "single_choice",
+      "prompt": "Quelle plage de numéros correspond aux ACL standard IPv4 ?",
+      "options": [
+        { "id": "a", "text": "1 à 99" },
+        { "id": "b", "text": "100 à 199" },
+        { "id": "c", "text": "200 à 299" },
+        { "id": "d", "text": "1000 à 1099" }
+      ]
+    },
+    {
+      "id": "q47",
+      "type": "single_choice",
+      "prompt": "Quel masque générique désigne un seul hôte ?",
+      "options": [
+        { "id": "a", "text": "255.255.255.255" },
+        { "id": "b", "text": "0.0.0.255" },
+        { "id": "c", "text": "0.0.0.0" },
+        { "id": "d", "text": "255.255.255.0" }
+      ]
+    },
+    {
+      "id": "q48",
+      "type": "single_choice",
+      "prompt": "Quel avantage apporte une ACL nommée ?",
+      "options": [
+        { "id": "a", "text": "Elle supprime le deny implicite" },
+        { "id": "b", "text": "Elle filtre les adresses MAC" },
+        { "id": "c", "text": "Elle fonctionne sans interface" },
+        { "id": "d", "text": "Elle permet d’insérer et réordonner des règles par nom" }
+      ]
+    },
+    {
+      "id": "q49",
+      "type": "single_choice",
+      "prompt": "Que fait switchport port-security mac-address sticky ?",
+      "options": [
+        { "id": "a", "text": "Bloque toutes les MAC" },
+        { "id": "b", "text": "Apprend la première MAC et l’enregistre dans la configuration" },
+        { "id": "c", "text": "Autorise 10 MAC par défaut" },
+        { "id": "d", "text": "Désactive le port" }
+      ]
+    },
+    {
+      "id": "q50",
+      "type": "single_choice",
+      "prompt": "À quoi sert ip dhcp snooping limit rate 10 ?",
+      "options": [
+        { "id": "a", "text": "Limiter le nombre de messages DHCP par seconde sur un port" },
+        { "id": "b", "text": "Limiter le nombre de baux à 10" },
+        { "id": "c", "text": "Limiter la bande passante à 10 Mb/s" },
+        { "id": "d", "text": "Limiter les VLAN autorisés" }
+      ]
+    },
+    {
+      "id": "q51",
+      "type": "single_choice",
+      "prompt": "Un port est err-disabled par BPDU Guard. Comment le réactiver ?",
+      "options": [
+        { "id": "a", "text": "Attendre 24 heures" },
+        { "id": "b", "text": "Redémarrer le switch" },
+        { "id": "c", "text": "Corriger la cause puis shutdown et no shutdown" },
+        { "id": "d", "text": "Changer le VLAN natif" }
+      ]
+    },
+    {
+      "id": "q52",
+      "type": "single_choice",
+      "prompt": "Quel protocole transporte l’authentification 802.1X entre le poste et le switch ?",
+      "options": [
+        { "id": "a", "text": "RADIUS" },
+        { "id": "b", "text": "TACACS+" },
+        { "id": "c", "text": "LDAP" },
+        { "id": "d", "text": "EAPOL" }
+      ]
+    },
+    {
+      "id": "q53",
+      "type": "single_choice",
+      "prompt": "Que fournit IPsec ESP ?",
+      "options": [
+        { "id": "a", "text": "Intégrité seulement" },
+        { "id": "b", "text": "Confidentialité et intégrité" },
+        { "id": "c", "text": "Routage dynamique" },
+        { "id": "d", "text": "Traduction d’adresses" }
+      ]
+    },
+    {
+      "id": "q54",
+      "type": "single_choice",
+      "prompt": "Quel mode IPsec encapsule le paquet entier entre deux passerelles ?",
+      "options": [
+        { "id": "a", "text": "Tunnel" },
+        { "id": "b", "text": "Transport" },
+        { "id": "c", "text": "Transparent" },
+        { "id": "d", "text": "Bridge" }
+      ]
+    },
+    {
+      "id": "q55",
+      "type": "single_choice",
+      "prompt": "Quelle méthode HTTP sert à lire une ressource sans la modifier ?",
+      "options": [
+        { "id": "a", "text": "POST" },
+        { "id": "b", "text": "DELETE" },
+        { "id": "c", "text": "GET" },
+        { "id": "d", "text": "PATCH" }
+      ]
+    },
+    {
+      "id": "q56",
+      "type": "single_choice",
+      "prompt": "Que signifie une réponse HTTP 201 ?",
+      "options": [
+        { "id": "a", "text": "Requête invalide" },
+        { "id": "b", "text": "Accès refusé" },
+        { "id": "c", "text": "Ressource non trouvée" },
+        { "id": "d", "text": "Ressource créée" }
+      ]
+    },
+    {
+      "id": "q57",
+      "type": "single_choice",
+      "prompt": "Comment écrit-on un tableau JSON ?",
+      "options": [
+        { "id": "a", "text": "[10, 20, 30]" },
+        { "id": "b", "text": "(10, 20, 30)" },
+        { "id": "c", "text": "{10, 20, 30}" },
+        { "id": "d", "text": "<10, 20, 30>" }
+      ]
+    },
+    {
+      "id": "q58",
+      "type": "single_choice",
+      "prompt": "À quoi sert l’inventaire Ansible ?",
+      "options": [
+        { "id": "a", "text": "À chiffrer les mots de passe" },
+        { "id": "b", "text": "À lister les équipements gérés et leurs groupes" },
+        { "id": "c", "text": "À remplacer le routeur" },
+        { "id": "d", "text": "À compiler le playbook" }
+      ]
+    },
+    {
+      "id": "q59",
+      "type": "single_choice",
+      "prompt": "Qu’est-ce qu’une API southbound dans une architecture SDN ?",
+      "options": [
+        { "id": "a", "text": "Une API entre deux applications métier" },
+        { "id": "b", "text": "Une API de supervision" },
+        { "id": "c", "text": "Une API de facturation" },
+        { "id": "d", "text": "L’interface entre le contrôleur et les équipements réseau" }
+      ]
+    },
+    {
+      "id": "q60",
+      "type": "single_choice",
+      "prompt": "Quel format de données est le plus courant pour RESTCONF ?",
+      "options": [
+        { "id": "a", "text": "CSV" },
+        { "id": "b", "text": "YAML seulement" },
+        { "id": "c", "text": "JSON" },
+        { "id": "d", "text": "Binaire propriétaire" }
+      ]
+    }
+  ],
+  "answers": {
+    "q1": "c",
+    "q2": "b",
+    "q3": "a",
+    "q4": "d",
+    "q5": "b",
+    "q6": "a",
+    "q7": "b",
+    "q8": "2",
+    "q9": "a",
+    "q10": "d",
+    "q11": "b",
+    "q12": "c",
+    "q13": "d",
+    "q14": "a",
+    "q15": "b",
+    "q16": "c",
+    "q17": "a",
+    "q18": "d",
+    "q19": "b",
+    "q20": "8",
+    "q21": "c",
+    "q22": "a",
+    "q23": "d",
+    "q24": "b",
+    "q25": "a",
+    "q26": "c",
+    "q27": "b",
+    "q28": "d",
+    "q29": "a",
+    "q30": "c",
+    "q31": "b",
+    "q32": "d",
+    "q33": "a",
+    "q34": "c",
+    "q35": "b",
+    "q36": "d",
+    "q37": "a",
+    "q38": "c",
+    "q39": "b",
+    "q40": "d",
+    "q41": "a",
+    "q42": "67",
+    "q43": "c",
+    "q44": "b",
+    "q45": "514",
+    "q46": "a",
+    "q47": "c",
+    "q48": "d",
+    "q49": "b",
+    "q50": "a",
+    "q51": "c",
+    "q52": "d",
+    "q53": "b",
+    "q54": "a",
+    "q55": "c",
+    "q56": "d",
+    "q57": "a",
+    "q58": "b",
+    "q59": "d",
+    "q60": "c"
+  },
+  "explanations": {
+    "q1": "Un switch classique commute sur l’adresse MAC, donc à la couche 2. Un switch L3 peut aussi router.",
+    "q2": "Un routeur ne relaie pas les broadcasts : chaque interface délimite un domaine de diffusion.",
+    "q3": "TCP ouvre la connexion par SYN, SYN-ACK, ACK avant l’envoi des données.",
+    "q4": "ARP demande « qui a cette IP ? » en diffusion et reçoit la MAC en réponse.",
+    "q5": "ICMP type 8 est l’echo request. Type 0 est l’echo reply, type 3 unreachable.",
+    "q6": "/8 conserve le premier octet : masque 255.0.0.0.",
+    "q7": "/29 utilise des blocs de 8. 203 tombe entre 200 et 207 : réseau 172.16.5.200.",
+    "q8": "Un /30 contient 4 adresses et 2 hôtes utilisables, typique d’un lien point à point.",
+    "q9": "::1/128 est la boucle locale IPv6, l’équivalent de 127.0.0.1.",
+    "q10": "ff02::1 vise tous les nœuds, ff02::2 tous les routeurs du lien.",
+    "q11": "Cat 5e suffit pour 1 Gb/s sur 100 m. Cat 6 améliore la marge, Cat 3 est limitée à 10 Mb/s.",
+    "q12": "La fibre n’est pas sensible aux interférences électromagnétiques et porte plus loin.",
+    "q13": "Un VLAN crée un domaine de diffusion distinct. Il ne route pas et ne chiffre pas.",
+    "q14": "encapsulation dot1Q 20 marque la sous-interface pour le VLAN 20. Le numéro de sous-interface est libre.",
+    "q15": "DTP peut négocier un trunk avec un switch pirate. La parade est switchport nonegotiate et mode access.",
+    "q16": "Un VLAN natif dédié et inutilisé limite le double tagging et les fuites entre VLAN.",
+    "q17": "STP classique passe par blocking, listening, learning et forwarding, soit 30 à 50 s. RSTP converge en secondes.",
+    "q18": "Root Guard empêche un port de devenir pont racine. Il protège la topologie contre un switch mal configuré.",
+    "q19": "PortFast saute les états d’attente STP sur un port d’accès relié à un poste.",
+    "q20": "Un bundle LACP agrège jusqu’à 8 liens actifs, avec possibilité de liens de secours selon la plateforme.",
+    "q21": "PAgP est propriétaire Cisco et utilise desirable/auto. LACP utilise active/passive.",
+    "q22": "CAPWAP données utilise UDP 5247. Le contrôle utilise UDP 5246.",
+    "q23": "WPA2 utilise AES-CCMP. TKIP appartient à WPA, WEP est obsolète.",
+    "q24": "OFDMA découpe le canal en sous-porteuses attribuées à plusieurs clients simultanément.",
+    "q25": "Une route connectée a la distance administrative 0, la plus fiable.",
+    "q26": "0.0.0.0/0 correspond à toutes les destinations : c’est la route par défaut.",
+    "q27": "Une route flottante a une distance administrative plus élevée et ne s’installe que si la principale disparaît.",
+    "q28": "L’aire 0 est la backbone. Toutes les autres aires doivent s’y raccorder, directement ou par un lien virtuel.",
+    "q29": "La LSA de type 1 décrit les liens et préfixes d’un routeur dans son aire.",
+    "q30": "Sur un segment avec DR/BDR, deux routeurs non DR restent en 2-WAY. Entre deux routeurs seuls, l’état doit être FULL.",
+    "q31": "Coût = bande passante de référence / bande passante de l’interface, avec un minimum de 1.",
+    "q32": "0.0.0.255 est le masque générique d’un /24 : le réseau 10.0.0.0/24 est couvert.",
+    "q33": "O signifie OSPF. C est connecté, S statique, S* la route par défaut.",
+    "q34": "Le Router Advertisement transporte le préfixe et les options ; l’hôte construit son adresse en SLAAC.",
+    "q35": "DAD envoie une Neighbor Solicitation pour vérifier que l’adresse n’est pas déjà prise avant de l’utiliser.",
+    "q36": "HSRP utilise une priorité de 100 par défaut. La plus haute priorité devient active.",
+    "q37": "VRRP est un standard ouvert décrit par la RFC 5798, contrairement à HSRP qui est Cisco.",
+    "q38": "IP SLA teste la joignabilité réelle et track retire la route si le test échoue.",
+    "q39": "Une authentification différente empêche la formation de l’adjacence OSPF, même si le ping direct fonctionne.",
+    "q40": "Le NAT statique associe une adresse privée fixe à une adresse publique fixe, typiquement pour un serveur.",
+    "q41": "show ip nat translations liste les traductions actives inside/outside.",
+    "q42": "Le serveur DHCP écoute UDP 67. Le client utilise UDP 68.",
+    "q43": "DNS utilise UDP 53 pour les requêtes courtes et TCP 53 pour les transferts de zone.",
+    "q44": "SNMP utilise UDP 161 pour les requêtes et UDP 162 pour les traps.",
+    "q45": "Syslog utilise UDP 514. Les messages ne sont pas acquittés.",
+    "q46": "Les ACL standard IPv4 utilisent 1 à 99 et 1300 à 1999. Les ACL étendues 100 à 199 et 2000 à 2699.",
+    "q47": "Un masque générique 0.0.0.0 signifie « correspond exactement à cette adresse », soit un hôte.",
+    "q48": "Une ACL nommée permet d’insérer et de réordonner des règles sans renuméroter toute la liste.",
+    "q49": "sticky apprend la première MAC vue et l’ajoute à la configuration courante.",
+    "q50": "limit rate limite le débit de messages DHCP reçus par seconde sur le port, contre les tempêtes.",
+    "q51": "BPDU Guard met le port en err-disabled. Après correction, shutdown puis no shutdown le réactive.",
+    "q52": "EAPOL transporte EAP entre le supplicant et l’authenticator. RADIUS relaie vers le serveur.",
+    "q53": "ESP chiffre et authentifie le paquet. AH fournit seulement l’intégrité et l’authentification.",
+    "q54": "Le mode tunnel encapsule tout le paquet IP d’origine entre deux passerelles, typique d’un VPN site à site.",
+    "q55": "GET lit une ressource. POST crée, PATCH modifie partiellement, DELETE supprime.",
+    "q56": "201 Created confirme la création d’une ressource. 400 est une requête invalide.",
+    "q57": "Un tableau JSON utilise des crochets et des valeurs séparées par des virgules.",
+    "q58": "L’inventaire décrit les hôtes et leurs groupes. Le playbook décrit les tâches.",
+    "q59": "L’API southbound relie le contrôleur aux équipements. L’API northbound relie les applications au contrôleur.",
+    "q60": "RESTCONF utilise JSON ou XML. YANG décrit le modèle de données, pas le format d’encodage."
+  }
+}

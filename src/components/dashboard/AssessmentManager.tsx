@@ -297,7 +297,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
             </fieldset>
           ))}
           <div className="management-row__actions">
-            <button className="button button--secondary" type="button" disabled={questions.length >= 10} onClick={() => setQuestions((current) => [...current, emptyQuestion()])}>Ajouter une question</button>
+            <button className="button button--secondary" type="button" disabled={questions.length >= 100} onClick={() => setQuestions((current) => [...current, emptyQuestion()])}>Ajouter une question</button>
             <button className="button button--primary" disabled={busy}>{busy ? 'Enregistrement…' : editingId ? 'Enregistrer les modifications' : 'Créer en brouillon'}</button>
             {editingId && <button className="button button--ghost" type="button" onClick={resetForm}>Annuler</button>}
           </div>

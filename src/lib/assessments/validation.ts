@@ -22,7 +22,7 @@ export function parseAssessmentDefinition(
   questionsValue: unknown,
   answerKeyValue: unknown,
 ): AssessmentDefinition | null {
-  if (!Array.isArray(questionsValue) || questionsValue.length < 1 || questionsValue.length > 10) {
+  if (!Array.isArray(questionsValue) || questionsValue.length < 1 || questionsValue.length > 100) {
     return null;
   }
   if (!isRecord(answerKeyValue)) return null;
@@ -101,24 +101,25 @@ export function parseStudentAnswers(
   questions: AssessmentQuestion[],
   answersValue: unknown,
 ): Record<string, string> | null {
-  if (!isRecord(answersValue) || questions.length < 1 || questions.length > 10) return null;
-  const answerIds = Object.keys(answersValue);
-  if (answerIds.length !== questions.length) return null;
+  if (!isRecord(answersValue) || questions.length < 1 || questions.length > 100) return null;
 
   const answers: Record<string, string> = {};
-  for (const question of questions) {
-    const answer = answersValue[question.id];
+
+  // Les réponses partielles sont autorisées : un examen chronométré peut se
+  // terminer avec des questions sans réponse. Elles comptent comme fausses.
+  for (const [id, answer] of Object.entries(answersValue)) {
+    const question = questions.find((candidate) => candidate.id === id);
+    if (!question) return null;
     if (typeof answer !== 'string' || answer.trim().length < 1 || answer.length > 1000) return null;
     if (question.type === 'single_choice' && !question.options?.some((option) => option.id === answer)) return null;
-    answers[question.id] = answer.trim();
+    answers[id] = answer.trim();
   }
-  if (answerIds.some((id) => !questions.some((question) => question.id === id))) return null;
   return answers;
 }
 
 
 export function parsePublicAssessmentQuestions(value: unknown): AssessmentQuestion[] | null {
-  if (!Array.isArray(value) || value.length < 1 || value.length > 10) return null;
+  if (!Array.isArray(value) || value.length < 1 || value.length > 100) return null;
   const placeholderKeys: Record<string, string> = {};
   for (const question of value) {
     if (!isRecord(question) || !validId(question.id)) return null;

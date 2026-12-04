@@ -89,6 +89,24 @@ test('student answers must match the published questions and allowed choices', (
   assert.equal(parseStudentAnswers(questions, { q1: 'o2', q2: '' }), null);
 });
 
+test('exam mode supports 100 questions and partial submissions', () => {
+  const many = Array.from({ length: 100 }, (_, index) => ({
+    id: `q${index + 1}`,
+    prompt: `Question ${index + 1}`,
+    type: 'single_choice',
+    options: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }],
+  }));
+  const key = Object.fromEntries(many.map((question) => [question.id, 'a']));
+  assert.equal(parseAssessmentDefinition(many, key).questions.length, 100);
+  assert.equal(
+    parseAssessmentDefinition([...many, { ...many[0], id: 'q101' }], { ...key, q101: 'a' }),
+    null,
+  );
+  assert.deepEqual(parseStudentAnswers(questions, { q1: 'o2' }), { q1: 'o2' });
+  assert.deepEqual(parseStudentAnswers(questions, {}), {});
+  assert.equal(parseStudentAnswers(questions, { q9: 'o2' }), null);
+});
+
 test('GET origin guard accepts browser same-origin metadata but keeps writes strict', async () => {
   const request = await source('src/lib/auth/request.ts');
   assert.match(request, /request\.method !== 'GET' && request\.method !== 'HEAD'/);
