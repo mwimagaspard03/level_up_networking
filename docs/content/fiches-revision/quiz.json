@@ -1,0 +1,134 @@
+{
+  "title": "Quiz — Fiches de révision",
+  "instructions": "10 questions rapides couvrant les quatre fiches : IPv4, commutation, routage, services IP, sécurité, IPv6, automatisation et Wi-Fi.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Quel est le bloc d’un masque /26 ?",
+      "options": [
+        { "id": "a", "text": "64" },
+        { "id": "b", "text": "32" },
+        { "id": "c", "text": "128" },
+        { "id": "d", "text": "16" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Quelle distance administrative a une route OSPF ?",
+      "options": [
+        { "id": "a", "text": "110" },
+        { "id": "b", "text": "1" },
+        { "id": "c", "text": "90" },
+        { "id": "d", "text": "120" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "single_choice",
+      "prompt": "Quel est le rôle du port racine dans STP ?",
+      "options": [
+        { "id": "a", "text": "Le meilleur chemin vers le commutateur racine, sur chaque switch non racine" },
+        { "id": "b", "text": "Le port qui bloque toujours le trafic" },
+        { "id": "c", "text": "Le port relié à un poste" },
+        { "id": "d", "text": "Le port qui diffuse les BPDU" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Quel protocole d’agrégation de liens est un standard ouvert ?",
+      "options": [
+        { "id": "a", "text": "LACP" },
+        { "id": "b", "text": "PAgP" },
+        { "id": "c", "text": "DTP" },
+        { "id": "d", "text": "VTP" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "single_choice",
+      "prompt": "De quoi dépend l’inspection ARP dynamique (DAI) ?",
+      "options": [
+        { "id": "a", "text": "De la table de baux DHCP snooping" },
+        { "id": "b", "text": "De STP" },
+        { "id": "c", "text": "De NAT" },
+        { "id": "d", "text": "De CDP" }
+      ]
+    },
+    {
+      "id": "q6",
+      "type": "short_answer",
+      "prompt": "Quel port TCP utilise TACACS+ ? (donne le numéro)"
+    },
+    {
+      "id": "q7",
+      "type": "single_choice",
+      "prompt": "Quel préfixe désigne les adresses link-local IPv6 ?",
+      "options": [
+        { "id": "a", "text": "fe80::/10" },
+        { "id": "b", "text": "2000::/3" },
+        { "id": "c", "text": "ff00::/8" },
+        { "id": "d", "text": "fc00::/7" }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "single_choice",
+      "prompt": "Une API renvoie 403 avec un jeton valide. Que signifie ce code ?",
+      "options": [
+        { "id": "a", "text": "Les droits sont insuffisants" },
+        { "id": "b", "text": "Le jeton est invalide" },
+        { "id": "c", "text": "La ressource n’existe pas" },
+        { "id": "d", "text": "Le serveur est en panne" }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "single_choice",
+      "prompt": "Un playbook renvoie changed=0 au deuxième passage. Qu’est-ce que cela prouve ?",
+      "options": [
+        { "id": "a", "text": "Le playbook est idempotent, l’état était déjà correct" },
+        { "id": "b", "text": "Le playbook a échoué" },
+        { "id": "c", "text": "Les équipements sont injoignables" },
+        { "id": "d", "text": "Le mode vérification est actif" }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Quel port UDP transporte le canal de contrôle CAPWAP ?",
+      "options": [
+        { "id": "a", "text": "5246" },
+        { "id": "b", "text": "5247" },
+        { "id": "c", "text": "1812" },
+        { "id": "d", "text": "514" }
+      ]
+    }
+  ],
+  "answers": {
+    "q1": "a",
+    "q2": "a",
+    "q3": "a",
+    "q4": "a",
+    "q5": "a",
+    "q6": "49",
+    "q7": "a",
+    "q8": "a",
+    "q9": "a",
+    "q10": "a"
+  },
+  "explanations": {
+    "q1": "/26 correspond à 255.255.255.192. Le bloc vaut 256 − 192 = 64.",
+    "q2": "OSPF a une distance administrative de 110. Connecté 0, statique 1, EIGRP 90, RIP 120.",
+    "q3": "Le root port est le port qui offre le meilleur chemin vers la racine, sur chaque switch non racine.",
+    "q4": "LACP (802.3ad) est le standard. PAgP est propriétaire Cisco.",
+    "q5": "DAI compare les paquets ARP à la table de baux DHCP snooping. Sans bail, il faut une entrée statique.",
+    "q6": "TACACS+ utilise TCP 49 et chiffre tout le corps de l’échange. RADIUS utilise UDP 1812/1813.",
+    "q7": "fe80::/10 désigne les link-local, obligatoires sur chaque interface IPv6.",
+    "q8": "403 Forbidden : identité reconnue, droits insuffisants. 401 signifie un jeton absent ou invalide.",
+    "q9": "changed=0 signifie que rien n’a été modifié : le playbook est idempotent et l’état est déjà conforme.",
+    "q10": "CAPWAP contrôle utilise UDP 5246, en DTLS. Les données passent par UDP 5247."
+  }
+}
