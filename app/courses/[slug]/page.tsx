@@ -9,6 +9,8 @@ import {
   Clock,
   Lock,
   Play,
+  Target,
+  Users,
 } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import Navbar from '@/src/components/layout/Navbar';
@@ -21,7 +23,8 @@ import {
   parsePublicAssessmentQuestions,
   type AssessmentQuestion,
 } from '@/src/lib/assessments/validation';
-import { categoryLabel } from '@/src/lib/courses/categories';
+import { categoryLabel, levelLabel } from '@/src/lib/courses/categories';
+import { courseOutline, lessonObjectives } from '@/src/lib/courses/outline';
 import { readingMinutes, formatDuration } from '@/src/lib/reading';
 
 export const dynamic = 'force-dynamic';
@@ -206,12 +209,18 @@ export default async function CoursePage({
     lessons.length > 0 ? Math.round((completedCount / lessons.length) * 100) : 0;
   const nextLesson = lessons.find((lesson) => !completedIds.has(lesson.id)) ?? null;
   const firstLesson = lessons[0] ?? null;
+  const totalMinutes = lessons.reduce(
+    (sum, lesson) => sum + readingMinutes(lesson.content),
+    0,
+  );
+  const outline = courseOutline(slug);
 
   const renderLessonRow = (lesson: Lesson) => {
     const index = lessons.findIndex((item) => item.id === lesson.id);
     const done = completedIds.has(lesson.id);
     const isNext = enrolled && nextLesson?.id === lesson.id;
     const isFirst = index === 0;
+    const objectives = lessonObjectives(lesson.content);
     const stateClass = done
       ? ' nl-lesson-row--done'
       : isNext
@@ -228,6 +237,16 @@ export default async function CoursePage({
           <small>
             Leçon {index + 1} · ~{readingMinutes(lesson.content)} min
           </small>
+          {objectives.length > 0 ? (
+            <details className="nl-lesson-row__more">
+              <summary>Ce que tu apprends</summary>
+              <ul>
+                {objectives.map((objective) => (
+                  <li key={objective}>{objective}</li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
         </div>
         {enrolled ? (
           <Link
@@ -279,7 +298,9 @@ export default async function CoursePage({
 
       <section className="nl-course-hero">
         <div className="nl-course-hero__body">
-          <span className="nl-eyebrow">{categoryLabel(course.category)}</span>
+          <span className="nl-eyebrow">
+            {categoryLabel(course.category)} · {levelLabel(course.category)}
+          </span>
           <h1>{course.title}</h1>
           {course.description ? <p>{course.description}</p> : null}
 
@@ -327,26 +348,77 @@ export default async function CoursePage({
           <div className="nl-course-hero__stats">
             <div>
               <b>{lessons.length}</b>
-              <span>Leçons</span>
+              <span>{lessons.length === 1 ? 'Leçon' : 'Leçons'}</span>
             </div>
             <div>
-              <b>{completedCount}</b>
-              <span>Terminées</span>
+              <b>{formatDuration(totalMinutes)}</b>
+              <span>De contenu</span>
             </div>
             <div>
               <b>{assessments.length || (enrolled ? 0 : '—')}</b>
-              <span>Quiz</span>
+              <span>
+                {assessments.length === 1 ? 'Évaluation' : 'Évaluations'}
+              </span>
             </div>
-            <div>
-              <b>{percent} %</b>
-              <span>Progression</span>
-            </div>
+            {enrolled ? (
+              <div>
+                <b>{percent} %</b>
+                <span>Progression</span>
+              </div>
+            ) : (
+              <div>
+                <b>{levelLabel(course.category)}</b>
+                <span>Niveau</span>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       <div className="nl-course-layout">
         <div className="nl-dash__col">
+          {outline ? (
+            <section className="nl-panel nl-outline" aria-labelledby="objectifs-title">
+              <div className="nl-panel__head">
+                <h2 id="objectifs-title">
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                    }}
+                  >
+                    <Target size={17} aria-hidden="true" />
+                    Objectifs du parcours
+                  </span>
+                </h2>
+              </div>
+
+              <ul className="nl-outline__list">
+                {outline.objectives.map((objective) => (
+                  <li key={objective}>{objective}</li>
+                ))}
+              </ul>
+
+              <div className="nl-outline__meta">
+                <div>
+                  <h3>
+                    <Users size={15} aria-hidden="true" />
+                    Pour qui
+                  </h3>
+                  <p>{outline.audience}</p>
+                </div>
+                <div>
+                  <h3>
+                    <BookOpen size={15} aria-hidden="true" />
+                    Prérequis
+                  </h3>
+                  <p>{outline.prerequisites}</p>
+                </div>
+              </div>
+            </section>
+          ) : null}
+
           <section className="nl-panel" id="programme" aria-labelledby="programme-title">
             <div className="nl-panel__head">
               <h2 id="programme-title">Programme</h2>
@@ -510,9 +582,7 @@ export default async function CoursePage({
             >
               <li style={{ display: 'flex', gap: '0.5rem' }}>
                 <Clock size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
-                Environ {formatDuration(
-                  lessons.reduce((sum, lesson) => sum + readingMinutes(lesson.content), 0),
-                )} de contenu
+                {formatDuration(totalMinutes)} de contenu
               </li>
               <li style={{ display: 'flex', gap: '0.5rem' }}>
                 <ClipboardCheck
@@ -520,7 +590,8 @@ export default async function CoursePage({
                   aria-hidden="true"
                   style={{ flexShrink: 0 }}
                 />
-                {assessments.length} quiz auto-corrigé
+                {assessments.length} évaluation
+                {assessments.length > 1 ? 's' : ''} auto-corrigée
                 {assessments.length > 1 ? 's' : ''}
               </li>
               <li style={{ display: 'flex', gap: '0.5rem' }}>

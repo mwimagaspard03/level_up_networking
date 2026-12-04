@@ -548,3 +548,15 @@ Reste ouvert : E7, ventilation du résultat par domaine CCNA. Les questions ne p
 | B6 | Action adaptée : Découvrir / Continuer / Revoir | fait |
 
 Note : la durée est calculée depuis le contenu des leçons (200 mots/min), plus depuis un compteur forfaitaire. Le filtre de durée a été remplacé par « Ma progression », la distribution réelle (36–39 min) ne permettant pas de bandes utiles.
+### Lot 3 — Page cours (fait)
+
+| # | Correction | État |
+|---|---|---|
+| C1 | Objectifs du parcours rédigés par cours | fait |
+| C2 | Prérequis et public visé affichés | fait |
+| C3 | Programme détaillé : objectifs de chaque leçon dépliables | fait |
+| C4 | Durée réelle par leçon et durée totale | fait |
+| C5 | Niveau et durée dans l’en-tête | fait |
+| C6 | CTA principal unique : s’inscrire, commencer, reprendre ou revoir | fait |
+
+Les fiches d’objectifs vivent dans `src/lib/courses/outline.ts`. Les objectifs de leçon sont extraits du bloc « Objectifs » du markdown, sans duplication de contenu.
