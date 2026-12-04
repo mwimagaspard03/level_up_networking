@@ -1,0 +1,134 @@
+{
+  "title": "Quiz — Labs Packet Tracer",
+  "instructions": "10 questions sur les quatre laboratoires : VLAN et inter-VLAN, OSPF, DHCP/NAT/ACL, IPv6 et sécurité. Choisis la bonne réponse.",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single_choice",
+      "prompt": "Quelle commande associe une sous-interface au VLAN 10 ?",
+      "options": [
+        { "id": "a", "text": "encapsulation dot1Q 10" },
+        { "id": "b", "text": "switchport access vlan 10" },
+        { "id": "c", "text": "ip address 10 vlan" },
+        { "id": "d", "text": "vlan 10 subinterface" }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single_choice",
+      "prompt": "Les deux extrémités d’un trunk ont un VLAN natif différent. Que se passe-t-il ?",
+      "options": [
+        { "id": "a", "text": "Les trames non étiquetées changent de VLAN et le trafic se perd" },
+        { "id": "b", "text": "Le trunk refuse de monter" },
+        { "id": "c", "text": "Tous les VLAN sont bloqués" },
+        { "id": "d", "text": "Le routeur traduit automatiquement" }
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "single_choice",
+      "prompt": "Un trunk est configuré avec « allowed vlan 10,99 ». Que devient le trafic du VLAN 20 ?",
+      "options": [
+        { "id": "a", "text": "Il ne traverse pas ce trunk" },
+        { "id": "b", "text": "Il traverse en VLAN natif" },
+        { "id": "c", "text": "Il est routé automatiquement" },
+        { "id": "d", "text": "Il est traduit par NAT" }
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "single_choice",
+      "prompt": "Que signifie l’état FULL dans « show ip ospf neighbor » ?",
+      "options": [
+        { "id": "a", "text": "L’adjacence est complète et les bases de données sont synchronisées" },
+        { "id": "b", "text": "Le voisin est en cours de négociation" },
+        { "id": "c", "text": "Le lien est down" },
+        { "id": "d", "text": "Le routeur est DR uniquement" }
+      ]
+    },
+    {
+      "id": "q5",
+      "type": "short_answer",
+      "prompt": "Quel masque générique (wildcard) correspond à un /30 pour une commande network OSPF ?"
+    },
+    {
+      "id": "q6",
+      "type": "single_choice",
+      "prompt": "Un PC affiche 169.254.10.20. Quelle est la cause la plus probable ?",
+      "options": [
+        { "id": "a", "text": "Il n’a pas reçu de réponse DHCP" },
+        { "id": "b", "text": "Son NAT est mal configuré" },
+        { "id": "c", "text": "Son ACL bloque le DNS" },
+        { "id": "d", "text": "Son trunk est en mode access" }
+      ]
+    },
+    {
+      "id": "q7",
+      "type": "single_choice",
+      "prompt": "Sur quel interface applique-t-on « ip nat inside » ?",
+      "options": [
+        { "id": "a", "text": "L’interface côté LAN, avant la traduction" },
+        { "id": "b", "text": "L’interface côté Internet, après la traduction" },
+        { "id": "c", "text": "La loopback du routeur" },
+        { "id": "d", "text": "Le port trunk du switch" }
+      ]
+    },
+    {
+      "id": "q8",
+      "type": "single_choice",
+      "prompt": "Dans une ACL, deux règles correspondent à un paquet. Laquelle s’applique ?",
+      "options": [
+        { "id": "a", "text": "La première règle dans l’ordre de lecture" },
+        { "id": "b", "text": "La règle la plus précise" },
+        { "id": "c", "text": "La dernière règle" },
+        { "id": "d", "text": "Les deux, additionnées" }
+      ]
+    },
+    {
+      "id": "q9",
+      "type": "single_choice",
+      "prompt": "Pourquoi « crypto key generate rsa » échoue-t-il sur un routeur neuf ?",
+      "options": [
+        { "id": "a", "text": "Le hostname ou le domain name n’est pas configuré" },
+        { "id": "b", "text": "IPv6 est désactivé" },
+        { "id": "c", "text": "Le routeur n’a pas de loopback" },
+        { "id": "d", "text": "Le port 22 est bloqué" }
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "single_choice",
+      "prompt": "Quel mode port-security journalise la violation sans couper le port ?",
+      "options": [
+        { "id": "a", "text": "restrict" },
+        { "id": "b", "text": "shutdown" },
+        { "id": "c", "text": "protect" },
+        { "id": "d", "text": "sticky" }
+      ]
+    }
+  ],
+  "answers": {
+    "q1": "a",
+    "q2": "a",
+    "q3": "a",
+    "q4": "a",
+    "q5": "0.0.0.3",
+    "q6": "a",
+    "q7": "a",
+    "q8": "a",
+    "q9": "a",
+    "q10": "a"
+  },
+  "explanations": {
+    "q1": "encapsulation dot1Q 10 associe la sous-interface au VLAN 10. Le numéro de sous-interface n’a pas de rôle protocolaire.",
+    "q2": "Les trames non étiquetées sont rattachées au VLAN natif. S’il diffère, elles arrivent dans un autre VLAN et sont perdues.",
+    "q3": "allowed vlan limite les VLAN transportés. Le VLAN 20 est absent de la liste, donc il ne traverse pas ce trunk.",
+    "q4": "FULL signifie que les bases de données sont synchronisées et que l’adjacence est complète. EXSTART et EXCHANGE sont des états intermédiaires.",
+    "q5": "Un /30 a 4 adresses. Le wildcard est l’inverse du masque 255.255.255.252, soit 0.0.0.3.",
+    "q6": "169.254.x.x est une adresse auto-attribuée quand le client ne reçoit pas de réponse DHCP. Vérifier VLAN, pool et relais.",
+    "q7": "ip nat inside se place sur l’interface côté réseau privé, avant la traduction. outside se place côté public.",
+    "q8": "Une ACL s’évalue de haut en bas et s’arrête à la première correspondance. L’ordre des lignes est donc décisif.",
+    "q9": "La clé RSA porte un nom dérivé du hostname et du domain name. Sans les deux, la génération échoue.",
+    "q10": "restrict compte et journalise sans couper. shutdown coupe le port en err-disabled, protect jette sans journaliser."
+  }
+}
