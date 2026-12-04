@@ -23,9 +23,9 @@
   border-right: 1px solid var(--nl2-border);
   padding: clamp(2rem, 5vw, 4rem);
   background:
-    radial-gradient(70% 60% at 10% 0%, rgb(76 158 235 / 18%), transparent 65%),
-    radial-gradient(60% 50% at 90% 100%, rgb(232 189 99 / 12%), transparent 65%),
-    linear-gradient(160deg, #0c1728, #060b14);
+    radial-gradient(70% 60% at 10% 0%, rgb(28 25 23 / 18%), transparent 65%),
+    radial-gradient(60% 50% at 90% 100%, rgb(23 57 94 / 12%), transparent 65%),
+    linear-gradient(160deg, #efe9dd, #f5f2ea);
 }
 
 .nl-auth__brand::after {
@@ -33,8 +33,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgb(148 163 184 / 5%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(148 163 184 / 5%) 1px, transparent 1px);
+    linear-gradient(rgb(28 25 23 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(28 25 23 / 5%) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(70% 60% at 50% 30%, #000 0%, transparent 75%);
   pointer-events: none;
@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  color: #c7d3e2;
+  color: #44403c;
   font-size: 0.88rem;
 }
 
@@ -91,7 +91,7 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 8px;
-  background: rgb(76 158 235 / 12%);
+  background: rgb(28 25 23 / 12%);
   color: var(--nl2-blue-2);
 }
 
@@ -157,7 +157,7 @@
 }
 
 .nl-label {
-  color: #c7d3e2;
+  color: #44403c;
   font-size: 0.82rem;
   font-weight: 600;
 }
@@ -167,7 +167,7 @@
   border: 1px solid var(--nl2-border-2);
   border-radius: 11px;
   padding: 0.78rem 0.9rem;
-  background: rgb(10 18 32 / 80%);
+  background: rgb(251 249 244 / 80%);
   color: var(--nl2-ice);
   font-family: var(--nl2-font);
   font-size: 0.92rem;
@@ -181,7 +181,7 @@
 .nl-input:focus {
   outline: none;
   border-color: var(--nl2-gold);
-  box-shadow: 0 0 0 3px rgb(232 189 99 / 14%);
+  box-shadow: 0 0 0 3px rgb(23 57 94 / 14%);
 }
 
 .nl-input:disabled {
@@ -208,18 +208,18 @@
 .nl-message--error {
   border: 1px solid rgb(255 123 123 / 28%);
   background: rgb(255 123 123 / 8%);
-  color: #ffb4b4;
+  color: #b91c1c;
 }
 
 .nl-message--success {
   border: 1px solid rgb(61 214 140 / 28%);
   background: rgb(61 214 140 / 8%);
-  color: #8ff0c2;
+  color: #15803d;
 }
 
 .nl-message--info {
   border: 1px solid var(--nl2-border-2);
-  background: rgb(148 163 184 / 6%);
+  background: rgb(28 25 23 / 6%);
   color: var(--nl2-steel);
 }
 

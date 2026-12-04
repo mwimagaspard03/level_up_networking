@@ -1,12 +1,12 @@
 :root {
-  --nl-bg: #0b1220;
-  --nl-surface: #14243b;
-  --nl-surface-raised: #192d49;
-  --nl-gold: #d7ae5b;
-  --nl-blue: #3286d9;
-  --nl-ice: #f1f5fa;
-  --nl-steel: #94a3b8;
-  --nl-border: rgb(148 163 184 / 18%);
-  --nl-glow-blue: rgb(50 134 217 / 24%);
-  --nl-glow-gold: rgb(215 174 91 / 16%);
+  --nl-bg: #f5f2ea;
+  --nl-surface: #fbf9f4;
+  --nl-surface-raised: #f0ece2;
+  --nl-gold: #17395e;
+  --nl-blue: #57534e;
+  --nl-ice: #1c1917;
+  --nl-steel: #57534e;
+  --nl-border: rgb(28 25 23 / 14%);
+  --nl-glow-blue: transparent;
+  --nl-glow-gold: transparent;
 }
