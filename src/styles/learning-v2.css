@@ -425,6 +425,10 @@
   border-color: rgb(232 189 99 / 28%);
   box-shadow: 0 24px 50px -30px rgb(0 0 0 / 80%);
 }
+.nl-app .nl-course:focus-within {
+  border-color: rgb(232 189 99 / 35%);
+  box-shadow: 0 24px 50px -30px rgb(0 0 0 / 80%);
+}
 .nl-app .nl-course__visual {
   position: relative;
   display: flex;
@@ -478,6 +482,17 @@
   border-radius: 10px;
   background: rgb(232 189 99 / 10%);
   color: var(--nl2-gold);
+  transition:
+    transform 220ms var(--nl2-ease),
+    border-color 220ms var(--nl2-ease),
+    background-color 220ms var(--nl2-ease);
+}
+@media (hover: hover) {
+  .nl-app .nl-course:hover .nl-course__glyph {
+    transform: translateY(-2px) rotate(-3deg);
+    border-color: rgb(232 189 99 / 45%);
+    background: rgb(232 189 99 / 16%);
+  }
 }
 .nl-app .nl-course__body {
   display: flex;
@@ -589,11 +604,18 @@
   font-family: var(--nl2-font);
   font-size: 0.8125rem;
   cursor: pointer;
-  transition: all 160ms var(--nl2-ease);
+  transition:
+    transform 160ms var(--nl2-ease),
+    border-color 160ms var(--nl2-ease),
+    background-color 160ms var(--nl2-ease),
+    color 160ms var(--nl2-ease);
 }
 .nl-app .nl-chip:hover {
   border-color: rgb(232 189 99 / 40%);
   color: var(--nl2-ice);
+}
+.nl-app .nl-chip:active {
+  transform: scale(0.97);
 }
 .nl-app .nl-chip[aria-pressed="true"] {
   border-color: rgb(232 189 99 / 55%);
@@ -900,6 +922,7 @@
   color: var(--nl2-steel);
   font-size: 0.8rem;
   line-height: 1.35;
+  transition: color 160ms var(--nl2-ease), background-color 160ms var(--nl2-ease);
 }
 .nl-app .nl-toc a:hover {
   background: rgb(148 163 184 / 8%);
@@ -976,6 +999,10 @@
   border-color: rgb(232 189 99 / 50%);
   background: rgb(232 189 99 / 8%);
   color: var(--nl2-ice);
+}
+.nl-app .nl-quiz__option:has(input:focus-visible) {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 2px;
 }
 .nl-app .nl-quiz__option input {
   accent-color: var(--nl2-gold);

@@ -675,3 +675,24 @@ Les tokens `--nl-font-body` et `--nl-font-heading` nommaient Inter et Space Grot
 `next.config.ts` active `compress`, coupe `poweredByHeader` et limite les imports de `lucide-react` aux icônes réellement utilisées. Le projet n'embarque aucune image bitmap : les icônes sont des SVG en ligne, donc pas de dimension manquante ni de saut de mise en page. Les transitions restent sous 500 ms et `prefers-reduced-motion` les neutralise.
 
 Vérifié : `tsc --noEmit` propre, build de production réussi, accueil et sept routes en 200, `document.fonts.check('16px Inter')` et `document.fonts.check('16px "Space Grotesk"')` à vrai, deux requêtes WOFF2 en 200, `scrollbar-gutter` calculé à `stable`. Lighthouse : 100 accessibilité, bonnes pratiques et SEO sur l'accueil. Trace de production : zéro tâche longue, premier rendu puis LCP local en 599 ms.
+
+### Lot 12 — Micro-interactions et finitions visuelles (fait)
+
+| # | Correction | État |
+|---|---|---|
+| D1 | Lien de navigation courant visible au clavier et à la souris | fait |
+| D2 | Débordement de la barre de défilement neutralisé dans les états de survol | fait |
+| D3 | Cartes, cours et points d'entrée réagissent au survol et au focus | fait |
+| D4 | Boutons : flèche animée et enfoncement bref au clic | fait |
+| D5 | Pastilles et menus mobiles avec retour tactile | fait |
+| D6 | Entrée de page douce sans retard de premier rendu | fait |
+| D7 | Options de questionnaire et sommaire avec anneau de focus visible | fait |
+| D8 | Transitions limitées aux propriétés utiles | fait |
+
+La navigation principale marque désormais la page courante avec un fond doré et un liseré interne. Le même signal existe dans le panneau mobile. L'ouverture du panneau ajoute une apparition de 160 ms ; le bouton d'ouverture change de teinte à l'état ouvert, au survol et à l'appui.
+
+Les cartes de cours, les cartes génériques et les points d'entrée montent de 3 px au survol, dessinent un liseré doré et projettent une ombre. Leur icône se soulève et pivote de 3 degrés. Au clavier, `:focus-within` produit le même liseré sans dépendre de la souris. Les boutons translatent la flèche vers la droite ou vers le haut-droite et s'enfoncent légèrement (`scale(0.985)`) au clic. Les pastilles de filtre et le bouton de menu répondent aussi à l'appui. Sous `hover: none`, tous les déplacements de survol sont annulés : le tactile ne garde que les états actifs et le focus.
+
+Chaque `main#main-content` entre avec une opacité de 78 % vers 100 % en 240 ms. Le texte reste lisible dès la première image : aucun élément ne démarre à zéro, donc aucun retard de LCP. Le bloc `prefers-reduced-motion` de `src/styles/globals.css` ramène déjà toutes les durées à 0,01 ms. Les transitions nomment leurs propriétés (`transform`, `border-color`, `background-color`, `color`, `box-shadow`) au lieu de `all`.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, transitions calculées sur les cartes (`transform, border-color, box-shadow`), animation de page active, variable de focus sur les options, styles compilés et routes en 200.

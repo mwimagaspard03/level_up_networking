@@ -137,6 +137,7 @@
 
 .nl-btn svg {
   flex-shrink: 0;
+  transition: transform 180ms var(--nl2-ease);
 }
 
 .nl-btn:hover {
@@ -144,7 +145,17 @@
 }
 
 .nl-btn:active {
-  transform: translateY(0);
+  transform: translateY(0) scale(0.985);
+}
+
+@media (hover: hover) {
+  .nl-btn:hover svg.lucide-arrow-right {
+    transform: translateX(3px);
+  }
+
+  .nl-btn:hover svg.lucide-arrow-up-right {
+    transform: translate(2px, -2px);
+  }
 }
 
 .nl-btn--primary {
@@ -282,6 +293,12 @@
   background: rgb(148 163 184 / 8%);
 }
 
+.nl-nav__links a[aria-current="page"] {
+  color: var(--nl2-ice);
+  background: rgb(232 189 99 / 12%);
+  box-shadow: inset 0 0 0 1px rgb(232 189 99 / 28%);
+}
+
 .nl-nav__actions {
   display: flex;
   align-items: center;
@@ -304,6 +321,21 @@
   color: var(--nl2-ice);
   cursor: pointer;
   list-style: none;
+  transition: border-color 160ms var(--nl2-ease), background-color 160ms var(--nl2-ease);
+}
+
+.nl-mobile summary:hover {
+  border-color: rgb(232 189 99 / 40%);
+  background: var(--nl2-surface-2);
+}
+
+.nl-mobile summary:active {
+  background: rgb(232 189 99 / 12%);
+}
+
+.nl-mobile[open] summary {
+  border-color: rgb(232 189 99 / 40%);
+  color: var(--nl2-gold);
 }
 
 .nl-mobile summary::-webkit-details-marker {
@@ -323,6 +355,7 @@
   padding: 0.6rem;
   background: var(--nl2-surface);
   box-shadow: var(--nl2-shadow);
+  animation: nl-fade-in 160ms var(--nl2-ease) both;
 }
 
 .nl-mobile__panel a {
@@ -330,11 +363,18 @@
   padding: 0.75rem 0.85rem;
   color: var(--nl2-steel);
   font-size: 0.92rem;
+  transition: background-color 160ms var(--nl2-ease), color 160ms var(--nl2-ease);
 }
 
-.nl-mobile__panel a:hover {
+.nl-mobile__panel a:hover,
+.nl-mobile__panel a:active {
   background: rgb(148 163 184 / 8%);
   color: var(--nl2-ice);
+}
+
+.nl-mobile__panel a[aria-current="page"] {
+  background: rgb(232 189 99 / 12%);
+  color: var(--nl2-gold);
 }
 
 .nl-mobile__panel a.nl-btn--primary {
@@ -803,12 +843,52 @@
   border: 1px solid var(--nl2-border);
   border-radius: var(--nl2-radius);
   background: var(--nl2-surface);
-  transition: transform 220ms var(--nl2-ease), border-color 220ms var(--nl2-ease);
+  transition:
+    transform 220ms var(--nl2-ease),
+    border-color 220ms var(--nl2-ease),
+    box-shadow 220ms var(--nl2-ease);
 }
 
 .nl-course:hover {
   transform: translateY(-3px);
-  border-color: var(--nl2-border-2);
+  border-color: rgb(232 189 99 / 40%);
+  box-shadow: 0 24px 50px -30px rgb(0 0 0 / 80%);
+}
+
+.nl-course:focus-within,
+.nl-card:focus-within {
+  border-color: rgb(232 189 99 / 35%);
+  box-shadow: 0 24px 50px -30px rgb(0 0 0 / 80%);
+}
+
+.nl-course__glyph,
+.nl-card__icon {
+  transition:
+    transform 220ms var(--nl2-ease),
+    border-color 220ms var(--nl2-ease),
+    background-color 220ms var(--nl2-ease);
+}
+
+@media (hover: hover) {
+  .nl-course:hover .nl-course__glyph {
+    transform: translateY(-2px) rotate(-3deg);
+    border-color: rgb(255 255 255 / 22%);
+    background: rgb(255 255 255 / 10%);
+  }
+
+  .nl-card:hover .nl-card__icon {
+    transform: translateY(-2px) rotate(-3deg);
+    border-color: rgb(232 189 99 / 35%);
+  }
+}
+
+@media (hover: none) {
+  .nl-btn:hover,
+  .nl-card:hover,
+  .nl-course:hover,
+  .nl-app .nl-course:hover {
+    transform: none;
+  }
 }
 
 .nl-course__head {
@@ -1468,6 +1548,9 @@
   border-color: rgb(232 189 99 / 30%);
   box-shadow: 0 24px 50px -30px rgb(0 0 0 / 80%);
 }
+.nl-entry:active {
+  transform: translateY(-1px);
+}
 .nl-entry:focus-visible {
   outline: 2px solid var(--nl2-gold);
   outline-offset: 3px;
@@ -1488,6 +1571,17 @@
   border-radius: 10px;
   background: rgb(232 189 99 / 10%);
   color: var(--nl2-gold);
+  transition:
+    transform 220ms var(--nl2-ease),
+    border-color 220ms var(--nl2-ease),
+    background-color 220ms var(--nl2-ease);
+}
+@media (hover: hover) {
+  .nl-entry:hover .nl-entry__icon {
+    transform: translateY(-2px) rotate(-3deg);
+    border-color: rgb(232 189 99 / 45%);
+    background: rgb(232 189 99 / 16%);
+  }
 }
 .nl-entry h3 {
   margin: 0.5rem 0 0;
@@ -1664,10 +1758,11 @@
   border-radius: 12px;
   padding: 0.95rem 1.15rem;
   background: var(--nl2-surface);
-  transition: border-color 160ms var(--nl2-ease);
+  transition: border-color 160ms var(--nl2-ease), background-color 160ms var(--nl2-ease);
 }
 .nl-domain:hover {
   border-color: var(--nl2-border-2);
+  background: var(--nl2-surface-2);
 }
 .nl-domain__num {
   display: grid;

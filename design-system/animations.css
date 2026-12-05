@@ -35,6 +35,25 @@
   }
 }
 
+/* Entrée de page : jamais invisible, donc aucun retard de LCP. */
+@keyframes nl-page-enter {
+  from {
+    opacity: 0.78;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.nl-app .nl-app__main {
+  animation: nl-page-enter 240ms var(--nl2-ease, ease-out) both;
+}
+
+main#main-content {
+  animation: nl-page-enter 240ms var(--nl2-ease, ease-out) both;
+}
+
 @keyframes nl-pop-in {
   0% {
     opacity: 0;
