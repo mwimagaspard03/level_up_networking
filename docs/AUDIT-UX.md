@@ -656,3 +656,22 @@ Les formulaires de connexion, d'inscription, de mot de passe et de récupératio
 Les états vides du catalogue, de la recherche, du tableau de bord, des parcours, des leçons et des certificats suivent le même bloc `nl-empty` : icône ronde, titre, phrase utile et action quand une suite existe. La recherche infructueuse propose le catalogue ; un parcours non publié ramène aux cours ; une base absente explique l'indisponibilité sans page blanche.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, route inconnue en 404 avec le nouveau bloc, accueil en 200 après compilation CSS.
+
+### Lot 11 — Performance perçue et stabilité visuelle (fait)
+
+| # | Correction | État |
+|---|---|---|
+| C1 | Inter et Space Grotesk auto-hébergées par `next/font` | fait |
+| C2 | Zéro requête vers Google Fonts à l'exécution | fait |
+| C3 | `font-display: swap` et métriques de repli ajustées | fait |
+| C4 | Gouttière de barre de défilement stable entre les pages | fait |
+| C5 | Compression activée et en-tête `X-Powered-By` retiré | fait |
+| C6 | Imports Lucide optimisés au build | fait |
+
+Les tokens `--nl-font-body` et `--nl-font-heading` nommaient Inter et Space Grotesk, mais aucune fonte n'était chargée : le navigateur retombait sur Segoe UI ou `system-ui`. `app/layout.tsx` charge maintenant les deux familles avec `next/font/google`. Next télécharge les fichiers au build, les sert depuis `/_next/static/media` et pose les variables `--font-inter` et `--font-space-grotesk` sur `<html>`. Deux fichiers WOFF2 suffisent : environ 47 Ko et 22 Ko en développement. Aucun appel réseau ne part vers Google à l'exécution.
+
+`display: "swap"` affiche immédiatement la fonte de repli, puis remplace sans texte invisible. Next ajuste les métriques de la fonte de secours pour limiter le décalage. `scrollbar-gutter: stable` réserve la gouttière : une page courte ne se décale plus quand on passe à une page longue, et inversement.
+
+`next.config.ts` active `compress`, coupe `poweredByHeader` et limite les imports de `lucide-react` aux icônes réellement utilisées. Le projet n'embarque aucune image bitmap : les icônes sont des SVG en ligne, donc pas de dimension manquante ni de saut de mise en page. Les transitions restent sous 500 ms et `prefers-reduced-motion` les neutralise.
+
+Vérifié : `tsc --noEmit` propre, build de production réussi, accueil et sept routes en 200, `document.fonts.check('16px Inter')` et `document.fonts.check('16px "Space Grotesk"')` à vrai, deux requêtes WOFF2 en 200, `scrollbar-gutter` calculé à `stable`. Lighthouse : 100 accessibilité, bonnes pratiques et SEO sur l'accueil. Trace de production : zéro tâche longue, premier rendu puis LCP local en 599 ms.

@@ -24,8 +24,8 @@
   --nl2-radius: 16px;
   --nl2-radius-lg: 24px;
   --nl2-container: 1180px;
-  --nl2-font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --nl2-display: "Space Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --nl2-font: var(--font-inter, "Inter"), "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --nl2-display: var(--font-space-grotesk, "Space Grotesk"), "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --nl2-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --nl2-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --nl2-shadow: 0 30px 80px -30px rgb(0 0 0 / 75%);
