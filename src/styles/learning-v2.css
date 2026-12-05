@@ -751,6 +751,9 @@
   gap: 1.6rem;
   align-items: start;
 }
+.nl-app .nl-reader > article {
+  min-width: 0;
+}
 .nl-app .nl-reader__head {
   margin-bottom: 1.4rem;
 }
@@ -1157,7 +1160,7 @@
 
 @media (max-width: 900px) {
 .nl-app .nl-dash, .nl-app .nl-course-layout, .nl-app .nl-reader {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 .nl-app .nl-reader__side {
     position: static;
@@ -1165,7 +1168,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1000px) {
   .nl-app .nl-app__header-inner {
     flex-wrap: wrap;
     height: auto;
@@ -1188,7 +1191,15 @@
   }
   .nl-app .nl-app__nav a {
     padding: 0.4rem 0.65rem;
+    min-height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
     white-space: nowrap;
+  }
+  .nl-app .nl-app__logout {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
   }
   .nl-app .nl-app__user-name {
     display: none;
@@ -1196,6 +1207,9 @@
   .nl-app .nl-app__logout-label {
     display: none;
   }
+}
+
+@media (max-width: 760px) {
 .nl-app .nl-stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1208,6 +1222,28 @@
 }
 
 @media (max-width: 520px) {
+  .nl-app .nl-app__header-inner {
+    gap: 0.5rem;
+  }
+  .nl-app .nl-brand {
+    flex-shrink: 1;
+    min-width: 0;
+    gap: 0.5rem;
+  }
+  .nl-app .nl-brand__text small {
+    display: none;
+  }
+  .nl-app .nl-brand__text strong {
+    font-size: 0.78rem;
+  }
+  .nl-app .nl-app__nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    row-gap: 0.25rem;
+  }
+  .nl-app .nl-app__nav a {
+    padding: 0.4rem 0.55rem;
+  }
 .nl-app .nl-level__top {
     flex-direction: column;
     align-items: flex-start;
@@ -2937,9 +2973,21 @@
   text-transform: uppercase;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1000px) {
+  .nl-app .nl-app__header {
+    position: static;
+  }
+  .nl-app .nl-exam__bar {
+    top: 0;
+  }
   .nl-app .nl-exam__result .nl-exam__result-actions {
     top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .nl-app .nl-exam__result .nl-exam__result-actions {
+    position: static;
   }
   .nl-app .nl-attempts__row {
     grid-template-columns: minmax(0, 1fr) auto;

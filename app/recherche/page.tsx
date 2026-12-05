@@ -213,7 +213,7 @@ export default async function SearchPage({
 
   if (profile) {
     return (
-      <main className="nl-app">
+      <main tabIndex={-1} id="main-content" className="nl-app">
         <AppHeader
           displayName={profile.display_name}
           role={profile.role}
@@ -227,7 +227,7 @@ export default async function SearchPage({
   return (
     <div className="nl-page">
       <Navbar />
-      <main>{content}</main>
+      <main tabIndex={-1} id="main-content">{content}</main>
       <Footer />
     </div>
   );

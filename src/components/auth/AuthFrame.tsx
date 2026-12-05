@@ -58,7 +58,7 @@ export default function AuthFrame({
         </p>
       </aside>
 
-      <main className="nl-auth__main">
+      <main tabIndex={-1} id="main-content" className="nl-auth__main">
         <div className="nl-auth__card">
           <Link className="nl-auth__back" href="/">
             <ArrowLeft size={15} aria-hidden="true" />

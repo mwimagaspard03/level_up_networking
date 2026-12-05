@@ -337,6 +337,12 @@
   color: var(--nl2-ice);
 }
 
+.nl-mobile__panel a.nl-btn--primary {
+  justify-content: center;
+  color: #140f04;
+  font-weight: 700;
+}
+
 /* ---------- Hero ---------- */
 
 .nl-hero {
@@ -1218,6 +1224,21 @@
 
   .nl-mobile {
     display: block;
+  }
+
+  .nl-mobile summary {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .nl-mobile__panel a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .nl-btn {
+    min-height: 2.75rem;
   }
 
   .nl-grid-3,

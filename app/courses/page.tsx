@@ -155,7 +155,7 @@ export default async function CoursesPage() {
 
   if (profile) {
     return (
-      <main className="nl-app">
+      <main tabIndex={-1} id="main-content" className="nl-app">
         <AppHeader
           displayName={profile.display_name}
           role={profile.role}
@@ -167,7 +167,7 @@ export default async function CoursesPage() {
   }
 
   return (
-    <main className="nl-app">
+    <main tabIndex={-1} id="main-content" className="nl-app">
       <Navbar />
       {body}
       <Footer />

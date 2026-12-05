@@ -38,7 +38,7 @@ export default async function DashboardPage() {
     identity = await getRequestIdentity();
   } catch {
     return (
-      <main className="nl-app">
+      <main tabIndex={-1} id="main-content" className="nl-app">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
             <h1>Connexion indisponible</h1>

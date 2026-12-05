@@ -19,7 +19,7 @@ export default async function ExamPage({
     identity = await getRequestIdentity();
   } catch {
     return (
-      <main className="nl-app">
+      <main tabIndex={-1} id="main-content" className="nl-app">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
             <h1>Connexion indisponible</h1>
@@ -83,7 +83,7 @@ export default async function ExamPage({
         active="learning"
       />
 
-      <main className="nl-container nl-app__main nl-app__main--exam">
+      <main tabIndex={-1} id="main-content" className="nl-container nl-app__main nl-app__main--exam">
         <nav className="nl-exam__breadcrumb" aria-label="Fil d’Ariane">
           <Link href={`/courses/${slug}`}>← {course.title}</Link>
           <span aria-hidden="true">/</span>

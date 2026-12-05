@@ -4,7 +4,7 @@ import BrandName from '@/src/components/branding/BrandName';
 
 export default function NotFound() {
   return (
-    <main className="nl-app">
+    <main tabIndex={-1} id="main-content" className="nl-app">
       <div
         className="nl-container nl-app__main"
         style={{

@@ -46,7 +46,7 @@ export default async function CertificatePage({
 
   if (!course) {
     return (
-      <main className="nl-app nl-cert-page">
+      <main tabIndex={-1} id="main-content" className="nl-app nl-cert-page">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
             <h1>Certificat indisponible</h1>
@@ -69,7 +69,7 @@ export default async function CertificatePage({
       error.code === 'PGRST202' ||
       (error.message ?? '').includes('Could not find the function');
     return (
-      <main className="nl-app nl-cert-page">
+      <main tabIndex={-1} id="main-content" className="nl-app nl-cert-page">
         <div className="nl-container nl-app__main">
           <Link className="nl-auth__back" href={`/courses/${slug}`}>
             <ArrowLeft size={15} aria-hidden="true" />
@@ -102,7 +102,7 @@ export default async function CertificatePage({
   const issued = (data ?? {}) as { code?: string; score?: number };
   if (!issued.code) {
     return (
-      <main className="nl-app nl-cert-page">
+      <main tabIndex={-1} id="main-content" className="nl-app nl-cert-page">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
             <h1>Certificat indisponible</h1>
@@ -128,7 +128,7 @@ export default async function CertificatePage({
   }).format(issuedAt);
 
   return (
-    <main className="nl-app nl-cert-page">
+    <main tabIndex={-1} id="main-content" className="nl-app nl-cert-page">
       <div className="nl-cert-actions">
         <Link className="nl-btn nl-btn--ghost nl-btn--sm" href={`/courses/${slug}`}>
           <ArrowLeft size={14} aria-hidden="true" />

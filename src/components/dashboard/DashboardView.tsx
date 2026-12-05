@@ -114,7 +114,7 @@ export default function DashboardView({
   const resumeStarted = resumeDone > 0;
 
   return (
-    <main className="nl-app">
+    <main tabIndex={-1} id="main-content" className="nl-app">
       <AppHeader
         displayName={profile.display_name}
         role={profile.role}

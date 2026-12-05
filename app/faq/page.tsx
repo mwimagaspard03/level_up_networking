@@ -12,7 +12,7 @@ export default function FaqPage() {
   return (
     <div className="nl-page">
       <Navbar />
-      <main>
+      <main tabIndex={-1} id="main-content">
         <h1 className="nl-sr-only">Questions fréquentes</h1>
         <Faq />
       </main>

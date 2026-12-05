@@ -23,7 +23,7 @@ export default async function VerifyCertificatePage({
   const certificate = (data ?? null) as CertificateData | null;
 
   return (
-    <main className="nl-app">
+    <main tabIndex={-1} id="main-content" className="nl-app">
       <div className="nl-container nl-app__main">
         <div className="nl-empty">
           {certificate ? (

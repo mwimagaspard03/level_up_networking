@@ -616,3 +616,21 @@ Le bloc de reprise choisit le parcours commencé mais non terminé, puis le prem
 | R6 | Brouillons et résultats isolés par compte | fait |
 
 La correction affiche l'énoncé, la réponse donnée, la bonne réponse et l'explication. Le filtre « À revoir seulement » limite la liste aux erreurs. La jauge place le seuil sur 100 et le résumé calcule les points manquants. L'historique reste limité aux cinq dernières tentatives. Les données locales sont préfixées par l'identifiant de l'élève : un brouillon ou un résultat ne peut plus fuiter vers un autre compte du même navigateur. La ventilation par domaine reste hors périmètre : `AssessmentQuestion` n'expose pas de domaine.
+### Lot 9 — Responsive et accessibilité globale (fait)
+
+| # | Correction | État |
+|---|---|---|
+| A1 | Lien d'évitement global vers le contenu principal | fait |
+| A2 | Cible de focus unique `#main-content` sur toutes les pages | fait |
+| A3 | Anneau de focus visible sur liens, boutons, champs et menus | fait |
+| A4 | Respect de `prefers-reduced-motion` | fait |
+| A5 | En-tête membre replié et non collant sous 1000 px | fait |
+| A6 | Suppression du débordement horizontal de 360 à 1280 px | fait |
+| A7 | Barres collantes d'examen et de correction correctement ancrées | fait |
+| A8 | Menu mobile : libellé, fermeture Échap, focus rendu | fait |
+
+Le lien d'évitement est monté dans `app/layout.tsx`. Il est le premier élément focalisable, glisse à l'écran au focus et place le focus sur `main#main-content`. Les 16 pages portent `tabIndex={-1}` sur `<main>` pour recevoir ce focus. `globals.css` ajoute un anneau doré de 2 px sur tous les contrôles interactifs et coupe animations et transitions quand l'utilisateur demande moins de mouvement.
+
+Sous 1000 px, l'en-tête membre passe sur deux rangées (marque et compte, puis navigation) et cesse d'être collant. Cela libère 157 px de hauteur sur mobile et évite le recouvrement avec les barres collantes d'examen. La grille du lecteur de leçon utilisait `1fr` : une ligne de code large portait la page à 677 px sur un écran de 390 px. Le correctif `minmax(0, 1fr)` et `min-width: 0` sur l'article ramène la largeur au viewport. Le menu mobile expose un libellé Ouvrir/Fermer, se ferme sur Échap et rend le focus au résumé.
+
+Vérifié sur onze pages à 360, 390 et 768 px : aucun débordement horizontal, un seul `h1` par page, toutes les images ont un texte alternatif. Lighthouse : 100 en accessibilité sur accueil, cours, leçon, recherche, FAQ, connexion, quiz et tableau de bord, zéro échec.

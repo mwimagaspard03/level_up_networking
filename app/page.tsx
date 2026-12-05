@@ -62,11 +62,8 @@ export default async function HomePage() {
 
   return (
     <div className="nl-page">
-      <a className="skip-link" href="#main-content">
-        Passer au contenu principal
-      </a>
       <Navbar />
-      <main id="main-content">
+      <main tabIndex={-1} id="main-content">
         <Hero stats={stats} />
         <EntryPoints />
         <LessonPreview />

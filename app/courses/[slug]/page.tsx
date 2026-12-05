@@ -64,7 +64,7 @@ export default async function CoursePage({
     db = await createSupabaseServerClient();
   } catch {
     return (
-      <main className="nl-app">
+      <main tabIndex={-1} id="main-content" className="nl-app">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
             <h1>Catalogue indisponible</h1>
@@ -652,7 +652,7 @@ export default async function CoursePage({
 
   if (profile) {
     return (
-      <main className="nl-app">
+      <main tabIndex={-1} id="main-content" className="nl-app">
         <AppHeader
           displayName={profile.display_name}
           role={profile.role}
@@ -664,7 +664,7 @@ export default async function CoursePage({
   }
 
   return (
-    <main className="nl-app">
+    <main tabIndex={-1} id="main-content" className="nl-app">
       <Navbar />
       {content}
       <Footer />

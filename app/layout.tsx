@@ -58,7 +58,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr">
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#main-content">
+          Passer au contenu principal
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

@@ -67,7 +67,7 @@ export default async function ManageCoursePage({
   }));
 
   return (
-    <main className="nl-app">
+    <main tabIndex={-1} id="main-content" className="nl-app">
       <AppHeader
         displayName={profile.display_name}
         role={profile.role}
