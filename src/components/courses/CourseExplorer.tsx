@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { RotateCcw, Search } from 'lucide-react';
+import { RotateCcw, Search, SearchX } from 'lucide-react';
 import CourseCard, { type CourseCardData } from './CourseCard';
 import {
   CATEGORY_ORDER,
@@ -275,6 +275,9 @@ export default function CourseExplorer({
           </div>
         ) : (
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <SearchX size={22} />
+            </span>
             <h2>Aucun cours ne correspond</h2>
             <p>
               Essaie un autre mot-clé, ou retire un thème ou un niveau pour voir

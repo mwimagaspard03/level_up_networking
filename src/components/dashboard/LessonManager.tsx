@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { renderMarkdown } from '@/src/lib/markdown';
+import { feedbackText, type FeedbackMessage } from '@/src/lib/ui/message';
 
 type Lesson = {
   id: string;
@@ -55,8 +56,12 @@ export default function LessonManager({
   const [moduleTitle, setModuleTitle] = useState('');
   const [editingModuleId, setEditingModuleId] = useState<string | null>(null);
   const [moduleEditTitle, setModuleEditTitle] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const notify = (text: string) => setMessage({ text, tone: 'success' });
+  const fail = (error: unknown, fallback: string) =>
+    setMessage({ text: feedbackText(error, fallback), tone: 'error' });
 
   function resetForm() {
     setEditingId(null);
@@ -72,7 +77,7 @@ export default function LessonManager({
     setSlug(lesson.slug);
     setContent(lesson.content);
     setModuleId(lesson.module_id ?? '');
-    setMessage('Modifiez les champs puis enregistrez la leçon.');
+    setMessage({ text: 'Modifiez les champs puis enregistrez la leçon.', tone: 'info' });
   }
 
   function moduleName(id: string | null) {
@@ -83,7 +88,7 @@ export default function LessonManager({
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       if (editingId) {
         const patch: Record<string, unknown> = { title, slug, content };
@@ -96,7 +101,7 @@ export default function LessonManager({
               : lesson,
           ),
         );
-        setMessage('Leçon mise à jour.');
+        notify('Leçon mise à jour.');
       } else {
         const payload: Record<string, unknown> = {
           course_id: courseId,
@@ -120,12 +125,12 @@ export default function LessonManager({
             module_id: modulesReady ? moduleId || null : null,
           },
         ]);
-        setMessage('Leçon créée en brouillon.');
+        notify('Leçon créée en brouillon.');
       }
       resetForm();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Enregistrement impossible.');
+      fail(error, 'Enregistrement impossible.');
     } finally {
       setBusy(false);
     }
@@ -133,17 +138,17 @@ export default function LessonManager({
 
   async function changeStatus(lesson: Lesson) {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       const status = lesson.status === 'published' ? 'draft' : 'published';
       await call(`/api/admin/lessons/${lesson.id}`, 'PATCH', { status });
       setLessons((current) =>
         current.map((item) => (item.id === lesson.id ? { ...item, status } : item)),
       );
-      setMessage(`Leçon ${status === 'published' ? 'publiée' : 'dépubliée'}.`);
+      notify(`Leçon ${status === 'published' ? 'publiée' : 'dépubliée'}.`);
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Publication impossible.');
+      fail(error, 'Publication impossible.');
     } finally {
       setBusy(false);
     }
@@ -152,15 +157,15 @@ export default function LessonManager({
   async function remove(lesson: Lesson) {
     if (!window.confirm(`Supprimer « ${lesson.title} » et sa progression associée ?`)) return;
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await call(`/api/admin/lessons/${lesson.id}`, 'DELETE');
       setLessons((current) => current.filter((item) => item.id !== lesson.id));
       if (editingId === lesson.id) resetForm();
-      setMessage('Leçon supprimée.');
+      notify('Leçon supprimée.');
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Suppression impossible.');
+      fail(error, 'Suppression impossible.');
     } finally {
       setBusy(false);
     }
@@ -172,7 +177,7 @@ export default function LessonManager({
     const reordered = [...lessons];
     [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await Promise.all(
         reordered.map((lesson, position) =>
@@ -180,13 +185,12 @@ export default function LessonManager({
         ),
       );
       setLessons(reordered.map((lesson, position) => ({ ...lesson, sort_order: position })));
-      setMessage('Ordre des leçons enregistré.');
+      notify('Ordre des leçons enregistré.');
       router.refresh();
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Réordonnancement impossible. Actualisez pour vérifier l’ordre sauvegardé.',
+      fail(
+        error,
+        'Réordonnancement impossible. Actualisez pour vérifier l’ordre sauvegardé.',
       );
       router.refresh();
     } finally {
@@ -197,7 +201,7 @@ export default function LessonManager({
   async function addModule(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       const data = await call('/api/admin/modules', 'POST', {
         course_id: courseId,
@@ -209,10 +213,10 @@ export default function LessonManager({
         { id: data.id, title: moduleTitle.trim(), sort_order: current.length },
       ]);
       setModuleTitle('');
-      setMessage('Module créé.');
+      notify('Module créé.');
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Création du module impossible.');
+      fail(error, 'Création du module impossible.');
     } finally {
       setBusy(false);
     }
@@ -220,7 +224,7 @@ export default function LessonManager({
 
   async function renameModule(module: Module) {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await call(`/api/admin/modules/${module.id}`, 'PATCH', { title: moduleEditTitle });
       setModules((current) =>
@@ -230,10 +234,10 @@ export default function LessonManager({
       );
       setEditingModuleId(null);
       setModuleEditTitle('');
-      setMessage('Module renommé.');
+      notify('Module renommé.');
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Renommage impossible.');
+      fail(error, 'Renommage impossible.');
     } finally {
       setBusy(false);
     }
@@ -248,7 +252,7 @@ export default function LessonManager({
       return;
     }
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await call(`/api/admin/modules/${module.id}`, 'DELETE');
       setModules((current) => current.filter((item) => item.id !== module.id));
@@ -257,10 +261,10 @@ export default function LessonManager({
           lesson.module_id === module.id ? { ...lesson, module_id: null } : lesson,
         ),
       );
-      setMessage('Module supprimé, leçons conservées.');
+      notify('Module supprimé, leçons conservées.');
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Suppression impossible.');
+      fail(error, 'Suppression impossible.');
     } finally {
       setBusy(false);
     }
@@ -272,7 +276,7 @@ export default function LessonManager({
     const reordered = [...modules];
     [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await Promise.all(
         reordered.map((module, position) =>
@@ -280,10 +284,10 @@ export default function LessonManager({
         ),
       );
       setModules(reordered.map((module, position) => ({ ...module, sort_order: position })));
-      setMessage('Ordre des modules enregistré.');
+      notify('Ordre des modules enregistré.');
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Réordonnancement impossible.');
+      fail(error, 'Réordonnancement impossible.');
       router.refresh();
     } finally {
       setBusy(false);
@@ -412,7 +416,15 @@ export default function LessonManager({
       )}
 
       <h2>Leçons</h2>
-      {message && <p className="management-message" role="status">{message}</p>}
+      {message ? (
+        <p
+          className="management-message"
+          data-tone={message.tone}
+          role={message.tone === 'error' ? 'alert' : 'status'}
+        >
+          {message.text}
+        </p>
+      ) : null}
       <div className="management-list">
         {lessons.map((lesson, index) => (
           <article className="management-row" key={lesson.id}>

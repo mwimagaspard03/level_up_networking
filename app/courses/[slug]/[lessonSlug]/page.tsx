@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  CloudOff,
 } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import Navbar from '@/src/components/layout/Navbar';
@@ -55,6 +56,9 @@ export default async function LessonPage({
       <main tabIndex={-1} id="main-content" className="nl-app">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <CloudOff size={22} />
+            </span>
             <h1>Contenu indisponible</h1>
             <p>La base de données n’est pas configurée sur cet environnement.</p>
           </div>

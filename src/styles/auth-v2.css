@@ -199,10 +199,10 @@
 }
 
 .nl-message {
-  border-radius: 10px;
-  padding: 0.7rem 0.85rem;
+  border-radius: 11px;
+  padding: 0.8rem 1rem;
   font-size: 0.82rem;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .nl-message--error {

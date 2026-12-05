@@ -1155,6 +1155,16 @@
   background: rgb(61 214 140 / 8%);
   color: #8ff0c2;
 }
+.nl-app .nl-notice--info {
+  border-color: var(--nl2-border-2);
+  background: rgb(148 163 184 / 6%);
+  color: var(--nl2-steel);
+}
+.nl-app .nl-notice--warning {
+  border-color: rgb(232 189 99 / 30%);
+  background: rgb(232 189 99 / 10%);
+  color: #f0d9a8;
+}
 
 /* ---------- Responsive ---------- */
 
@@ -1347,11 +1357,23 @@
 }
 
 .nl-app .management-message {
-  border: 1px solid rgb(76 158 235 / 35%);
-  border-radius: var(--nl2-radius-sm);
-  background: rgb(76 158 235 / 10%);
-  color: var(--nl2-ice);
-  font-size: 0.84rem;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 11px;
+  background: rgb(148 163 184 / 6%);
+  color: var(--nl2-steel);
+  padding: 0.8rem 1rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.nl-app .management-message[data-tone="success"] {
+  border-color: rgb(61 214 140 / 28%);
+  background: rgb(61 214 140 / 8%);
+  color: #8ff0c2;
+}
+.nl-app .management-message[data-tone="error"] {
+  border-color: rgb(255 123 123 / 28%);
+  background: rgb(255 123 123 / 8%);
+  color: #ffb4b4;
 }
 
 .nl-app .assessment-card,
@@ -2996,5 +3018,135 @@
   .nl-app .nl-attempts__best {
     grid-column: 2;
     justify-self: end;
+  }
+}
+/* ---------- Etats globaux : chargement, erreur, page introuvable ---------- */
+
+.nl-app .nl-status-page {
+  min-height: 100vh;
+}
+.nl-app .nl-status-page__inner {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2.4rem;
+  min-height: 100vh;
+  padding-block: 2.5rem;
+}
+.nl-app .nl-status {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 560px;
+  border: 1px solid var(--nl2-border);
+  border-radius: var(--nl2-radius);
+  background: var(--nl2-surface);
+  padding: 2.6rem 1.5rem;
+  text-align: center;
+}
+.nl-app .nl-status__icon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(232 189 99 / 10%);
+  color: var(--nl2-gold);
+}
+.nl-app .nl-status .nl-eyebrow {
+  margin: 0;
+}
+.nl-app .nl-status h1 {
+  margin: 0;
+  font-family: var(--nl2-display);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.nl-app .nl-status p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--nl2-steel);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.nl-app .nl-status__code {
+  color: var(--nl2-muted);
+  font-family: var(--nl2-mono);
+  font-size: 0.75rem;
+}
+.nl-app .nl-status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+/* Chargement : squelette neutre, pas de saut de mise en page. */
+.nl-app .nl-loading {
+  display: grid;
+  gap: 0.85rem;
+  max-width: 64rem;
+  padding-block: 2rem;
+}
+.nl-app .nl-loading__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+.nl-app .nl-loading__card {
+  display: grid;
+  gap: 0.6rem;
+  border: 1px solid var(--nl2-border);
+  border-radius: var(--nl2-radius);
+  background: var(--nl2-surface);
+  padding: 1rem;
+}
+.nl-app .nl-skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgb(148 163 184 / 8%) 25%, rgb(148 163 184 / 16%) 37%, rgb(148 163 184 / 8%) 63%);
+  background-size: 400% 100%;
+  animation: nl-skeleton 1.4s ease-in-out infinite;
+}
+.nl-app .nl-skeleton--eyebrow {
+  width: 8rem;
+  height: 0.7rem;
+}
+.nl-app .nl-skeleton--title {
+  width: min(24rem, 70%);
+  height: 2.2rem;
+  margin-bottom: 0.4rem;
+}
+.nl-app .nl-skeleton--line {
+  width: 100%;
+  height: 0.85rem;
+}
+.nl-app .nl-skeleton--short {
+  width: 65%;
+}
+.nl-app .nl-skeleton--thumb {
+  width: 100%;
+  height: 5rem;
+  border-radius: 10px;
+}
+
+@keyframes nl-skeleton {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-app .nl-skeleton {
+    animation: none;
+    background: rgb(148 163 184 / 10%);
   }
 }

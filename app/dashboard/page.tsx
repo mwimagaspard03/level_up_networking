@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { WifiOff } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import DashboardView, {
   type BadgeRow,
@@ -41,6 +42,9 @@ export default async function DashboardPage() {
       <main tabIndex={-1} id="main-content" className="nl-app">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <WifiOff size={22} />
+            </span>
             <h1>Connexion indisponible</h1>
             <p>La configuration d’authentification n’est pas encore disponible.</p>
             <Link className="nl-btn nl-btn--primary" href="/login">

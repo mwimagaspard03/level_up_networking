@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Compass } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import CourseCard, {
   type CourseCardData,
@@ -152,6 +153,9 @@ export default async function LearningPage() {
         {courses.length === 0 ? (
           <>
             <div className="nl-empty" style={{ marginBottom: '2rem' }}>
+              <span className="nl-empty__icon" aria-hidden="true">
+                <Compass size={22} />
+              </span>
               <h2>Pas encore inscrit</h2>
               <p>
                 Choisis un parcours dans le catalogue : l’inscription prend un

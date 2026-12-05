@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { WifiOff } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import ExamRunner from '@/src/components/dashboard/ExamRunner';
 import { getRequestIdentity } from '@/src/lib/auth/server';
@@ -22,6 +23,9 @@ export default async function ExamPage({
       <main tabIndex={-1} id="main-content" className="nl-app">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <WifiOff size={22} />
+            </span>
             <h1>Connexion indisponible</h1>
             <p>La configuration d’authentification n’est pas disponible.</p>
             <Link className="nl-btn nl-btn--primary" href="/login">

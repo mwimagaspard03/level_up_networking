@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  CloudOff,
   Lock,
   Play,
   Target,
@@ -67,6 +68,9 @@ export default async function CoursePage({
       <main tabIndex={-1} id="main-content" className="nl-app">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <CloudOff size={22} />
+            </span>
             <h1>Catalogue indisponible</h1>
             <p>La base de données n’est pas configurée sur cet environnement.</p>
             <Link className="nl-btn nl-btn--ghost" href="/">

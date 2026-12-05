@@ -634,3 +634,25 @@ Le lien d'évitement est monté dans `app/layout.tsx`. Il est le premier éléme
 Sous 1000 px, l'en-tête membre passe sur deux rangées (marque et compte, puis navigation) et cesse d'être collant. Cela libère 157 px de hauteur sur mobile et évite le recouvrement avec les barres collantes d'examen. La grille du lecteur de leçon utilisait `1fr` : une ligne de code large portait la page à 677 px sur un écran de 390 px. Le correctif `minmax(0, 1fr)` et `min-width: 0` sur l'article ramène la largeur au viewport. Le menu mobile expose un libellé Ouvrir/Fermer, se ferme sur Échap et rend le focus au résumé.
 
 Vérifié sur onze pages à 360, 390 et 768 px : aucun débordement horizontal, un seul `h1` par page, toutes les images ont un texte alternatif. Lighthouse : 100 en accessibilité sur accueil, cours, leçon, recherche, FAQ, connexion, quiz et tableau de bord, zéro échec.
+
+### Lot 10 — États globaux et messages de formulaire (fait)
+
+| # | Correction | État |
+|---|---|---|
+| B1 | Squelette de chargement global, sans saut de mise en page | fait |
+| B2 | Page d'erreur de route avec Réessayer et retour à l'accueil | fait |
+| B3 | Filet de sécurité `global-error` pour une panne du layout racine | fait |
+| B4 | Page 404 cohérente avec la marque et le thème sombre | fait |
+| B5 | Messages de formulaire unifiés : ton, rôle et association au champ | fait |
+| B6 | Messages d'administration avec tons succès, erreur et information | fait |
+| B7 | États vides homogènes : icône, titre, texte et action | fait |
+
+Le chargement global vit dans `app/loading.tsx`. Il affiche un squelette neutre : sur-titre, titre, lignes de texte et trois cartes. Le bloc reste sous `role="status"` avec un libellé « Chargement de la page » ; les formes animées sont masquées aux lecteurs d'écran. L'animation du dégradé s'arrête sous `prefers-reduced-motion`.
+
+`app/error.tsx` couvre les erreurs de route : icône, titre, explication, référence technique facultative, bouton Réessayer et retour à l'accueil. `app/global-error.tsx` reste autonome, avec styles en ligne, pour les pannes qui cassent le layout racine. `app/not-found.tsx` réutilise le même bloc `nl-status` et propose l'accueil ou le catalogue.
+
+Les formulaires de connexion, d'inscription, de mot de passe et de récupération partagent la même famille `nl-message`. Un message d'erreur porte `role="alert"` et un identifiant relié par `aria-describedby` aux champs concernés. Les champs en erreur exposent aussi `aria-invalid`. Les gestionnaires d'administration utilisent désormais `FeedbackMessage` : ton `success`, `error` ou `info`, rendu par `data-tone`, avec `role="alert"` pour une erreur et `role="status"` sinon.
+
+Les états vides du catalogue, de la recherche, du tableau de bord, des parcours, des leçons et des certificats suivent le même bloc `nl-empty` : icône ronde, titre, phrase utile et action quand une suite existe. La recherche infructueuse propose le catalogue ; un parcours non publié ramène aux cours ; une base absente explique l'indisponibilité sans page blanche.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, route inconnue en 404 avec le nouveau bloc, accueil en 200 après compilation CSS.

@@ -61,6 +61,8 @@ export default function LoginForm({ callbackError = false }: LoginFormProps) {
             required
             maxLength={254}
             disabled={pending}
+            aria-invalid={message ? true : undefined}
+            aria-describedby={message ? 'login-feedback' : undefined}
           />
         </div>
 
@@ -77,11 +79,17 @@ export default function LoginForm({ callbackError = false }: LoginFormProps) {
             required
             maxLength={128}
             disabled={pending}
+            aria-invalid={message ? true : undefined}
+            aria-describedby={message ? 'login-feedback' : undefined}
           />
         </div>
 
         {message ? (
-          <p className="nl-message nl-message--error" role="alert">
+          <p
+            className="nl-message nl-message--error"
+            id="login-feedback"
+            role="alert"
+          >
             {message}
           </p>
         ) : null}

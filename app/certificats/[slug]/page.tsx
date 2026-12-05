@@ -49,6 +49,9 @@ export default async function CertificatePage({
       <main tabIndex={-1} id="main-content" className="nl-app nl-cert-page">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <Award size={22} />
+            </span>
             <h1>Certificat indisponible</h1>
             <p>Ce parcours n’existe pas ou n’est plus publié.</p>
             <Link className="nl-btn nl-btn--ghost" href="/courses">
@@ -76,6 +79,9 @@ export default async function CertificatePage({
             {course.title}
           </Link>
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <Award size={22} />
+            </span>
             <h1>
               {unavailable
                 ? 'Certificats bientôt disponibles'
@@ -105,6 +111,9 @@ export default async function CertificatePage({
       <main tabIndex={-1} id="main-content" className="nl-app nl-cert-page">
         <div className="nl-container nl-app__main">
           <div className="nl-empty">
+            <span className="nl-empty__icon" aria-hidden="true">
+              <Award size={22} />
+            </span>
             <h1>Certificat indisponible</h1>
             <p>Réessaie dans un instant.</p>
             <Link className="nl-btn nl-btn--ghost" href={`/courses/${slug}`}>

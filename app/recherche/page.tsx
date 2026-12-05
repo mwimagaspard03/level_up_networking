@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, SearchX } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import Footer from '@/src/components/layout/Footer';
 import Navbar from '@/src/components/layout/Navbar';
@@ -151,6 +151,9 @@ export default async function SearchPage({
         </p>
       ) : total === 0 ? (
         <div className="nl-empty">
+          <span className="nl-empty__icon" aria-hidden="true">
+            <SearchX size={22} />
+          </span>
           <h2>Aucun résultat</h2>
           <p>
             Aucun parcours ni leçon ne contient « {query} ». Essaie un terme plus

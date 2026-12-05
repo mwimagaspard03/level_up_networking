@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { feedbackText, type FeedbackMessage } from '@/src/lib/ui/message';
 
 type Badge = {
   id: string;
@@ -34,8 +35,12 @@ export default function BadgeManager({ initial }: { initial: Badge[] }) {
   const [icon, setIcon] = useState('award');
   const [xpReward, setXpReward] = useState('0');
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const notify = (text: string) => setMessage({ text, tone: 'success' });
+  const fail = (error: unknown, fallback: string) =>
+    setMessage({ text: feedbackText(error, fallback), tone: 'error' });
 
   function resetForm() {
     setEditingId(null);
@@ -53,28 +58,28 @@ export default function BadgeManager({ initial }: { initial: Badge[] }) {
     setDescription(badge.description);
     setIcon(badge.icon);
     setXpReward(String(badge.xp_reward));
-    setMessage('Modifiez les informations du badge.');
+    setMessage({ text: 'Modifiez les informations du badge.', tone: 'info' });
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     const xp = Number.parseInt(xpReward, 10);
     try {
       if (editingId) {
         await call(`/api/admin/badges/${editingId}`, 'PATCH', { name, description, icon, xp_reward: xp });
         setBadges((current) => current.map((b) => b.id === editingId ? { ...b, name, description, icon, xp_reward: xp } : b));
-        setMessage('Badge mis à jour.');
+        notify('Badge mis à jour.');
       } else {
         const data = await call('/api/admin/badges', 'POST', { slug, name, description, icon, xp_reward: xp });
         setBadges((current) => [...current, { id: data.id, slug, name, description, icon, xp_reward: xp }]);
-        setMessage('Badge créé.');
+        notify('Badge créé.');
       }
       resetForm();
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Enregistrement impossible.');
+      fail(error, 'Enregistrement impossible.');
     } finally {
       setBusy(false);
     }
@@ -83,15 +88,15 @@ export default function BadgeManager({ initial }: { initial: Badge[] }) {
   async function remove(badge: Badge) {
     if (!window.confirm(`Supprimer le badge « ${badge.name} » ?`)) return;
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await call(`/api/admin/badges/${badge.id}`, 'DELETE');
       setBadges((current) => current.filter((b) => b.id !== badge.id));
       if (editingId === badge.id) resetForm();
-      setMessage('Badge supprimé.');
+      notify('Badge supprimé.');
       router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Suppression impossible.');
+      fail(error, 'Suppression impossible.');
     } finally {
       setBusy(false);
     }
@@ -107,7 +112,15 @@ export default function BadgeManager({ initial }: { initial: Badge[] }) {
         <span>{badges.length} badges</span>
       </div>
 
-      {message && <p className="management-message" role="status">{message}</p>}
+      {message ? (
+        <p
+          className="management-message"
+          data-tone={message.tone}
+          role={message.tone === 'error' ? 'alert' : 'status'}
+        >
+          {message.text}
+        </p>
+      ) : null}
 
       <div className="management-list" style={{ marginTop: '1rem' }}>
         {badges.map((badge) => (

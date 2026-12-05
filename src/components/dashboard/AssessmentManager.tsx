@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { AssessmentQuestion } from '@/src/lib/assessments/validation';
+import { feedbackText, type FeedbackMessage } from '@/src/lib/ui/message';
 
 type LessonOption = { id: string; title: string };
 type Assessment = {
@@ -53,8 +54,12 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
   const [lessonId, setLessonId] = useState('');
   const [questions, setQuestions] = useState<EditorQuestion[]>([emptyQuestion()]);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const notify = (text: string) => setMessage({ text, tone: 'success' });
+  const fail = (error: unknown, fallback: string) =>
+    setMessage({ text: feedbackText(error, fallback), tone: 'error' });
 
   async function load() {
     try {
@@ -63,7 +68,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
       setAnswerKeys(data.answerKeys ?? {});
       setExplanations(data.explanations ?? {});
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Évaluations indisponibles.');
+      fail(error, 'Évaluations indisponibles.');
     }
   }
 
@@ -77,7 +82,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
         setAnswerKeys(data.answerKeys ?? {});
         setExplanations(data.explanations ?? {});
       } catch (error) {
-        if (active) setMessage(error instanceof Error ? error.message : 'Évaluations indisponibles.');
+        if (active) fail(error, 'Évaluations indisponibles.');
       }
     }
     void fetchAssessments();
@@ -113,7 +118,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
         : keys[question.id] ?? '',
       explanation: notes[question.id] ?? '',
     })));
-    setMessage('Modifiez les champs puis enregistrez l’évaluation.');
+    setMessage({ text: 'Modifiez les champs puis enregistrez l’évaluation.', tone: 'info' });
   }
 
   function buildPayload() {
@@ -147,20 +152,20 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
   async function saveAssessment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       const payload = buildPayload();
       if (editingId) {
         await requestJson(`/api/admin/assessments/${editingId}`, 'PATCH', payload);
-        setMessage('Évaluation mise à jour.');
+        notify('Évaluation mise à jour.');
       } else {
         await requestJson('/api/admin/assessments', 'POST', payload);
-        setMessage('Évaluation créée en brouillon.');
+        notify('Évaluation créée en brouillon.');
       }
       resetForm();
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Enregistrement impossible.');
+      fail(error, 'Enregistrement impossible.');
     } finally {
       setBusy(false);
     }
@@ -168,7 +173,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
 
   async function changeStatus(assessment: Assessment) {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await requestJson(`/api/admin/assessments/${assessment.id}`, 'PATCH', {
         course_id: assessment.course_id,
@@ -180,10 +185,10 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
         explanations: explanations[assessment.id] ?? {},
         status: assessment.status === 'published' ? 'draft' : 'published',
       });
-      setMessage('Publication mise à jour.');
+      notify('Publication mise à jour.');
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Modification impossible.');
+      fail(error, 'Modification impossible.');
     } finally {
       setBusy(false);
     }
@@ -194,10 +199,10 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
     setBusy(true);
     try {
       await requestJson(`/api/admin/assessments/${assessment.id}`, 'DELETE');
-      setMessage('Évaluation supprimée.');
+      notify('Évaluation supprimée.');
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Suppression impossible.');
+      fail(error, 'Suppression impossible.');
     } finally {
       setBusy(false);
     }
@@ -208,24 +213,24 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
       const data = await requestJson(`/api/admin/assessments/${assessmentId}/attempts`, 'GET');
       setAttempts((current) => ({ ...current, [assessmentId]: data.attempts ?? [] }));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Tentatives indisponibles.');
+      fail(error, 'Tentatives indisponibles.');
     }
   }
 
   async function grade(assessmentId: string, attempt: Attempt, form: HTMLFormElement) {
     const formData = new FormData(form);
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await requestJson(`/api/admin/assessments/${assessmentId}/attempts`, 'PATCH', {
         attempt_id: attempt.id,
         score: Number(formData.get('score')),
         feedback: String(formData.get('feedback') ?? ''),
       });
-      setMessage('Correction enregistrée manuellement.');
+      notify('Correction enregistrée manuellement.');
       await loadAttempts(assessmentId);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Correction impossible.');
+      fail(error, 'Correction impossible.');
     } finally {
       setBusy(false);
     }
@@ -233,7 +238,15 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
 
   return (
     <div className="management-stack">
-      {message && <p className="management-message" role="status">{message}</p>}
+      {message ? (
+        <p
+          className="management-message"
+          data-tone={message.tone}
+          role={message.tone === 'error' ? 'alert' : 'status'}
+        >
+          {message.text}
+        </p>
+      ) : null}
       <section className="management-card">
         <h2>Évaluations</h2>
         {assessments.map((assessment) => (

@@ -89,6 +89,8 @@ export default function SignupForm() {
             required
             maxLength={80}
             disabled={pending}
+            aria-invalid={message ? true : undefined}
+            aria-describedby={message ? 'signup-feedback' : undefined}
           />
         </div>
 
@@ -106,6 +108,8 @@ export default function SignupForm() {
             required
             maxLength={254}
             disabled={pending}
+            aria-invalid={message ? true : undefined}
+            aria-describedby={message ? 'signup-feedback' : undefined}
           />
         </div>
 
@@ -123,8 +127,14 @@ export default function SignupForm() {
             maxLength={128}
             required
             disabled={pending}
+            aria-invalid={message ? true : undefined}
+            aria-describedby={
+              message ? 'signup-feedback signup-password-hint' : 'signup-password-hint'
+            }
           />
-          <span className="nl-hint">8 caractères minimum.</span>
+          <span className="nl-hint" id="signup-password-hint">
+            8 caractères minimum.
+          </span>
         </div>
 
         <div className="nl-field">
@@ -141,12 +151,15 @@ export default function SignupForm() {
             maxLength={128}
             required
             disabled={pending}
+            aria-invalid={message ? true : undefined}
+            aria-describedby={message ? 'signup-feedback' : undefined}
           />
         </div>
 
         {message ? (
           <p
             className={`nl-message ${success ? 'nl-message--success' : 'nl-message--error'}`}
+            id="signup-feedback"
             role={success ? 'status' : 'alert'}
           >
             {message}

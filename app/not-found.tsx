@@ -4,29 +4,21 @@ import BrandName from '@/src/components/branding/BrandName';
 
 export default function NotFound() {
   return (
-    <main tabIndex={-1} id="main-content" className="nl-app">
-      <div
-        className="nl-container nl-app__main"
-        style={{
-          display: 'grid',
-          minHeight: '100vh',
-          alignContent: 'center',
-          justifyItems: 'center',
-          gap: '2.5rem',
-        }}
-      >
+    <main tabIndex={-1} id="main-content" className="nl-app nl-status-page">
+      <div className="nl-container nl-status-page__inner">
         <BrandName />
 
-        <section className="nl-empty" style={{ maxWidth: '520px', width: '100%' }}>
-          <span className="nl-empty__icon" aria-hidden="true">
+        <section className="nl-status">
+          <span className="nl-status__icon" aria-hidden="true">
             <Compass size={22} />
           </span>
-          <h2>Cette page n’existe pas</h2>
+          <p className="nl-eyebrow">Page introuvable</p>
+          <h1>Cette page n’existe pas</h1>
           <p>
             Le lien est peut-être obsolète, ou l’adresse contient une faute de
             frappe. Retourne à l’accueil ou explore le catalogue.
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', justifyContent: 'center' }}>
+          <div className="nl-status__actions">
             <Link className="nl-btn nl-btn--primary" href="/">
               Retour à l’accueil
             </Link>

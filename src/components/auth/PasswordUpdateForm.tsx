@@ -68,6 +68,8 @@ export default function PasswordUpdateForm({ flow }: PasswordUpdateFormProps) {
           maxLength={128}
           required
           disabled={pending}
+          aria-invalid={message ? true : undefined}
+          aria-describedby={message ? 'password-feedback' : undefined}
         />
         <span className="nl-hint">12 caractères minimum.</span>
       </div>
@@ -86,12 +88,15 @@ export default function PasswordUpdateForm({ flow }: PasswordUpdateFormProps) {
           maxLength={128}
           required
           disabled={pending}
+          aria-invalid={message ? true : undefined}
+          aria-describedby={message ? 'password-feedback' : undefined}
         />
       </div>
 
       {message ? (
         <p
           className={`nl-message ${success ? 'nl-message--success' : 'nl-message--error'}`}
+          id="password-feedback"
           role={success ? 'status' : 'alert'}
         >
           {message}

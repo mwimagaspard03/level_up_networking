@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BookOpen, LibraryBig } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import Navbar from '@/src/components/layout/Navbar';
 import Footer from '@/src/components/layout/Footer';
@@ -129,6 +130,9 @@ export default async function CoursesPage() {
 
       {unavailable ? (
         <div className="nl-empty">
+          <span className="nl-empty__icon" aria-hidden="true">
+            <BookOpen size={22} />
+          </span>
           <h2>Catalogue temporairement indisponible</h2>
           <p>
             La connexion à la base de données n’est pas configurée sur cet
@@ -137,6 +141,9 @@ export default async function CoursesPage() {
         </div>
       ) : courses.length === 0 ? (
         <div className="nl-empty">
+          <span className="nl-empty__icon" aria-hidden="true">
+            <LibraryBig size={22} />
+          </span>
           <h2>Les premiers cours arrivent</h2>
           <p>
             Aucun cours publié pour le moment. Les parcours fondamentaux seront

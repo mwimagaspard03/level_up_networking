@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { feedbackText, type FeedbackMessage } from '@/src/lib/ui/message';
 
 type Profile = { id: string; display_name: string | null; role: 'OWNER' | 'ADMIN' | 'STUDENT'; created_at: string };
 type Course = {
@@ -39,8 +40,12 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [logs, setLogs] = useState<AuditEvent[]>([]);
   const [query, setQuery] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [busy, setBusy] = useState(true);
+
+  const notify = (text: string) => setMessage({ text, tone: 'success' });
+  const fail = (error: unknown, fallback: string) =>
+    setMessage({ text: feedbackText(error, fallback), tone: 'error' });
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
@@ -61,7 +66,7 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
         setLogs(auditData.events ?? []);
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Chargement impossible.');
+      fail(error, 'Chargement impossible.');
     } finally {
       setBusy(false);
     }
@@ -84,7 +89,7 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
           setLogs(auditData.events ?? []);
         }
       } catch (error) {
-        if (active) setMessage(error instanceof Error ? error.message : 'Chargement impossible.');
+        if (active) fail(error, 'Chargement impossible.');
       } finally {
         if (active) setBusy(false);
       }
@@ -104,20 +109,20 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
   async function saveCourse(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       const payload = { title, slug, description, category };
       if (editingCourseId) {
         await send(`/api/admin/courses/${editingCourseId}`, 'PATCH', payload);
-        setMessage('Cours mis à jour.');
+        notify('Cours mis à jour.');
       } else {
         await send('/api/admin/courses', 'POST', { ...payload, status: 'draft' });
-        setMessage('Cours créé en brouillon.');
+        notify('Cours créé en brouillon.');
       }
       resetCourseForm();
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Enregistrement impossible.');
+      fail(error, 'Enregistrement impossible.');
     } finally {
       setBusy(false);
     }
@@ -138,14 +143,14 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
     const email = String(data.get('email') ?? '');
     const inviteRole = String(data.get('role') ?? 'STUDENT');
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await send('/api/admin/invitations', 'POST', { email, role: inviteRole });
       form.reset();
-      setMessage('Invitation traitée. La livraison dépend de la configuration d’envoi.');
+      notify('Invitation traitée. La livraison dépend de la configuration d’envoi.');
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Invitation impossible.');
+      fail(error, 'Invitation impossible.');
     } finally {
       setBusy(false);
     }
@@ -153,13 +158,13 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
 
   async function changeRole(id: string, newRole: Profile['role']) {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await send('/api/admin/profiles/role', 'POST', { targetUserId: id, newRole });
-      setMessage('Rôle mis à jour.');
+      notify('Rôle mis à jour.');
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Modification impossible.');
+      fail(error, 'Modification impossible.');
     } finally {
       setBusy(false);
     }
@@ -167,13 +172,13 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
 
   async function changeCourseStatus(course: Course, status: Course['status']) {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       await send(`/api/admin/courses/${course.id}`, 'PATCH', { status });
-      setMessage('Publication du cours mise à jour.');
+      notify('Publication du cours mise à jour.');
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Modification impossible.');
+      fail(error, 'Modification impossible.');
     } finally {
       setBusy(false);
     }
@@ -181,7 +186,7 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
 
   async function resendInvitation(userId: string) {
     setBusy(true);
-    setMessage('');
+    setMessage(null);
     try {
       const response = await fetch('/api/admin/invitations/resend', {
         method: 'POST',
@@ -190,14 +195,14 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok && data.actionCompleted) {
-        setMessage(data.message || 'Le renvoi a été traité; vérifiez le journal avant toute nouvelle tentative.');
+        notify(data.message || 'Le renvoi a été traité; vérifiez le journal avant toute nouvelle tentative.');
         return;
       }
       if (!response.ok) throw new Error(data.message || 'Renvoi impossible.');
-      setMessage(data.message || 'Renvoi d’invitation traité.');
+      notify(data.message || 'Renvoi d’invitation traité.');
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Renvoi impossible.');
+      fail(error, 'Renvoi impossible.');
     } finally {
       setBusy(false);
     }
@@ -208,10 +213,10 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
     setBusy(true);
     try {
       await send(`/api/admin/courses/${course.id}`, 'DELETE');
-      setMessage('Cours supprimé.');
+      notify('Cours supprimé.');
       await load();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Suppression impossible.');
+      fail(error, 'Suppression impossible.');
     } finally {
       setBusy(false);
     }
@@ -223,7 +228,15 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
 
   return (
     <div className="management-stack">
-      {message && <p className="management-message" role="status">{message}</p>}
+      {message ? (
+        <p
+          className="management-message"
+          data-tone={message.tone}
+          role={message.tone === 'error' ? 'alert' : 'status'}
+        >
+          {message.text}
+        </p>
+      ) : null}
 
       <section className="management-card">
         <div className="management-card__head">
