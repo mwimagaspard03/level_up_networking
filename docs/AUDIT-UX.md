@@ -604,3 +604,15 @@ Le sommaire liste les sections `##` et pointe vers des ancres stables, avec un d
 | D5 | Statistiques alignées sur les données réelles, plus de doublon XP | fait |
 
 Le bloc de reprise choisit le parcours commencé mais non terminé, puis le premier parcours non commencé. La liste affiche les parcours dans l'ordre de lecture : commencés, à commencer, terminés. Les recommandations sont triées par niveau, débutant d'abord. La page `/dashboard/learning` garde ses regroupements « En cours » et « Terminés ».
+### Lot 8 — Résultat d'examen (fait)
+
+| # | Correction | État |
+|---|---|---|
+| R1 | Score lisible, jauge avec repère du seuil | fait |
+| R2 | Écart au seuil et évolution depuis la tentative précédente | fait |
+| R3 | Énoncé de chaque question dans la correction | fait |
+| R4 | Historique des tentatives avec réussite, écart et meilleur score | fait |
+| R5 | Dernière correction conservée et consultable sans refaire l'épreuve | fait |
+| R6 | Brouillons et résultats isolés par compte | fait |
+
+La correction affiche l'énoncé, la réponse donnée, la bonne réponse et l'explication. Le filtre « À revoir seulement » limite la liste aux erreurs. La jauge place le seuil sur 100 et le résumé calcule les points manquants. L'historique reste limité aux cinq dernières tentatives. Les données locales sont préfixées par l'identifiant de l'élève : un brouillon ou un résultat ne peut plus fuiter vers un autre compte du même navigateur. La ventilation par domaine reste hors périmètre : `AssessmentQuestion` n'expose pas de domaine.

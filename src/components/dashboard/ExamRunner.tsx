@@ -47,6 +47,7 @@ type ExamRunnerProps = {
     instructions: string;
     questions: AssessmentQuestion[];
   };
+  studentId: string;
   courseSlug: string;
   courseTitle: string;
   timeLimitSeconds: number;
@@ -61,7 +62,91 @@ type StoredState = {
   index: number;
 };
 
-const storageKey = (id: string) => `nl-exam-${id}`;
+type StoredResult = {
+  result: QuizResult;
+  graded: Record<string, string>;
+  timedOut: boolean;
+  savedAt: string;
+};
+
+const storageKey = (userId: string, id: string) => `nl-exam-${userId}-${id}`;
+const resultStorageKey = (userId: string, id: string) =>
+  `nl-exam-result-${userId}-${id}`;
+
+function formatAttemptDate(value: string) {
+  return new Date(value).toLocaleDateString('fr-FR', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function AttemptHistory({
+  attempts,
+  passingScore,
+}: {
+  attempts: Attempt[];
+  passingScore: number;
+}) {
+  if (attempts.length === 0) return null;
+  const scores = attempts
+    .map((attempt) => attempt.score)
+    .filter((score): score is number => score !== null);
+  const best = scores.length > 0 ? Math.max(...scores) : null;
+  const bestPosition = attempts.findIndex(
+    (attempt) => attempt.score !== null && attempt.score === best,
+  );
+
+  return (
+    <div className="nl-attempts">
+      <span className="nl-exam__eyebrow">Tes tentatives</span>
+      <ol className="nl-attempts__list">
+        {attempts.map((attempt, position) => {
+          const previous = attempts
+            .slice(position + 1)
+            .find((item) => item.score !== null);
+          const delta =
+            attempt.score !== null && previous?.score != null
+              ? Math.round(attempt.score - previous.score)
+              : null;
+          const passed =
+            attempt.score !== null && attempt.score >= passingScore;
+          return (
+            <li className="nl-attempts__row" key={attempt.id}>
+              <span className="nl-attempts__date">
+                {formatAttemptDate(attempt.submitted_at)}
+              </span>
+              <span
+                className="nl-attempts__status"
+                data-pass={attempt.score === null ? undefined : passed}
+              >
+                {attempt.score === null
+                  ? 'En attente'
+                  : passed
+                    ? 'Réussi'
+                    : 'Échec'}
+              </span>
+              <b>
+                {attempt.score === null
+                  ? '—'
+                  : `${Math.round(attempt.score)}/100`}
+              </b>
+              <span className="nl-attempts__delta">
+                {delta === null
+                  ? 'Première tentative'
+                  : `${delta > 0 ? '+' : ''}${delta} pts`}
+              </span>
+              {scores.length > 1 && position === bestPosition ? (
+                <span className="nl-attempts__best">Meilleur</span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
 
 function formatClock(totalSeconds: number) {
   const safe = Math.max(0, totalSeconds);
@@ -76,6 +161,7 @@ function formatClock(totalSeconds: number) {
 
 export default function ExamRunner({
   assessment,
+  studentId,
   courseSlug,
   courseTitle,
   timeLimitSeconds,
@@ -98,25 +184,47 @@ export default function ExamRunner({
   const [busy, setBusy] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   const [onlyMissed, setOnlyMissed] = useState(false);
+  const [lastResult, setLastResult] = useState<StoredResult | null>(null);
 
   const answersRef = useRef<Record<string, string>>({});
   const submittingRef = useRef(false);
   const deadlineRef = useRef<number>(0);
   const questionRef = useRef<HTMLDivElement | null>(null);
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
 
+  // Dernier résultat conservé : la correction reste consultable après rechargement.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(
+        resultStorageKey(studentId, assessment.id),
+      );
+      if (!raw) return;
+      const stored = JSON.parse(raw) as StoredResult;
+      if (!stored?.result?.attempt_id || !stored.graded) return;
+      setLastResult(stored);
+    } catch {
+      /* résultat local illisible */
+    }
+  }, [assessment.id, studentId]);
+
+  // Le résultat est annoncé et reçoit le focus après la correction.
+  useEffect(() => {
+    if (screen === 'result') resultHeadingRef.current?.focus();
+  }, [screen]);
+
   // Reprise après rechargement : la copie et l'échéance sont restaurées.
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(storageKey(assessment.id));
+      const raw = window.localStorage.getItem(storageKey(studentId, assessment.id));
       if (!raw) return;
       const stored = JSON.parse(raw) as StoredState;
       if (!stored || typeof stored.deadline !== 'number') return;
       if (stored.deadline > 0 && stored.deadline <= Date.now()) {
-        window.localStorage.removeItem(storageKey(assessment.id));
+        window.localStorage.removeItem(storageKey(studentId, assessment.id));
         return;
       }
       setAnswers(stored.answers ?? {});
@@ -131,7 +239,7 @@ export default function ExamRunner({
     } catch {
       /* état local illisible : on repart de l'accueil */
     }
-  }, [assessment.id, assessment.questions.length]);
+  }, [assessment.id, studentId, assessment.questions.length]);
 
   useEffect(() => {
     let active = true;
@@ -173,16 +281,17 @@ export default function ExamRunner({
     setRemaining(timed ? timeLimitSeconds : 0);
     setTimedOut(false);
     setResult(null);
+    setOnlyMissed(false);
     setScreen('exam');
     try {
       window.localStorage.setItem(
-        storageKey(assessment.id),
+        storageKey(studentId, assessment.id),
         JSON.stringify({ deadline, answers: {}, index: 0 }),
       );
     } catch {
       /* stockage local indisponible */
     }
-  }, [assessment.id, timed, timeLimitSeconds]);
+  }, [assessment.id, studentId, timed, timeLimitSeconds]);
 
   const submitAnswers = useCallback(
     async (payload: Record<string, string>, automatic = false) => {
@@ -215,20 +324,33 @@ export default function ExamRunner({
         }
 
         setGraded(payload);
-        setResult(data as QuizResult);
+        const gradedResult = data as QuizResult;
+        const stored: StoredResult = {
+          result: gradedResult,
+          graded: payload,
+          timedOut: automatic,
+          savedAt: new Date().toISOString(),
+        };
+        setResult(gradedResult);
+        setLastResult(stored);
+        setOnlyMissed(false);
         setScreen('result');
         setAnswers({});
         try {
-          window.localStorage.removeItem(storageKey(assessment.id));
+          window.localStorage.removeItem(storageKey(studentId, assessment.id));
+          window.localStorage.setItem(
+            resultStorageKey(studentId, assessment.id),
+            JSON.stringify(stored),
+          );
         } catch {
           /* stockage local indisponible */
         }
         setAttempts((current) =>
           [
             {
-              id: (data as QuizResult).attempt_id,
-              score: (data as QuizResult).score,
-              submitted_at: new Date().toISOString(),
+              id: gradedResult.attempt_id,
+              score: gradedResult.score,
+              submitted_at: stored.savedAt,
             },
             ...current,
           ].slice(0, 5),
@@ -243,7 +365,7 @@ export default function ExamRunner({
         setBusy(false);
       }
     },
-    [assessment.id, router],
+    [assessment.id, router, studentId],
   );
 
   // Chrono : démarre au clic, continue pendant la revue, soumet à zéro.
@@ -272,7 +394,7 @@ export default function ExamRunner({
     if (screen !== 'exam') return;
     try {
       window.localStorage.setItem(
-        storageKey(assessment.id),
+        storageKey(studentId, assessment.id),
         JSON.stringify({
           deadline: deadlineRef.current,
           answers,
@@ -282,7 +404,7 @@ export default function ExamRunner({
     } catch {
       /* stockage local indisponible */
     }
-  }, [answers, index, screen, assessment.id]);
+  }, [answers, index, screen, assessment.id, studentId]);
 
   // Navigation clavier entre les questions.
   useEffect(() => {
@@ -311,6 +433,29 @@ export default function ExamRunner({
   const missedIds = result
     ? result.feedback.filter((f) => !f.correct).map((f) => f.id)
     : [];
+  const previousAttempt = result
+    ? attempts.find(
+        (attempt) => attempt.id !== result.attempt_id && attempt.score !== null,
+      )
+    : null;
+  const scoreDelta =
+    result && previousAttempt?.score != null
+      ? Math.round(result.score - previousAttempt.score)
+      : null;
+  const scoredAttempts = attempts.filter(
+    (attempt): attempt is Attempt & { score: number } => attempt.score !== null,
+  );
+  const bestScore =
+    scoredAttempts.length > 0
+      ? Math.max(...scoredAttempts.map((attempt) => attempt.score))
+      : null;
+  const missingPoints =
+    result && result.score < passingScore
+      ? Math.max(1, Math.ceil(passingScore - result.score))
+      : 0;
+  const scorePercent = result
+    ? Math.max(0, Math.min(100, Math.round(result.score)))
+    : 0;
   const unansweredNumbers = assessment.questions
     .map((q, i) => (answers[q.id] ? null : i + 1))
     .filter((n): n is number => n !== null);
@@ -385,33 +530,28 @@ export default function ExamRunner({
               <Timer size={16} aria-hidden="true" />
               {timed ? 'Commencer l’examen' : 'Commencer le quiz'}
             </button>
+            {lastResult ? (
+              <button
+                type="button"
+                className="nl-btn nl-btn--ghost"
+                onClick={() => {
+                  setResult(lastResult.result);
+                  setGraded(lastResult.graded);
+                  setTimedOut(lastResult.timedOut);
+                  setOnlyMissed(false);
+                  setScreen('result');
+                }}
+              >
+                <RotateCcw size={15} aria-hidden="true" />
+                Revoir ma dernière correction
+              </button>
+            ) : null}
             <Link className="nl-btn nl-btn--ghost" href={`/courses/${courseSlug}`}>
               Retour au parcours
             </Link>
           </div>
 
-          {attempts.length > 0 ? (
-            <div className="nl-attempts">
-              <span className="nl-exam__eyebrow">Tes tentatives</span>
-              {attempts.map((attempt) => (
-                <div className="nl-attempts__row" key={attempt.id}>
-                  <span>
-                    {new Date(attempt.submitted_at).toLocaleDateString('fr-FR', {
-                      day: '2-digit',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </span>
-                  <b>
-                    {attempt.score === null
-                      ? 'En attente'
-                      : `${Math.round(attempt.score)}/100`}
-                  </b>
-                </div>
-              ))}
-            </div>
-          ) : null}
+          <AttemptHistory attempts={attempts} passingScore={passingScore} />
         </section>
       ) : null}
 
@@ -685,7 +825,7 @@ export default function ExamRunner({
       {screen === 'result' && result ? (
         <section
           className={`nl-exam__result${result.score < passingScore ? ' is-failed' : ''}`}
-          role="status"
+          aria-labelledby="result-title"
         >
           <div className="nl-exam__result-head">
             <div className="nl-exam__score">
@@ -693,7 +833,7 @@ export default function ExamRunner({
               <span>/ 100</span>
             </div>
             <div>
-              <h1>
+              <h1 id="result-title" tabIndex={-1} ref={resultHeadingRef}>
                 {result.score >= passingScore
                   ? timed
                     ? 'Examen réussi'
@@ -705,6 +845,25 @@ export default function ExamRunner({
                 {passingScore}/100
               </p>
             </div>
+          </div>
+
+          <div
+            className="nl-exam__meter"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={scorePercent}
+            aria-label={`Score de ${scorePercent} sur 100, seuil ${passingScore}`}
+          >
+            <span style={{ width: `${scorePercent}%` }} />
+            <i
+              style={{ left: `${passingScore}%` }}
+              aria-hidden="true"
+              title={`Seuil ${passingScore}/100`}
+            />
+            <em style={{ left: `${passingScore}%` }} aria-hidden="true">
+              Seuil
+            </em>
           </div>
 
           {timedOut ? (
@@ -735,20 +894,34 @@ export default function ExamRunner({
 
           <p>
             {result.score >= passingScore
-              ? 'Score au-dessus du seuil. Relis les questions ratées ci-dessous pour consolider avant le jour J.'
-              : 'Lis les explications, révise les domaines faibles, puis retente l’examen. Chaque tentative te fait progresser.'}
+              ? missedIds.length > 0
+                ? 'Score au-dessus du seuil. Relis les questions ratées ci-dessous pour consolider avant le jour J.'
+                : 'Toutes les réponses sont bonnes. Rien à corriger : garde ce rythme pour l’examen.'
+              : `Il manquait ${missingPoints} point${missingPoints > 1 ? 's' : ''} pour atteindre le seuil. Lis les explications, révise les questions ratées, puis retente.`}
+            {scoreDelta !== null
+              ? ` ${scoreDelta > 0 ? '+' : ''}${scoreDelta} point${Math.abs(scoreDelta) > 1 ? 's' : ''} par rapport à ta tentative précédente.`
+              : ''}
+            {bestScore !== null &&
+            result.score >= bestScore &&
+            attempts.length > 1
+              ? ' C’est ton meilleur score.'
+              : ''}
           </p>
 
           <div className="nl-exam__result-actions">
-            <button
-              type="button"
-              className={`nl-exam__toggle${onlyMissed ? ' is-on' : ''}`}
-              onClick={() => setOnlyMissed((value) => !value)}
-              aria-pressed={onlyMissed}
-            >
-              <XCircle size={15} aria-hidden="true" />
-              À revoir seulement ({missedIds.length})
-            </button>
+            {missedIds.length > 0 ? (
+              <button
+                type="button"
+                className={`nl-exam__toggle${onlyMissed ? ' is-on' : ''}`}
+                onClick={() => setOnlyMissed((value) => !value)}
+                aria-pressed={onlyMissed}
+              >
+                <XCircle size={15} aria-hidden="true" />
+                {onlyMissed
+                  ? `Afficher tout (${result.feedback.length})`
+                  : `À revoir seulement (${missedIds.length})`}
+              </button>
+            ) : null}
             <button
               type="button"
               className="nl-btn nl-btn--primary nl-btn--sm"
@@ -767,11 +940,13 @@ export default function ExamRunner({
 
           <ol className="nl-exam__feedback">
             {result.feedback.map((item) => {
-              if (onlyMissed && item.correct) return null;
+              if (onlyMissed && missedIds.length > 0 && item.correct) return null;
               const given = graded[item.id];
               const expectedLabel = optionLabel(item.id, item.expected);
+              const prompt = assessment.questions.find((q) => q.id === item.id)?.prompt;
+              const number = questionIndex.get(item.id) ?? '?';
               return (
-                <li key={item.id} data-correct={item.correct}>
+                <li key={item.id} data-correct={item.correct} id={`q-${number}`}>
                   <div className="nl-exam__feedback-head">
                     <span className="nl-exam__feedback-status">
                       {item.correct ? (
@@ -779,7 +954,7 @@ export default function ExamRunner({
                       ) : (
                         <XCircle size={14} aria-hidden="true" />
                       )}
-                      Question {questionIndex.get(item.id) ?? '?'}
+                      Question {number}
                     </span>
                     <span className="nl-exam__feedback-verdict">
                       {item.correct
@@ -789,6 +964,9 @@ export default function ExamRunner({
                           : 'Sans réponse'}
                     </span>
                   </div>
+                  {prompt ? (
+                    <p className="nl-exam__feedback-prompt">{prompt}</p>
+                  ) : null}
                   {!item.correct && given ? (
                     <p className="nl-exam__given">
                       Ta réponse : <b>{optionLabel(item.id, given)}</b>
@@ -807,28 +985,7 @@ export default function ExamRunner({
             })}
           </ol>
 
-          {attempts.length > 0 ? (
-            <div className="nl-attempts">
-              <span className="nl-exam__eyebrow">Tes tentatives</span>
-              {attempts.map((attempt) => (
-                <div className="nl-attempts__row" key={attempt.id}>
-                  <span>
-                    {new Date(attempt.submitted_at).toLocaleDateString('fr-FR', {
-                      day: '2-digit',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </span>
-                  <b>
-                    {attempt.score === null
-                      ? 'En attente'
-                      : `${Math.round(attempt.score)}/100`}
-                  </b>
-                </div>
-              ))}
-            </div>
-          ) : null}
+          <AttemptHistory attempts={attempts} passingScore={passingScore} />
         </section>
       ) : null}
     </div>

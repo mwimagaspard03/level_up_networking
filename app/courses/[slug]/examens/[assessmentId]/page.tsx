@@ -99,6 +99,7 @@ export default async function ExamPage({
           }}
           courseSlug={slug}
           courseTitle={course.title}
+          studentId={profile.id}
           timeLimitSeconds={timeLimit}
         />
       </main>

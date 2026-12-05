@@ -2797,3 +2797,156 @@
     margin-top: 0.2rem;
   }
 }
+
+/* ---------- Résultat d'examen : score, correction, historique ---------- */
+
+.nl-app .nl-exam__meter {
+  position: relative;
+  height: 0.55rem;
+  margin: 0.2rem 0 0.4rem;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 14%);
+}
+.nl-app .nl-exam__meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2fae74, var(--nl2-success));
+  transition: width 0.4s ease;
+}
+.nl-app .nl-exam__result.is-failed .nl-exam__meter > span {
+  background: linear-gradient(90deg, #c58a2c, var(--nl2-gold));
+}
+.nl-app .nl-exam__meter > i {
+  position: absolute;
+  top: -0.25rem;
+  width: 2px;
+  height: calc(100% + 0.5rem);
+  background: var(--nl2-ice);
+  opacity: 0.7;
+}
+.nl-app .nl-exam__meter > em {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  color: var(--nl2-muted);
+  font-size: 0.65rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+}
+.nl-app .nl-exam__meter + * {
+  margin-top: 0.7rem;
+}
+.nl-app .nl-exam__result-head h1:focus {
+  outline: none;
+}
+.nl-app .nl-exam__result-head h1:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.nl-app .nl-exam__result .nl-exam__result-actions {
+  position: sticky;
+  top: 66px;
+  z-index: 15;
+  border: 1px solid var(--nl2-border);
+  border-radius: 10px;
+  background: rgb(10 18 32 / 94%);
+  padding: 0.55rem 0.7rem;
+  backdrop-filter: blur(10px);
+}
+.nl-app .nl-exam__feedback-prompt {
+  margin: 0 0 0.45rem;
+  color: var(--nl2-ice);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.nl-app .nl-attempts {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--nl2-border);
+  padding-top: 1rem;
+}
+.nl-app .nl-attempts__list {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nl-app .nl-attempts__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  border-bottom: 1px solid var(--nl2-border);
+  padding: 0.5rem 0;
+  color: var(--nl2-steel);
+  font-size: 0.78rem;
+}
+.nl-app .nl-attempts__row:last-child {
+  border-bottom: 0;
+}
+.nl-app .nl-attempts__row b {
+  color: var(--nl2-ice);
+  font-variant-numeric: tabular-nums;
+}
+.nl-app .nl-attempts__date {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nl-app .nl-attempts__status {
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+  color: var(--nl2-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.nl-app .nl-attempts__status[data-pass='true'] {
+  border-color: rgb(61 214 140 / 35%);
+  background: rgb(61 214 140 / 10%);
+  color: var(--nl2-success);
+}
+.nl-app .nl-attempts__status[data-pass='false'] {
+  border-color: rgb(232 189 99 / 35%);
+  background: rgb(232 189 99 / 10%);
+  color: var(--nl2-gold);
+}
+.nl-app .nl-attempts__delta {
+  color: var(--nl2-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.nl-app .nl-attempts__best {
+  grid-column: auto;
+  justify-self: end;
+  color: var(--nl2-gold);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .nl-app .nl-exam__result .nl-exam__result-actions {
+    top: 0;
+  }
+  .nl-app .nl-attempts__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .nl-app .nl-attempts__delta,
+  .nl-app .nl-attempts__best {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
