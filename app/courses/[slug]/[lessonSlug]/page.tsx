@@ -12,6 +12,8 @@ import AppHeader from '@/src/components/dashboard/AppHeader';
 import Navbar from '@/src/components/layout/Navbar';
 import Footer from '@/src/components/layout/Footer';
 import LessonCompleteButton from '@/src/components/dashboard/LessonCompleteButton';
+import LessonSections from '@/src/components/lesson/LessonSections';
+import ReadingProgress from '@/src/components/lesson/ReadingProgress';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import {
@@ -179,6 +181,7 @@ export default async function LessonPage({
 
   const content = (
       <div className="nl-container nl-app__main">
+        <ReadingProgress />
         <Link className="nl-auth__back" href={`/courses/${slug}`}>
           <ArrowLeft size={15} aria-hidden="true" />
           {course.title}
@@ -314,20 +317,7 @@ export default async function LessonPage({
           </article>
 
           <aside className="nl-reader__side">
-            {headings.length > 1 ? (
-              <section className="nl-panel">
-                <div className="nl-panel__head">
-                  <h2 style={{ fontSize: '0.9rem' }}>Dans cette leçon</h2>
-                </div>
-                <ol className="nl-sections">
-                  {headings.map((heading) => (
-                    <li key={heading.id}>
-                      <a href={`#${heading.id}`}>{heading.text}</a>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ) : null}
+            <LessonSections headings={headings} />
 
             <section className="nl-panel">
               <div className="nl-panel__head">

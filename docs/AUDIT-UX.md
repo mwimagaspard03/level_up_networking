@@ -696,3 +696,24 @@ Les cartes de cours, les cartes génériques et les points d'entrée montent de 
 Chaque `main#main-content` entre avec une opacité de 78 % vers 100 % en 240 ms. Le texte reste lisible dès la première image : aucun élément ne démarre à zéro, donc aucun retard de LCP. Le bloc `prefers-reduced-motion` de `src/styles/globals.css` ramène déjà toutes les durées à 0,01 ms. Les transitions nomment leurs propriétés (`transform`, `border-color`, `background-color`, `color`, `box-shadow`) au lieu de `all`.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, transitions calculées sur les cartes (`transform, border-color, box-shadow`), animation de page active, variable de focus sur les options, styles compilés et routes en 200.
+
+### Lot 13 — Confort de lecture des leçons longues (fait)
+
+| # | Correction | État |
+|---|---|---|
+| E1 | Tableaux Markdown rendus en vrai tableau accessible | fait |
+| E2 | Tableau large contenu dans une zone défilable au clavier | fait |
+| E3 | Alignements gauche, centre et droite pris en charge | fait |
+| E4 | Barre de progression de lecture fixe en haut de page | fait |
+| E5 | Sommaire de leçon qui suit la section visible | fait |
+| E6 | Section courante marquée avec `aria-current="location"` | fait |
+| E7 | Sommaire long limité en hauteur et défilable | fait |
+| E8 | Texte courant et titres avec césure équilibrée | fait |
+
+Le rendu Markdown accepte maintenant les tableaux GFM : ligne d'en-tête, ligne de séparation `---`, puis lignes de données. Chaque tableau vit dans `src/lib/markdown.tsx` sous la forme d'une zone `role="region"` avec `tabIndex={0}` et un libellé qui reprend les en-têtes. La zone défile horizontalement quand le tableau dépasse la largeur disponible. Les en-têtes utilisent `scope="col"`. Les cellules gardent le gras, le code et les liens en ligne. Les alignements `:---`, `:---:` et `---:` sont traduits en attributs `data-align` puis en styles.
+
+`src/components/lesson/ReadingProgress.tsx` ajoute une barre fixe de 3 px. Elle lit `scrollY`, `scrollHeight` et `innerHeight`, puis écrit `scaleX` via `requestAnimationFrame`. Elle est `aria-hidden` et reste décorative. `src/components/lesson/LessonSections.tsx` remplace le sommaire statique : il écoute le défilement, choisit le dernier titre passé sous 150 px et pose `aria-current="location"` sur le lien correspondant. Le sommaire est limité à `46vh` et défile au-delà. Le titre actif reçoit un fond doré et une barre gauche pleine.
+
+La typographie de lecture gagne `text-wrap: pretty` sur le texte courant et `text-wrap: balance` sur les titres. Les filets de séparation sont normalisés. Les tableaux ajoutent un fond d'en-tête, des lignes de séparation discrètes et un survol de ligne.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi, leçon en 200. Tableau de test : une zone `region`, quatre en-têtes alignés, `strong` conservé dans une cellule, texte après le tableau intact. Sur la leçon réelle : 15 entrées de sommaire, section active mise à jour, progression `scaleX` de 0 à 0,999 après défilement complet.

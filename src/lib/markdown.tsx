@@ -48,8 +48,32 @@ function paragraph(lines: string[], key: string): ReactNode {
 }
 
 const isBlockStart = (line: string) =>
-  /^\s*(#{1,3}\s|```|>\s?|[-*]\s+|\d+[.)]\s+)/.test(line) ||
+  /^\s*(#{1,3}\s|```|>\s?|[-*]\s+|\d+[.)]\s+|\|)/.test(line) ||
   /^\s*(-{3,}|\*{3,})\s*$/.test(line);
+
+/** Découpe une ligne de tableau Markdown en cellules. */
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+/** Ligne de séparation d'un tableau : | --- | :---: | ---: | */
+function isTableSeparator(line: string): boolean {
+  if (!line.includes('|')) return false;
+  const cells = splitTableRow(line).filter((cell) => cell.length > 0);
+  return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
+
+function tableAlign(cell: string): 'left' | 'center' | 'right' {
+  const trimmed = cell.trim();
+  if (trimmed.startsWith(':') && trimmed.endsWith(':')) return 'center';
+  if (trimmed.endsWith(':')) return 'right';
+  return 'left';
+}
 
 /** Identifiant stable pour ancrer un titre de leçon. */
 export function headingId(text: string): string {
@@ -251,6 +275,65 @@ export function renderMarkdown(source: string | null | undefined): ReactNode {
         <blockquote key={key}>
           {paragraph(quoted, `${key}-q`)}
         </blockquote>,
+      );
+      continue;
+    }
+
+    // Tableau GFM : en-tête, ligne de séparation, puis lignes de données.
+    if (
+      line.includes('|') &&
+      i + 1 < lines.length &&
+      isTableSeparator(lines[i + 1])
+    ) {
+      const headers = splitTableRow(line);
+      const aligns = splitTableRow(lines[i + 1]).map(tableAlign);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+        rows.push(splitTableRow(lines[i]));
+        i += 1;
+      }
+      blocks.push(
+        <div
+          className="nl-table"
+          role="region"
+          aria-label={`Tableau : ${headers.join(', ')}`}
+          tabIndex={0}
+          key={key}
+        >
+          <table>
+            <thead>
+              <tr>
+                {headers.map((header, index) => (
+                  <th
+                    key={`${key}-h${index}`}
+                    scope="col"
+                    data-align={aligns[index] ?? 'left'}
+                  >
+                    {inline(header, `${key}-h${index}`)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={`${key}-r${rowIndex}`}>
+                  {headers.map((_, cellIndex) => (
+                    <td
+                      key={`${key}-r${rowIndex}-c${cellIndex}`}
+                      data-align={aligns[cellIndex] ?? 'left'}
+                    >
+                      {inline(
+                        row[cellIndex] ?? '',
+                        `${key}-r${rowIndex}-c${cellIndex}`,
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
       );
       continue;
     }
