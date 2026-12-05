@@ -593,3 +593,14 @@ La recherche porte sur les titres de parcours et de leçons. Résultats groupés
 | L6 | Listes et sous-titres rendus correctement | fait |
 
 Le sommaire liste les sections `##` et pointe vers des ancres stables, avec un décalage qui tient compte de l’en-tête fixe. Le bloc « Résumé » devient un encadré « À retenir » ; les sections qui le suivent restent dans le flux. Les quiz de parcours sans durée s’ouvrent désormais : le lecteur d’examen affiche « Sans chrono » et ne soumet plus à zéro.
+### Lot 7 — Tableau de bord (fait)
+
+| # | Correction | État |
+|---|---|---|
+| D1 | Bloc « Reprendre » avec la prochaine leçon et un lien direct | fait |
+| D2 | Progression réelle par parcours : leçons terminées, pourcentage, durée | fait |
+| D3 | Liste compacte « Mes parcours » au lieu de cartes répétées | fait |
+| D4 | États vides distincts : aucun parcours, parcours terminé, catalogue vide | fait |
+| D5 | Statistiques alignées sur les données réelles, plus de doublon XP | fait |
+
+Le bloc de reprise choisit le parcours commencé mais non terminé, puis le premier parcours non commencé. La liste affiche les parcours dans l'ordre de lecture : commencés, à commencer, terminés. Les recommandations sont triées par niveau, débutant d'abord. La page `/dashboard/learning` garde ses regroupements « En cours » et « Terminés ».

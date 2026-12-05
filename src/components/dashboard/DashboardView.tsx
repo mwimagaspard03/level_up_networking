@@ -18,6 +18,7 @@ import CourseCard, {
 } from '@/src/components/courses/CourseCard';
 import { getLevelProgress, levelTitle } from '@/src/lib/gamification/levels';
 import { categoryLabel } from '@/src/lib/courses/categories';
+import { formatDuration } from '@/src/lib/reading';
 
 export type BadgeRow = {
   id: string;
@@ -38,16 +39,22 @@ export type DashboardProfile = {
   role: 'OWNER' | 'ADMIN' | 'STUDENT';
 };
 
+/** Cours suivi, enrichi de sa prochaine leçon et de sa durée réelle. */
+export type DashboardCourse = CourseCardData & {
+  nextLesson: { title: string; slug: string } | null;
+};
+
 type DashboardViewProps = {
   profile: DashboardProfile;
   stats: DashboardStats;
   badges: BadgeRow[];
   earnedBadgeIds: Set<string>;
-  enrolledCourses: CourseCardData[];
+  enrolledCourses: DashboardCourse[];
   recommended: CourseCardData[];
-  resumeCourse: CourseCardData | null;
-  resumeLesson: { title: string; slug: string } | null;
+  resumeCourse: DashboardCourse | null;
   completedCount: number;
+  completedCoursesCount: number;
+  publishedCount: number;
 };
 
 const BADGE_ICONS: Record<string, LucideIcon> = {
@@ -88,8 +95,9 @@ export default function DashboardView({
   enrolledCourses,
   recommended,
   resumeCourse,
-  resumeLesson,
   completedCount,
+  completedCoursesCount,
+  publishedCount,
 }: DashboardViewProps) {
   const level = getLevelProgress(stats.xp);
   const streak = effectiveStreak(stats.streak_days, stats.last_activity_date);
@@ -97,6 +105,13 @@ export default function DashboardView({
   const earnedBadges = displayBadges.filter((badge) =>
     earnedBadgeIds.has(badge.id),
   );
+
+  const resumeTotal = resumeCourse?.lessonCount ?? 0;
+  const resumeDone = resumeCourse?.completedCount ?? 0;
+  const resumePercent =
+    resumeTotal > 0 ? Math.round((resumeDone / resumeTotal) * 100) : 0;
+  const resumeComplete = resumeTotal > 0 && resumeDone >= resumeTotal;
+  const resumeStarted = resumeDone > 0;
 
   return (
     <main className="nl-app">
@@ -131,47 +146,54 @@ export default function DashboardView({
         <div className="nl-dash">
           <div className="nl-dash__col">
             {resumeCourse ? (
-              <section className="nl-resume" aria-labelledby="resume-title">
+              <section
+                className={`nl-resume${resumeComplete ? ' nl-resume--done' : ''}`}
+                aria-labelledby="resume-title"
+              >
                 <span className="nl-resume__eyebrow">
                   <Play size={13} aria-hidden="true" />
-                  Reprendre
+                  {resumeComplete
+                    ? 'Parcours terminé'
+                    : resumeStarted
+                      ? 'Reprendre'
+                      : 'Commencer'}
                 </span>
                 <h2 id="resume-title">{resumeCourse.title}</h2>
                 <p>
-                  {resumeLesson
-                    ? `Prochaine leçon : ${resumeLesson.title}`
-                    : 'Toutes les leçons sont terminées. Lance-toi sur un nouveau parcours.'}
+                  {resumeComplete
+                    ? 'Toutes les leçons sont terminées. Passe le quiz du parcours ou choisis une nouvelle série.'
+                    : resumeCourse.nextLesson
+                      ? `Prochaine leçon : ${resumeCourse.nextLesson.title}`
+                      : 'Ce parcours n’a pas encore de leçon publiée.'}
                 </p>
-                <div className="nl-resume__bar">
-                  <span
-                    style={{
-                      width: `${
-                        (resumeCourse.lessonCount ?? 0) > 0
-                          ? Math.round(
-                              ((resumeCourse.completedCount ?? 0) /
-                                (resumeCourse.lessonCount ?? 1)) *
-                                100,
-                            )
-                          : 0
-                      }%`,
-                    }}
-                  />
+                <div
+                  className="nl-resume__bar"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={resumePercent}
+                  aria-label={`Progression dans ${resumeCourse.title}`}
+                >
+                  <span style={{ width: `${resumePercent}%` }} />
                 </div>
                 <div className="nl-resume__meta">
                   <span>
-                    {resumeCourse.completedCount ?? 0}/
-                    {resumeCourse.lessonCount ?? 0} leçons ·{' '}
+                    {resumeDone}/{resumeTotal} leçons · {resumePercent} % ·{' '}
                     {categoryLabel(resumeCourse.category)}
                   </span>
                   <Link
                     className="nl-btn nl-btn--primary nl-btn--sm"
                     href={
-                      resumeLesson
-                        ? `/courses/${resumeCourse.slug}/${resumeLesson.slug}`
+                      resumeCourse.nextLesson
+                        ? `/courses/${resumeCourse.slug}/${resumeCourse.nextLesson.slug}`
                         : `/courses/${resumeCourse.slug}`
                     }
                   >
-                    {resumeLesson ? 'Continuer' : 'Voir le parcours'}
+                    {resumeComplete
+                      ? 'Voir le parcours'
+                      : resumeStarted
+                        ? 'Continuer'
+                        : 'Commencer'}
                     <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
@@ -201,16 +223,73 @@ export default function DashboardView({
               </div>
 
               {enrolledCourses.length > 0 ? (
-                <div className="nl-course-grid">
-                  {enrolledCourses.slice(0, 2).map((course) => (
-                    <CourseCard
-                      key={course.id}
-                      course={course}
-                      showProgress
-                      actionLabel="Continuer"
-                    />
-                  ))}
-                </div>
+                <ul className="nl-dash-courses">
+                  {enrolledCourses.map((course) => {
+                    const total = course.lessonCount ?? 0;
+                    const done = course.completedCount ?? 0;
+                    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+                    const complete = total > 0 && done >= total;
+                    const started = done > 0;
+                    const href = course.nextLesson
+                      ? `/courses/${course.slug}/${course.nextLesson.slug}`
+                      : `/courses/${course.slug}`;
+                    return (
+                      <li
+                        className={`nl-dash-course${complete ? ' nl-dash-course--done' : ''}`}
+                        key={course.id}
+                      >
+                        <div className="nl-dash-course__head">
+                          <Link
+                            className="nl-dash-course__title"
+                            href={`/courses/${course.slug}`}
+                          >
+                            {course.title}
+                          </Link>
+                          <span className="nl-dash-course__cat">
+                            {categoryLabel(course.category)}
+                          </span>
+                        </div>
+                        <div className="nl-dash-course__progress">
+                          <div
+                            className="nl-progress-mini__bar"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={percent}
+                            aria-label={`Progression dans ${course.title}`}
+                          >
+                            <span style={{ width: `${percent}%` }} />
+                          </div>
+                          <small>
+                            {done}/{total} leçons · {percent} %
+                            {course.minutes
+                              ? ` · ${formatDuration(course.minutes)}`
+                              : ''}
+                          </small>
+                        </div>
+                        <p className="nl-dash-course__next">
+                          {complete ? (
+                            'Terminé. Révise avec le quiz du parcours.'
+                          ) : course.nextLesson ? (
+                            <>
+                              Prochaine leçon :{' '}
+                              <b>{course.nextLesson.title}</b>
+                            </>
+                          ) : (
+                            'Aucune leçon publiée pour le moment.'
+                          )}
+                        </p>
+                        <Link
+                          className="nl-btn nl-btn--ghost nl-btn--sm"
+                          href={href}
+                        >
+                          {complete ? 'Revoir' : started ? 'Continuer' : 'Commencer'}
+                          <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               ) : (
                 <p className="nl-notice">
                   <BookOpen size={16} aria-hidden="true" />
@@ -240,8 +319,9 @@ export default function DashboardView({
                 </div>
               ) : (
                 <p className="nl-notice">
-                  Le catalogue est en cours de préparation. Reviens bientôt pour de
-                  nouveaux parcours.
+                  {publishedCount === 0
+                    ? 'Le catalogue est en cours de préparation. Reviens bientôt pour de nouveaux parcours.'
+                    : 'Tu suis déjà tous les parcours publiés. Le catalogue s’enrichit régulièrement.'}
                 </p>
               )}
             </section>
@@ -299,10 +379,12 @@ export default function DashboardView({
               <div className="nl-stats">
                 <div className="nl-stat">
                   <span className="nl-stat__icon" aria-hidden="true">
-                    <Zap size={14} />
+                    <Trophy size={14} />
                   </span>
-                  <b>{stats.xp}</b>
-                  <span>XP total</span>
+                  <b>{completedCoursesCount}</b>
+                  <span>
+                    Parcours terminé{completedCoursesCount === 1 ? '' : 's'}
+                  </span>
                 </div>
                 <div className="nl-stat">
                   <span className="nl-stat__icon" aria-hidden="true">
@@ -316,7 +398,9 @@ export default function DashboardView({
                     <BookOpen size={14} />
                   </span>
                   <b>{completedCount}</b>
-                  <span>Leçons finies</span>
+                  <span>
+                    {completedCount === 1 ? 'Leçon terminée' : 'Leçons terminées'}
+                  </span>
                 </div>
               </div>
             </section>

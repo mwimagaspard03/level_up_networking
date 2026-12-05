@@ -2,10 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import DashboardView, {
   type BadgeRow,
+  type DashboardCourse,
   type DashboardStats,
 } from '@/src/components/dashboard/DashboardView';
 import type { CourseCardData } from '@/src/components/courses/CourseCard';
+import { courseLevel } from '@/src/lib/courses/categories';
 import { getRequestIdentity } from '@/src/lib/auth/server';
+import { readingMinutes } from '@/src/lib/reading';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +29,7 @@ type LessonRow = {
   title: string;
   slug: string;
   sort_order: number;
+  content: string | null;
 };
 
 export default async function DashboardPage() {
@@ -123,7 +127,7 @@ export default async function DashboardPage() {
   if (courseIds.length > 0) {
     const { data: lessonData } = await client
       .from('lessons')
-      .select('id,course_id,title,slug,sort_order')
+      .select('id,course_id,title,slug,sort_order,content')
       .in('course_id', courseIds)
       .eq('status', 'published')
       .order('sort_order');
@@ -131,48 +135,82 @@ export default async function DashboardPage() {
   }
 
   const lessonsByCourse = new Map<string, LessonRow[]>();
+  const minutesByCourse = new Map<string, number>();
   for (const lesson of lessons) {
     const list = lessonsByCourse.get(lesson.course_id) ?? [];
     list.push(lesson);
     lessonsByCourse.set(lesson.course_id, list);
+    minutesByCourse.set(
+      lesson.course_id,
+      (minutesByCourse.get(lesson.course_id) ?? 0) + readingMinutes(lesson.content),
+    );
   }
 
   const enrolledIds = new Set(enrollments.map((row) => row.course_id));
 
-  const enrolledCourses: CourseCardData[] = enrollments.flatMap((row) => {
+  const enrolledCourses: DashboardCourse[] = enrollments.flatMap((row) => {
     if (!row.courses) return [];
     const list = lessonsByCourse.get(row.course_id) ?? [];
+    const next = list.find((lesson) => !completedLessonIds.has(lesson.id));
     return [
       {
         ...row.courses,
         lessonCount: list.length,
         completedCount: list.filter((lesson) => completedLessonIds.has(lesson.id))
           .length,
+        minutes: minutesByCourse.get(row.course_id) ?? 0,
+        nextLesson: next ? { title: next.title, slug: next.slug } : null,
       },
     ];
   });
 
+  const completedCoursesCount = enrolledCourses.filter(
+    (course) =>
+      (course.lessonCount ?? 0) > 0 &&
+      (course.completedCount ?? 0) >= (course.lessonCount ?? 0),
+  ).length;
+
+  // Ordre de lecture : commencés, puis à commencer, puis terminés.
+  const courseRank = (course: DashboardCourse) => {
+    const total = course.lessonCount ?? 0;
+    const done = course.completedCount ?? 0;
+    if (total > 0 && done >= total) return 2;
+    return done > 0 ? 0 : 1;
+  };
+  enrolledCourses.sort((a, b) => courseRank(a) - courseRank(b));
+
   const recommended = publishedCourses
     .filter((course) => !enrolledIds.has(course.id))
+    .sort((a, b) => {
+      const rank = { debutant: 0, intermediaire: 1, avance: 2, tous: 3 };
+      return rank[courseLevel(a.category)] - rank[courseLevel(b.category)];
+    })
     .slice(0, 3)
     .map((course) => {
       const list = lessonsByCourse.get(course.id) ?? [];
-      return { ...course, lessonCount: list.length, completedCount: 0 };
+      return {
+        ...course,
+        lessonCount: list.length,
+        completedCount: 0,
+        minutes: minutesByCourse.get(course.id) ?? 0,
+      };
     });
 
-  // --- Cours à reprendre
-  const inProgress = enrolledCourses.find(
-    (course) =>
-      (course.lessonCount ?? 0) > 0 &&
-      (course.completedCount ?? 0) < (course.lessonCount ?? 0),
-  );
-  const resumeCourse = inProgress ?? enrolledCourses[0] ?? null;
-  let resumeLesson: { title: string; slug: string } | null = null;
-  if (resumeCourse) {
-    const list = lessonsByCourse.get(resumeCourse.id) ?? [];
-    const next = list.find((lesson) => !completedLessonIds.has(lesson.id));
-    resumeLesson = next ? { title: next.title, slug: next.slug } : null;
-  }
+  // --- Cours à reprendre : priorité au parcours commencé mais non terminé
+  const resumeCourse =
+    enrolledCourses.find(
+      (course) =>
+        (course.lessonCount ?? 0) > 0 &&
+        (course.completedCount ?? 0) > 0 &&
+        (course.completedCount ?? 0) < (course.lessonCount ?? 0),
+    ) ??
+    enrolledCourses.find(
+      (course) =>
+        (course.lessonCount ?? 0) > 0 &&
+        (course.completedCount ?? 0) < (course.lessonCount ?? 0),
+    ) ??
+    enrolledCourses[0] ??
+    null;
 
   return (
     <DashboardView
@@ -183,8 +221,9 @@ export default async function DashboardPage() {
       enrolledCourses={enrolledCourses}
       recommended={recommended}
       resumeCourse={resumeCourse}
-      resumeLesson={resumeLesson}
       completedCount={completedLessonIds.size}
+      completedCoursesCount={completedCoursesCount}
+      publishedCount={publishedCourses.length}
     />
   );
 }
