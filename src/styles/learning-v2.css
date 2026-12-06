@@ -1124,7 +1124,7 @@
 
 .nl-app .nl-result {
   display: grid;
-  gap: 1rem;
+  gap: 1.1rem;
   border: 1px solid rgb(61 214 140 / 28%);
   border-radius: var(--nl2-radius);
   background:
@@ -1138,10 +1138,16 @@
     radial-gradient(80% 100% at 100% 0%, rgb(232 189 99 / 10%), transparent 65%),
     var(--nl2-surface);
 }
+.nl-app .nl-result__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.3rem;
+}
 .nl-app .nl-result__score {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 .nl-app .nl-result__score b {
   font-family: var(--nl2-display);
@@ -1153,10 +1159,25 @@
   color: var(--nl2-steel);
   font-size: 0.85rem;
 }
+.nl-app .nl-result__eyebrow {
+  color: var(--nl2-gold);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
 .nl-app .nl-result h3 {
-  margin: 0;
+  margin: 0.15rem 0 0.25rem;
   font-family: var(--nl2-display);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+}
+.nl-app .nl-result h3:focus {
+  outline: none;
+}
+.nl-app .nl-result h3:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 .nl-app .nl-result p {
   margin: 0;
@@ -1164,36 +1185,186 @@
   font-size: 0.86rem;
   line-height: 1.6;
 }
-.nl-app .nl-result__xp {
+.nl-app .nl-result__meter {
+  position: relative;
+  height: 0.55rem;
+  margin-bottom: 0.9rem;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 14%);
+}
+.nl-app .nl-result__meter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2fa86e, var(--nl2-success));
+  transition: width 320ms ease;
+}
+.nl-app .nl-result--low .nl-result__meter > span {
+  background: linear-gradient(90deg, #b98b35, var(--nl2-gold));
+}
+.nl-app .nl-result__meter > i {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: calc(100% + 6px);
+  border-radius: 2px;
+  background: var(--nl2-ice);
+  opacity: 0.55;
+}
+.nl-app .nl-result__meter > em {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  transform: translateX(-50%);
+  color: var(--nl2-muted);
+  font-size: 0.66rem;
+  font-style: normal;
+  white-space: nowrap;
+}
+.nl-app .nl-result__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+.nl-app .nl-result__facts div {
+  border: 1px solid var(--nl2-border);
+  border-radius: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  background: rgb(6 11 20 / 30%);
+}
+.nl-app .nl-result__facts dt {
+  color: var(--nl2-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.nl-app .nl-result__facts dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--nl2-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.nl-app .nl-result__revision {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+  border: 1px solid rgb(232 189 99 / 26%);
+  border-radius: 0.7rem;
+  background: rgb(232 189 99 / 8%);
+  padding: 0.8rem 0.95rem;
+}
+.nl-app .nl-result__revision > svg {
+  flex-shrink: 0;
+  color: var(--nl2-gold);
+}
+.nl-app .nl-result__revision > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.nl-app .nl-result__revision b {
+  font-size: 0.85rem;
+}
+.nl-app .nl-result__revision p {
+  margin: 0.15rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.nl-app .nl-result__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nl-app .nl-result__toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  border: 1px solid var(--nl2-border-2);
   border-radius: 999px;
-  background: rgb(232 189 99 / 14%);
-  padding: 0.35rem 0.7rem;
-  color: var(--nl2-gold);
+  background: transparent;
+  padding: 0.4rem 0.8rem;
+  color: var(--nl2-steel);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.nl-app .nl-result__toggle:hover {
+  color: var(--nl2-ice);
+  border-color: rgb(232 189 99 / 45%);
+}
+.nl-app .nl-result__toggle[aria-pressed="true"] {
+  border-color: rgb(232 189 99 / 55%);
+  background: rgb(232 189 99 / 12%);
+  color: var(--nl2-gold);
 }
 .nl-app .nl-result__feedback {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.55rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .nl-app .nl-result__feedback li {
+  display: grid;
+  gap: 0.2rem;
+  border: 1px solid var(--nl2-border);
+  border-left: 3px solid var(--nl2-border-2);
+  border-radius: 0.6rem;
+  padding: 0.7rem 0.85rem;
+  background: rgb(6 11 20 / 25%);
+}
+.nl-app .nl-result__feedback li[data-correct="true"] {
+  border-left-color: var(--nl2-success);
+}
+.nl-app .nl-result__feedback li[data-correct="false"] {
+  border-left-color: var(--nl2-danger);
+}
+.nl-app .nl-result__feedback-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.nl-app .nl-result__line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.nl-app .nl-result__feedback li[data-correct="true"] .nl-result__line {
+  color: #8ff0c2;
+}
+.nl-app .nl-result__feedback li[data-correct="false"] .nl-result__line {
+  color: #ffb4b4;
+}
+.nl-app .nl-result__verdict {
+  color: var(--nl2-muted);
+  font-size: 0.72rem;
+}
+.nl-app .nl-result__prompt {
+  margin: 0.1rem 0 0.05rem;
+  color: var(--nl2-ice);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.nl-app .nl-result__answer {
   color: var(--nl2-steel);
   font-size: 0.8rem;
 }
-.nl-app .nl-result__feedback li[data-correct="true"] {
+.nl-app .nl-result__answer--ok b {
   color: #8ff0c2;
 }
-.nl-app .nl-result__feedback li[data-correct="false"] {
-  color: #ffb4b4;
+.nl-app .nl-result__explanation {
+  max-width: 70ch;
+  color: var(--nl2-steel);
+  font-size: 0.8rem;
+  line-height: 1.55;
 }
 
 
@@ -1748,32 +1919,6 @@
     color: #333;
   }
 }
-
-/* ---------- Feedback de quiz détaillé ---------- */
-.nl-app .nl-result__feedback li {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-}
-
-.nl-app .nl-result__line {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.nl-app .nl-result__answer {
-  color: var(--nl2-ice);
-  font-size: 0.82rem;
-}
-
-.nl-app .nl-result__explanation {
-  max-width: 70ch;
-  color: var(--nl2-steel);
-  font-size: 0.8rem;
-  line-height: 1.55;
-}
-
 
 /* ---------- Examen blanc ---------- */
 

@@ -5,12 +5,13 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  BookOpen,
   CheckCircle2,
   RotateCcw,
   Sparkles,
+  Target,
   Timer,
   XCircle,
-  Zap,
 } from 'lucide-react';
 import type { AssessmentQuestion } from '@/src/lib/assessments/validation';
 
@@ -70,6 +71,8 @@ export default function QuizRunner({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [result, setResult] = useState<QuizResult | null>(null);
+  const [graded, setGraded] = useState<Record<string, string>>({});
+  const [onlyMissed, setOnlyMissed] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [started, setStarted] = useState(!timed);
@@ -78,10 +81,16 @@ export default function QuizRunner({
 
   const answersRef = useRef<Record<string, string>>({});
   const submittingRef = useRef(false);
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
+
+  // Le résultat reçoit le focus après la correction : le lecteur d'écran l'annonce.
+  useEffect(() => {
+    if (result) resultHeadingRef.current?.focus();
+  }, [result]);
 
   useEffect(() => {
     let active = true;
@@ -133,6 +142,8 @@ export default function QuizRunner({
         }
 
         setResult(data as QuizResult);
+        setGraded(payload);
+        setOnlyMissed(false);
         setAnswers({});
         setAttempts((current) => [
           {
@@ -184,41 +195,102 @@ export default function QuizRunner({
   const showStart = timed && !started && !result;
   const passed = result ? result.score >= passingScore : false;
 
+  function answerLabel(questionId: string, value: string | null | undefined) {
+    if (!value) return '';
+    const question = assessment.questions.find(
+      (candidate) => candidate.id === questionId,
+    );
+    if (question?.type === 'single_choice') {
+      return (
+        question.options?.find((option) => option.id === value)?.text ?? value
+      );
+    }
+    return value;
+  }
+
+  const scorePercent = result ? Math.round(result.score) : 0;
+  const givenTotal = Object.keys(graded).filter(
+    (key) => (graded[key] ?? '').trim() !== '',
+  ).length;
+  const unansweredTotal = result
+    ? Math.max(0, result.total - givenTotal)
+    : 0;
+  const missedFeedback = result
+    ? result.feedback.filter((item) => !item.correct)
+    : [];
+  const visibleFeedback = result
+    ? onlyMissed && missedFeedback.length > 0
+      ? missedFeedback
+      : result.feedback
+    : [];
+  const previousAttempt = result
+    ? attempts.find(
+        (attempt) =>
+          attempt.id !== result.attempt_id && attempt.score !== null,
+      )
+    : undefined;
+  const scoreDelta =
+    result && previousAttempt && previousAttempt.score !== null
+      ? Math.round(result.score) - Math.round(previousAttempt.score)
+      : null;
+  const bestScore = result
+    ? Math.max(result.score, ...attempts.map((attempt) => attempt.score ?? 0))
+    : null;
+  const missingPoints = result
+    ? Math.max(0, Math.ceil(passingScore - result.score))
+    : 0;
+  const resultTitleId = `quiz-result-title-${assessment.id}`;
+
   return (
     <div className="nl-quiz">
       {result ? (
-        <div
+        <section
           className={`nl-result${result.score < passingScore ? ' nl-result--low' : ''}`}
-          role="status"
+          aria-labelledby={resultTitleId}
         >
-          <div className="nl-result__score">
-            <b>{Math.round(result.score)}</b>
-            <span>/ 100 · {result.correct}/{result.total} bonnes réponses</span>
+          <div className="nl-result__head">
+            <div className="nl-result__score">
+              <b>{scorePercent}</b>
+              <span>/ 100</span>
+            </div>
+            <div>
+              <span className="nl-result__eyebrow">
+                {kind === 'exam' ? 'Examen blanc' : 'Quiz de parcours'}
+              </span>
+              <h3 id={resultTitleId} tabIndex={-1} ref={resultHeadingRef}>
+                {kind === 'exam'
+                  ? passed
+                    ? 'Examen réussi'
+                    : result.score >= 70
+                      ? 'Proche du seuil'
+                      : 'Seuil non atteint'
+                  : result.score >= 100
+                    ? 'Sans faute, bravo !'
+                    : result.score >= 60
+                      ? 'Quiz validé'
+                      : 'Presque ! Encore un effort'}
+              </h3>
+              <p>
+                {result.correct}/{result.total} bonnes réponses · seuil{' '}
+                {passingScore}/100
+              </p>
+            </div>
           </div>
 
-          <h3>
-            {kind === 'exam'
-              ? passed
-                ? 'Examen réussi'
-                : result.score >= 70
-                  ? 'Proche du seuil'
-                  : 'Seuil non atteint'
-              : result.score >= 100
-                ? 'Sans faute, bravo !'
-                : result.score >= 60
-                  ? 'Quiz validé'
-                  : 'Presque ! Encore un effort'}
-          </h3>
-
-          <p>
-            {kind === 'exam'
-              ? passed
-                ? `Score au-dessus du seuil de ${passingScore}/100. Les questions ratées indiquent les domaines à revoir avant le jour J.`
-                : `Le seuil de réussite est ${passingScore}/100. Lis les explications ci-dessous, révise les domaines faibles, puis retente l’examen.`
-              : result.score >= 60
-                ? 'Tu maîtrises les bases de ce module. Continue sur le parcours suivant.'
-                : 'Relis les leçons du parcours puis retente le quiz : chaque tentative te fait progresser.'}
-          </p>
+          <div
+            className="nl-result__meter"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={scorePercent}
+            aria-label={`Score de ${scorePercent} sur 100, seuil ${passingScore}`}
+          >
+            <span style={{ width: `${scorePercent}%` }} />
+            <i style={{ left: `${passingScore}%` }} aria-hidden="true" />
+            <em style={{ left: `${passingScore}%` }} aria-hidden="true">
+              Seuil
+            </em>
+          </div>
 
           {timedOut ? (
             <p className="nl-notice nl-notice--error" role="alert">
@@ -227,61 +299,95 @@ export default function QuizRunner({
             </p>
           ) : null}
 
-          {result.xp_awarded > 0 ? (
-            <span className="nl-result__xp">
-              <Zap size={14} aria-hidden="true" />
-              +{result.xp_awarded} XP gagnés
-            </span>
+          <dl className="nl-result__facts">
+            <div>
+              <dt>Bonnes</dt>
+              <dd>{result.correct}</dd>
+            </div>
+            <div>
+              <dt>Fausses</dt>
+              <dd>{Math.max(0, result.total - result.correct - unansweredTotal)}</dd>
+            </div>
+            <div>
+              <dt>Sans réponse</dt>
+              <dd>{unansweredTotal}</dd>
+            </div>
+            <div>
+              <dt>XP</dt>
+              <dd>+{result.xp_awarded}</dd>
+            </div>
+          </dl>
+
+          <p>
+            {kind === 'exam'
+              ? passed
+                ? missedFeedback.length > 0
+                  ? 'Score au-dessus du seuil. Relis les questions ratées pour consolider avant le jour J.'
+                  : 'Toutes les réponses sont bonnes. Rien à corriger : garde ce rythme pour l’examen.'
+                : `Il manquait ${missingPoints} point${missingPoints > 1 ? 's' : ''} pour atteindre le seuil. Lis les explications, révise les questions ratées, puis retente.`
+              : result.score >= 60
+                ? missedFeedback.length > 0
+                  ? 'Quiz validé. Les explications ci-dessous ciblent les points à consolider.'
+                  : 'Sans faute. Tu maîtrises ce module : passe au parcours suivant.'
+                : 'Relis les leçons du parcours puis retente le quiz : chaque tentative te fait progresser.'}
+            {scoreDelta !== null
+              ? ` ${scoreDelta > 0 ? '+' : ''}${scoreDelta} point${Math.abs(scoreDelta) > 1 ? 's' : ''} par rapport à ta tentative précédente.`
+              : ''}
+            {bestScore !== null &&
+            result.score >= bestScore &&
+            attempts.length > 1
+              ? ' C’est ton meilleur score.'
+              : ''}
+          </p>
+
+          {missedFeedback.length > 0 ? (
+            <div className="nl-result__revision">
+              <Target size={18} aria-hidden="true" />
+              <div>
+                <b>
+                  Révision ciblée · {missedFeedback.length} question
+                  {missedFeedback.length > 1 ? 's' : ''}
+                </b>
+                <p>
+                  Reprends les questions{' '}
+                  {missedFeedback
+                    .map((item) => questionIndex.get(item.id))
+                    .filter(Boolean)
+                    .join(', ')}
+                  . Chaque explication rappelle la règle à retenir.
+                </p>
+              </div>
+              <Link
+                className="nl-btn nl-btn--ghost nl-btn--sm"
+                href={`/courses/${courseSlug}#programme`}
+              >
+                <BookOpen size={14} aria-hidden="true" />
+                Ouvrir les leçons
+              </Link>
+            </div>
           ) : null}
 
-          <ul className="nl-result__feedback">
-            {result.feedback.map((item, feedbackIndex) => {
-              const question = assessment.questions.find(
-                (candidate) => candidate.id === item.id,
-              );
-              const answerLabel =
-                question?.type === 'single_choice' && item.expected
-                  ? question.options?.find(
-                      (option) => option.id === item.expected,
-                    )?.text ?? ''
-                  : item.expected ?? '';
-
-              return (
-                <li
-                  key={item.id}
-                  data-correct={item.correct}
-                  style={{ '--nl-i': feedbackIndex } as CSSProperties}
-                >
-                  <span className="nl-result__line">
-                    {item.correct ? (
-                      <CheckCircle2 size={14} aria-hidden="true" />
-                    ) : (
-                      <XCircle size={14} aria-hidden="true" />
-                    )}
-                    Question {questionIndex.get(item.id) ?? '?'} —{' '}
-                    {item.correct ? 'bonne réponse' : 'à revoir'}
-                  </span>
-                  {!item.correct && answerLabel ? (
-                    <span className="nl-result__answer">
-                      Bonne réponse : <b>{answerLabel}</b>
-                    </span>
-                  ) : null}
-                  {item.explanation ? (
-                    <span className="nl-result__explanation">
-                      {item.explanation}
-                    </span>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="nl-quiz__footer">
+          <div className="nl-result__actions">
+            {missedFeedback.length > 0 ? (
+              <button
+                type="button"
+                className="nl-result__toggle"
+                onClick={() => setOnlyMissed((value) => !value)}
+                aria-pressed={onlyMissed}
+              >
+                <XCircle size={15} aria-hidden="true" />
+                {onlyMissed
+                  ? `Afficher tout (${result.feedback.length})`
+                  : `À revoir seulement (${missedFeedback.length})`}
+              </button>
+            ) : null}
             <button
               type="button"
               className="nl-btn nl-btn--primary nl-btn--sm"
               onClick={() => {
                 setResult(null);
+                setGraded({});
+                setOnlyMissed(false);
                 setTimedOut(false);
                 setStarted(!timed);
               }}
@@ -296,7 +402,66 @@ export default function QuizRunner({
               Retour au parcours
             </Link>
           </div>
-        </div>
+
+          <ol className="nl-result__feedback">
+            {visibleFeedback.map((item, feedbackIndex) => {
+              const question = assessment.questions.find(
+                (candidate) => candidate.id === item.id,
+              );
+              const given = graded[item.id];
+              const givenLabel = answerLabel(item.id, given);
+              const expectedLabel = answerLabel(item.id, item.expected);
+
+              return (
+                <li
+                  key={item.id}
+                  data-correct={item.correct}
+                  style={{ '--nl-i': feedbackIndex } as CSSProperties}
+                >
+                  <div className="nl-result__feedback-head">
+                    <span className="nl-result__line">
+                      {item.correct ? (
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                      ) : (
+                        <XCircle size={14} aria-hidden="true" />
+                      )}
+                      Question {questionIndex.get(item.id) ?? '?'}
+                    </span>
+                    <span className="nl-result__verdict">
+                      {item.correct
+                        ? 'Correcte'
+                        : given
+                          ? 'Réponse fausse'
+                          : 'Sans réponse'}
+                    </span>
+                  </div>
+
+                  {question ? (
+                    <p className="nl-result__prompt">{question.prompt}</p>
+                  ) : null}
+
+                  {!item.correct && givenLabel ? (
+                    <p className="nl-result__answer">
+                      Ta réponse : <b>{givenLabel}</b>
+                    </p>
+                  ) : null}
+
+                  {!item.correct && expectedLabel ? (
+                    <p className="nl-result__answer nl-result__answer--ok">
+                      Bonne réponse : <b>{expectedLabel}</b>
+                    </p>
+                  ) : null}
+
+                  {item.explanation ? (
+                    <p className="nl-result__explanation">
+                      {item.explanation}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
       ) : showStart ? (
         <div className="nl-notice nl-reveal" style={{ display: 'block' }}>
           <p

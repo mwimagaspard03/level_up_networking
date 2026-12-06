@@ -783,3 +783,24 @@ Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi
 `/dashboard/learning` calcule les durées à partir du contenu publié, puis estime le temps restant. La page sépare les parcours commencés, les parcours jamais ouverts, les parcours terminés et les parcours sans leçon. L'état vide interroge le catalogue et affiche trois suggestions réelles, ordonnées par niveau puis par ordre de catégorie, avec leur nombre de leçons et leur durée. Le titre de l'onglet devient « Mes parcours ».
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle : 2 parcours, 2 leçons terminées, prochaine leçon correcte, durées 39 et 37 min, 50 % et 0 %, liens directs vers `tcp-ip-encapsulation` et `anatomie-adresse-ipv4`, temps restant 57 min. État vide : trois cartes réelles, 4 leçons et 37 à 39 min. État terminé : parcours classé dans « Terminés », bouton « Voir le parcours ». Mobile 360 px : aucune largeur dépassée, grille sur une colonne. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 17 — Résultat de quiz (fait)
+
+| # | Correction | État |
+|---|---|---|
+| I1 | Score et seuil sur une jauge lisible | fait |
+| I2 | Bonnes, fausses et sans réponse comptées séparément | fait |
+| I3 | Écart avec la tentative précédente et meilleur score | fait |
+| I4 | Énoncé de chaque question dans la correction | fait |
+| I5 | Réponse donnée et bonne réponse côte à côte | fait |
+| I6 | Filtre « À revoir seulement » avec compteur | fait |
+| I7 | Bloc « Révision ciblée » vers les leçons du parcours | fait |
+| I8 | Focus et annonce du résultat après correction | fait |
+
+La correction du quiz de parcours (`QuizRunner`) reprend le niveau de l'examen blanc. Le score est complété par une jauge avec repère de seuil. Quatre compteurs séparent les bonnes réponses, les fausses, les questions sans réponse et l'XP. Le message compare le score à la tentative précédente et signale un meilleur score.
+
+Chaque question corrigée affiche désormais son énoncé, la réponse donnée, la bonne réponse et l'explication. Le bouton « À revoir seulement » filtre la liste sur les questions ratées. Un bloc « Révision ciblée » nomme les numéros à reprendre et renvoie vers `#programme` pour rouvrir les leçons.
+
+Après correction, le titre du résultat reçoit le focus et un contour visible. Le bloc est une `section` nommée par ce titre, et non plus une `div role="status"` qui aurait annoncé tout le contenu d'un coup.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. Première tentative : 70/100, 7 bonnes, 3 fausses, 0 sans réponse, +20 XP, questions 2, 5 et 7 listées. Filtre : 3 éléments affichés puis 10. Deuxième tentative : 10/100, classe `nl-result--low`, « −60 points par rapport à ta tentative précédente », 9 questions à revoir. Énoncés, réponses données, bonnes réponses et explications présents. Focus sur le titre « Quiz validé ». Mobile 360 px : aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
