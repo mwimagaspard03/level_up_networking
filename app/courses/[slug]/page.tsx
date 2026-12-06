@@ -358,36 +358,116 @@ export default async function CoursePage({
                   Créer un compte gratuit
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link className="nl-btn nl-btn--ghost" href="/login">
-                  J’ai déjà un compte
-                </Link>
+                {firstLesson ? (
+                  <Link
+                    className="nl-btn nl-btn--ghost"
+                    href={`/courses/${slug}/${firstLesson.slug}`}
+                  >
+                    Lire l’aperçu gratuit
+                  </Link>
+                ) : null}
               </>
             ) : profile.role !== 'STUDENT' ? (
               <Link className="nl-btn nl-btn--ghost" href="/dashboard/management">
                 Gérer ce cours
               </Link>
             ) : enrolled ? (
-              <Link
-                className="nl-btn nl-btn--primary nl-btn--lg"
-                href={
-                  nextLesson
-                    ? `/courses/${slug}/${nextLesson.slug}`
-                    : firstLesson
-                      ? `/courses/${slug}/${firstLesson.slug}`
-                      : '#programme'
-                }
-              >
-                <Play size={16} aria-hidden="true" />
-                {completedCount === 0
-                  ? 'Commencer le parcours'
-                  : nextLesson
-                    ? 'Reprendre'
-                    : 'Revoir le cours'}
-              </Link>
+              <>
+                <Link
+                  className="nl-btn nl-btn--primary nl-btn--lg"
+                  href={
+                    nextLesson
+                      ? `/courses/${slug}/${nextLesson.slug}`
+                      : firstLesson
+                        ? `/courses/${slug}/${firstLesson.slug}`
+                        : '#programme'
+                  }
+                >
+                  <Play size={16} aria-hidden="true" />
+                  {completedCount === 0
+                    ? 'Commencer le parcours'
+                    : nextLesson
+                      ? 'Reprendre'
+                      : 'Revoir le cours'}
+                </Link>
+                <Link className="nl-btn nl-btn--ghost" href="#programme">
+                  Voir le programme
+                </Link>
+                {lessons.length > 0 && completedCount === lessons.length ? (
+                  <Link className="nl-btn nl-btn--ghost" href={`/certificats/${slug}`}>
+                    Mon certificat
+                  </Link>
+                ) : null}
+              </>
             ) : (
-              <EnrollButton courseId={course.id} />
+              <>
+                <EnrollButton
+                  courseId={course.id}
+                  continueHref={
+                    nextLesson
+                      ? `/courses/${slug}/${nextLesson.slug}`
+                      : firstLesson
+                        ? `/courses/${slug}/${firstLesson.slug}`
+                        : '#programme'
+                  }
+                  continueLabel={
+                    completedCount === 0 ? 'Commencer le parcours' : 'Reprendre'
+                  }
+                />
+                {firstLesson ? (
+                  <Link
+                    className="nl-btn nl-btn--ghost"
+                    href={`/courses/${slug}/${firstLesson.slug}`}
+                  >
+                    Lire l’aperçu gratuit
+                  </Link>
+                ) : null}
+              </>
             )}
           </div>
+
+          {!profile ? (
+            <p className="nl-course-hero__note">
+              Compte gratuit ·{' '}
+              <Link
+                href={`/login?next=${encodeURIComponent(`/courses/${slug}`)}`}
+              >
+                déjà inscrit ? Se connecter
+              </Link>
+            </p>
+          ) : profile.role === 'STUDENT' ? (
+            <p className="nl-course-hero__note">
+              {enrolled ? (
+                nextLesson ? (
+                  <>
+                    Prochaine leçon : <b>{nextLesson.title}</b> · {percent} %
+                    terminé
+                  </>
+                ) : (
+                  <>
+                    <b>Parcours terminé</b> · {completedCount}/{lessons.length}{' '}
+                    leçons
+                  </>
+                )
+              ) : (
+                'Inscription gratuite · toutes les leçons et l’évaluation débloquées.'
+              )}
+            </p>
+          ) : null}
+
+          {enrolled && lessons.length > 0 ? (
+            <div
+              className="nl-course-hero__progress"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              aria-valuetext={`${completedCount} leçons terminées sur ${lessons.length}`}
+              aria-label={`Progression dans ${course.title}`}
+            >
+              <span style={{ width: `${percent}%` }} />
+            </div>
+          ) : null}
 
           <div className="nl-course-hero__stats">
             <div>
@@ -686,7 +766,17 @@ export default async function CoursePage({
                 L’inscription est gratuite et immédiate. Tu débloques toutes les
                 leçons et le quiz de ce parcours.
               </p>
-              <EnrollButton courseId={course.id} label="Rejoindre ce parcours" />
+              <EnrollButton
+                courseId={course.id}
+                label="Rejoindre ce parcours"
+                continueHref={
+                  nextLesson
+                    ? `/courses/${slug}/${nextLesson.slug}`
+                    : firstLesson
+                      ? `/courses/${slug}/${firstLesson.slug}`
+                      : '#programme'
+                }
+              />
             </section>
           ) : null}
         </aside>

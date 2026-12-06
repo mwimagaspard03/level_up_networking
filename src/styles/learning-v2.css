@@ -696,6 +696,44 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+.nl-app .nl-enroll {
+  display: grid;
+  gap: 0.6rem;
+}
+.nl-app .nl-enroll .nl-notice {
+  max-width: 46ch;
+  margin: 0;
+}
+.nl-app .nl-course-hero p.nl-course-hero__note {
+  margin: 0.9rem 0 0;
+  color: var(--nl2-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.nl-app .nl-course-hero__note b {
+  color: var(--nl2-ice);
+  font-weight: 600;
+}
+.nl-app .nl-course-hero__note a {
+  color: var(--nl2-gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nl-app .nl-course-hero__progress {
+  max-width: 32rem;
+  height: 0.4rem;
+  margin-top: 0.9rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 14%);
+}
+.nl-app .nl-course-hero__progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2fa86e, var(--nl2-success));
+  transition: width 320ms ease;
+}
 .nl-app .nl-course-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);

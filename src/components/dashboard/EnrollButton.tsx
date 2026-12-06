@@ -1,22 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, GraduationCap, Play } from 'lucide-react';
 
 type EnrollButtonProps = {
   courseId: string;
   label?: string;
+  /** Destination proposée dès l'inscription confirmée. */
+  continueHref?: string;
+  continueLabel?: string;
 };
 
 export default function EnrollButton({
   courseId,
   label = 'S’inscrire gratuitement',
+  continueHref,
+  continueLabel = 'Commencer le parcours',
 }: EnrollButtonProps) {
   const router = useRouter();
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [enrolled, setEnrolled] = useState(false);
 
   async function enroll() {
     setBusy(true);
@@ -30,7 +37,8 @@ export default function EnrollButton({
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || 'Inscription impossible.');
-      setMessage('Inscription confirmée. Les leçons sont accessibles.');
+      setEnrolled(true);
+      setMessage('Inscription confirmée. Toutes les leçons sont accessibles.');
       router.refresh();
     } catch (caught) {
       setError(true);
@@ -43,21 +51,29 @@ export default function EnrollButton({
   }
 
   return (
-    <div className="nl-quiz">
-      <button
-        className="nl-btn nl-btn--primary nl-btn--lg"
-        type="button"
-        disabled={busy}
-        onClick={() => void enroll()}
-      >
-        <GraduationCap size={17} aria-hidden="true" />
-        {busy ? 'Inscription…' : label}
-        {!busy ? <ArrowRight size={16} aria-hidden="true" /> : null}
-      </button>
+    <div className="nl-enroll">
+      {enrolled && continueHref ? (
+        <Link className="nl-btn nl-btn--primary nl-btn--lg" href={continueHref}>
+          <Play size={16} aria-hidden="true" />
+          {continueLabel}
+          <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      ) : (
+        <button
+          className="nl-btn nl-btn--primary nl-btn--lg"
+          type="button"
+          disabled={busy}
+          onClick={() => void enroll()}
+        >
+          <GraduationCap size={17} aria-hidden="true" />
+          {busy ? 'Inscription…' : label}
+          {!busy ? <ArrowRight size={16} aria-hidden="true" /> : null}
+        </button>
+      )}
       {message ? (
         <p
           className={`nl-notice${error ? ' nl-notice--error' : ' nl-notice--success'}`}
-          role="status"
+          role={error ? 'alert' : 'status'}
         >
           {message}
         </p>

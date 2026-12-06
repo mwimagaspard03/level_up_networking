@@ -824,3 +824,22 @@ Après l'enregistrement, `router.refresh()` met à jour le sommaire, le compteur
 La carte d'évaluation lit `time_limit_seconds`. Elle affiche « Évaluation du parcours » avec « Répondre au quiz », ou « Examen blanc · chronométré » avec la durée et « Passer l'examen ». La barre de navigation basse n'est plus `position: sticky` : elle reste dans le flux et ne recouvre plus le texte ni la carte d'évaluation.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. État initial : « Leçon lue ? », « Ensuite : Le modèle OSI en 7 couches », 0/4 terminées. Après validation : « Leçon terminée », pastille verte, prochaine leçon, 1/4 terminées, coche verte dans le sommaire, 25 % sur la page du parcours, défilement conservé. Après « Marquer à revoir » : retour à « Leçon lue ? », 0/4, message « Leçon marquée à revoir. ». Mobile 360 px : panneau et barre à 313 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 19 — Page cours : inscription, reprise et choix du parcours (fait)
+
+| # | Correction | État |
+|---|---|---|
+| K1 | Visiteur : compte gratuit, aperçu et lien de connexion contextuel | fait |
+| K2 | Carte de progression avec valeurs annoncées | fait |
+| K3 | Prochaine leçon et pourcentage affichés en clair | fait |
+| K4 | Après inscription, le bouton mène directement à la première leçon | fait |
+| K5 | Carte latérale d'inscription alignée sur le parcours | fait |
+| K6 | État terminé : « Revoir le cours » et certificat | fait |
+
+La page cours sépare maintenant trois publics. Le visiteur voit « Créer un compte gratuit », « Lire l'aperçu gratuit » et une note « Compte gratuit · déjà inscrit ? Se connecter » qui conserve la destination via `next`. L'apprenant non inscrit voit le bouton d'inscription, puis un lien vers la première leçon.
+
+`EnrollButton` accepte `continueHref` et `continueLabel`. Après confirmation de l'inscription, il remplace le bouton par un lien primaire vers la prochaine leçon. L'apprenant ne reste plus devant un bouton mort.
+
+L'en-tête du parcours affiche « Prochaine leçon : … · 50 % terminé », ou « Parcours terminé · 4/4 leçons ». La carte de progression porte `role="progressbar"`, `aria-valuenow`, `aria-valuetext` et le nom du cours. Les compteurs restent « Leçons », durée, évaluations et niveau.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. Visiteur : deux actions, note et lien `next` corrects. Après connexion sans inscription : « S'inscrire gratuitement », note « Inscription gratuite · toutes les leçons et l'évaluation débloquées. ». Après inscription : « Commencer le parcours », « Voir le programme », progression 0 %, 1 évaluation. À 2/4 : « Reprendre » vers `tcp-ip-encapsulation`, note « 50 % terminé », barre à 50. À 4/4 : « Revoir le cours », « Mon certificat », note « Parcours terminé · 4/4 leçons », barre à 100. Mobile 360 px : héros 313 px, barre et note 260 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
