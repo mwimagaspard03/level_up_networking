@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const questions = [
   {
     question: "Est-ce vraiment gratuit ?",
@@ -35,7 +37,8 @@ export default function Faq() {
           Tout ce qu’il faut savoir
         </h2>
         <p className="nl-lead">
-          Une question qui n’est pas ici ? Écris-nous, on répond rapidement.
+          Une question qui n’est pas ici ?{" "}
+          <Link href="/contact">Écris-nous</Link>, on répond rapidement.
         </p>
 
         <div className="nl-faq">

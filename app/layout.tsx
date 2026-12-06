@@ -4,6 +4,7 @@ import "./globals.css";
 import "../src/styles/landing-v2.css";
 import "../src/styles/auth-v2.css";
 import "../src/styles/learning-v2.css";
+import "../src/styles/legal-v2.css";
 
 const inter = Inter({
   subsets: ["latin"],

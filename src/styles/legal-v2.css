@@ -1,0 +1,218 @@
+/* ==========================================================================
+   Pages légales — mentions, confidentialité, contact
+   ========================================================================== */
+
+.nl-app .nl-legal__head {
+  max-width: 48rem;
+  margin-bottom: 2.2rem;
+}
+
+.nl-app .nl-legal__head h1 {
+  margin: 0.7rem 0 0;
+  color: var(--nl2-ice);
+  font-family: var(--nl2-display);
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.nl-app .nl-legal__head p {
+  max-width: 60ch;
+  margin: 0.8rem 0 0;
+  color: var(--nl2-steel);
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.nl-app .nl-legal__updated {
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.nl-app .nl-legal__layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.nl-app .nl-legal__toc {
+  position: sticky;
+  top: 6rem;
+  border: 1px solid var(--nl2-border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  background: var(--nl2-surface);
+}
+
+.nl-app .nl-legal__toc h2 {
+  margin: 0 0 0.7rem;
+  color: var(--nl2-ice);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nl-app .nl-legal__toc ol {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nl-app .nl-legal__toc a {
+  display: block;
+  border-left: 2px solid var(--nl2-border);
+  padding: 0.25rem 0 0.25rem 0.65rem;
+  color: var(--nl2-steel);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: border-color 160ms var(--nl2-ease), color 160ms var(--nl2-ease);
+}
+
+.nl-app .nl-legal__toc a:hover,
+.nl-app .nl-legal__toc a:focus-visible {
+  border-left-color: var(--nl2-gold);
+  color: var(--nl2-ice);
+}
+
+.nl-app .nl-legal__content {
+  max-width: 48rem;
+}
+
+.nl-app .nl-legal__content h2 {
+  scroll-margin-top: 6.5rem;
+}
+
+.nl-app .nl-legal__content ul {
+  margin: 0 0 1.2rem;
+  padding-left: 1.2rem;
+}
+
+.nl-app .nl-legal__content li {
+  margin-bottom: 0.45rem;
+}
+
+.nl-app .nl-legal__content a {
+  color: var(--nl2-gold);
+  text-decoration: underline;
+  text-decoration-color: rgb(232 189 99 / 40%);
+  text-underline-offset: 3px;
+}
+
+.nl-app .nl-legal__content a:hover {
+  color: var(--nl2-ice);
+  text-decoration-color: var(--nl2-ice);
+}
+
+.nl-app .nl-legal__note {
+  margin: 1.4rem 0;
+  border-left: 2px solid var(--nl2-gold);
+  border-radius: 0 10px 10px 0;
+  padding: 0.9rem 1.1rem;
+  background: rgb(232 189 99 / 6%);
+  color: var(--nl2-steel);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.nl-app .nl-legal__note strong {
+  color: var(--nl2-ice);
+}
+
+.nl-app .nl-legal__content .nl-legal__channels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.4rem 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.nl-app .nl-legal__content .nl-legal__channels li {
+  margin: 0;
+}
+
+.nl-app .nl-legal__channel {
+  border: 1px solid var(--nl2-border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 3%), transparent 60%),
+    var(--nl2-surface);
+}
+
+.nl-app .nl-legal__channel h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  color: var(--nl2-ice);
+  font-family: var(--nl2-font);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nl-app .nl-legal__channel h3 svg {
+  color: var(--nl2-gold);
+}
+
+.nl-app .nl-legal__channel p {
+  margin: 0 0 0.55rem;
+  color: var(--nl2-steel);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.nl-app .nl-legal__channel a {
+  color: var(--nl2-gold);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.nl-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  margin-left: auto;
+}
+
+.nl-footer__legal a {
+  color: var(--nl2-muted);
+  font-size: 0.76rem;
+  transition: color 160ms var(--nl2-ease);
+}
+
+.nl-footer__legal a:hover,
+.nl-footer__legal a:focus-visible {
+  color: var(--nl2-ice);
+}
+
+@media (max-width: 900px) {
+  .nl-app .nl-legal__layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.4rem;
+  }
+
+  .nl-app .nl-legal__toc {
+    position: static;
+  }
+
+  .nl-app .nl-legal__content h2 {
+    scroll-margin-top: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .nl-app .nl-legal__content .nl-legal__channels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

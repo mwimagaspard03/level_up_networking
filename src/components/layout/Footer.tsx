@@ -41,6 +41,9 @@ export default function Footer() {
                 <Link href="/faq">Questions fréquentes</Link>
               </li>
               <li>
+                <Link href="/contact">Contact</Link>
+              </li>
+              <li>
                 <Link href="/#apropos">À propos</Link>
               </li>
               <li>
@@ -106,7 +109,11 @@ export default function Footer() {
           <span>
             © {new Date().getFullYear()} NETWORKING LEVEL UP · Créé par <strong>Mwima Mupila Gaspard</strong> (Cisco Networking Technician & CyberSecurity Analyst)
           </span>
-          <span>Fait pour les apprenants en réseaux.</span>
+          <nav className="nl-footer__legal" aria-label="Liens légaux">
+            <Link href="/mentions-legales">Mentions légales</Link>
+            <Link href="/confidentialite">Confidentialité</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
         </div>
       </div>
     </footer>

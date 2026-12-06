@@ -741,3 +741,24 @@ Les pages `/courses/[slug]` et `/courses/[slug]/[lessonSlug]` exposent maintenan
 `CreatorPhoto` rend directement le monogramme « MG » avec `role="img"` et un libellé accessible. Aucune requête vers `/creator-gaspard.jpg` ne part plus, donc plus de 404 dans la console.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi, dix routes en 200. Titres, canoniques, `og:url` et `og:image` contrôlés sur l'accueil, le catalogue, un cours, une leçon, la FAQ, l'inscription, la connexion, le tableau de bord et la recherche. Sitemap : 66 URL dont les cours et leçons publiés. Console d'accueil : aucune erreur.
+
+### Lot 15 — Pages légales, contact et liens de pied de page (fait)
+
+| # | Correction | État |
+|---|---|---|
+| G1 | Page de mentions légales complète | fait |
+| G2 | Politique de confidentialité détaillée | fait |
+| G3 | Page de contact avec canaux réels | fait |
+| G4 | Liens légaux cohérents dans le pied de page | fait |
+| G5 | Lien de contact ajouté à la FAQ | fait |
+| G6 | Pages légales ajoutées au sitemap | fait |
+| G7 | Métadonnées propres à chaque page | fait |
+| G8 | Mise en page légale responsive avec sommaire | fait |
+
+`src/components/legal/LegalPage.tsx` fournit une enveloppe commune : barre de navigation, retour à l'accueil, en-tête, date de mise à jour, sommaire latéral et pied de page. Le sommaire devient un bloc statique sous 900 px et chaque titre garde une marge de défilement pour ne pas passer sous l'en-tête. `src/styles/legal-v2.css` porte les styles de lecture, les encadrés et les cartes de contact.
+
+`/mentions-legales` couvre l'éditeur, l'hébergement Vercel et Supabase, la propriété intellectuelle, les données personnelles, la responsabilité et le droit applicable. Un encadré précise l'absence d'affiliation à Cisco et l'absence de garantie de réussite à l'examen. `/confidentialite` détaille les données de compte, de progression et techniques, les finalités, les cookies de session, les destinataires, la conservation, les droits et la sécurité. `/contact` regroupe l'e-mail, WhatsApp et Facebook, avec les informations à fournir, les délais, les demandes de données et le signalement d'une faille. Aucun formulaire factice n'est ajouté : les canaux sont directs.
+
+Le pied de page expose désormais un bloc `nav` « Mentions légales », « Confidentialité » et « Contact » à côté du copyright, et la colonne Ressources pointe vers `/contact`. La FAQ relie sa phrase « Écris-nous » à la page de contact. Le sitemap passe de 66 à 69 URL.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi, trois routes en 200. Sommaires : 7, 9 et 5 entrées. Ancres testées : `#droits` place le titre à 142 px du haut, hors zone masquée. Pied de page : trois liens légaux présents et stylés. Sitemap : 69 URL dont les trois pages. Lighthouse mentions légales : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
