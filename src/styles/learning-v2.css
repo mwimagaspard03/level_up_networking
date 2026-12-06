@@ -2961,10 +2961,60 @@
   line-height: 1.55;
 }
 
+.nl-app .nl-lesson-end {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.8rem;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 12px;
+  padding: 1.15rem 1.25rem;
+  background:
+    radial-gradient(80% 120% at 0% 0%, rgb(232 189 99 / 6%), transparent 60%),
+    var(--nl2-surface);
+}
+.nl-app .nl-lesson-end__copy h2 {
+  margin: 0.35rem 0 0;
+  font-family: var(--nl2-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.nl-app .nl-lesson-end__copy p {
+  max-width: 58ch;
+  margin: 0.35rem 0 0;
+  color: var(--nl2-steel);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+.nl-app .nl-lesson-end__next {
+  color: var(--nl2-muted);
+  font-size: 0.8rem;
+}
+.nl-app .nl-lesson-end__next b {
+  color: var(--nl2-ice);
+  font-weight: 600;
+}
+.nl-app .nl-lesson-end__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+.nl-app .nl-lesson-end__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 999px;
+  background: rgb(61 214 140 / 12%);
+  padding: 0.38rem 0.75rem;
+  color: #8ff0c2;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.nl-app .nl-lesson-end .nl-notice {
+  margin: 0;
+}
+
 .nl-app .nl-reader__dock {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 20;
   display: flex;
   grid-column: 1;
   align-items: center;
@@ -3025,9 +3075,6 @@
   }
   .nl-app .nl-reader__dock-link {
     max-width: 46%;
-  }
-  .nl-app .nl-reader__dock {
-    bottom: 0.6rem;
   }
 }
 

@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  ClipboardCheck,
   CloudOff,
 } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
@@ -214,17 +215,28 @@ export default async function LessonPage({
     ...extractLessonHeadings(lessonAfter),
   ];
 
-  let assessment: { id: string; title: string } | null = null;
+  let assessment: {
+    id: string;
+    title: string;
+    time_limit_seconds: number | null;
+  } | null = null;
   if (enrolled) {
     try {
       const { data } = await db
         .from('assessments')
-        .select('id,title')
+        .select('id,title,time_limit_seconds')
         .eq('course_id', course.id)
         .eq('status', 'published')
         .order('created_at')
         .limit(1);
-      assessment = ((data ?? []) as Array<{ id: string; title: string }>)[0] ?? null;
+      assessment =
+        ((
+          data ?? []
+        ) as Array<{
+          id: string;
+          title: string;
+          time_limit_seconds: number | null;
+        }>)[0] ?? null;
     } catch {
       assessment = null;
     }
@@ -342,24 +354,35 @@ export default async function LessonPage({
                 lessonId={lesson.id}
                 completed={isDone}
                 nextHref={next ? `/courses/${slug}/${next.slug}` : undefined}
+                nextTitle={next?.title}
               />
             )}
 
             {assessment ? (
               <aside className="nl-lesson-quiz" aria-labelledby="lesson-quiz-title">
                 <div>
-                  <span className="nl-eyebrow">Examen du parcours</span>
+                  <span className="nl-eyebrow">
+                    <ClipboardCheck size={13} aria-hidden="true" />
+                    {assessment.time_limit_seconds
+                      ? 'Examen blanc · chronométré'
+                      : 'Évaluation du parcours'}
+                  </span>
                   <h2 id="lesson-quiz-title">{assessment.title}</h2>
                   <p>
-                    Questions corrigées et expliquées. Tu peux le retenter autant
-                    de fois que nécessaire.
+                    {assessment.time_limit_seconds
+                      ? `Questions corrigées et expliquées · ${Math.round(
+                          assessment.time_limit_seconds / 60,
+                        )} min. Tu peux le retenter autant de fois que nécessaire.`
+                      : 'Questions corrigées et expliquées. Tu peux le retenter autant de fois que nécessaire.'}
                   </p>
                 </div>
                 <Link
                   className="nl-btn nl-btn--ghost nl-btn--sm"
                   href={`/courses/${slug}/examens/${assessment.id}`}
                 >
-                  Passer l’examen
+                  {assessment.time_limit_seconds
+                    ? 'Passer l’examen'
+                    : 'Répondre au quiz'}
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </aside>

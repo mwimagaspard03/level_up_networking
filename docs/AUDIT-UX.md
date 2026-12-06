@@ -804,3 +804,23 @@ Chaque question corrigée affiche désormais son énoncé, la réponse donnée, 
 Après correction, le titre du résultat reçoit le focus et un contour visible. Le bloc est une `section` nommée par ce titre, et non plus une `div role="status"` qui aurait annoncé tout le contenu d'un coup.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. Première tentative : 70/100, 7 bonnes, 3 fausses, 0 sans réponse, +20 XP, questions 2, 5 et 7 listées. Filtre : 3 éléments affichés puis 10. Deuxième tentative : 10/100, classe `nl-result--low`, « −60 points par rapport à ta tentative précédente », 9 questions à revoir. Énoncés, réponses données, bonnes réponses et explications présents. Focus sur le titre « Quiz validé ». Mobile 360 px : aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 18 — Fin de leçon et navigation (fait)
+
+| # | Correction | État |
+|---|---|---|
+| J1 | Panneau « Fin de leçon » au lieu d'un bouton isolé | fait |
+| J2 | État terminé distinct : pastille verte et « Marquer à revoir » | fait |
+| J3 | Prochaine leçon nommée et liée | fait |
+| J4 | Message de progression annoncé | fait |
+| J5 | Sommaire, compteur et barre latérale rafraîchis sans rechargement | fait |
+| J6 | Carte d'évaluation adaptée au quiz ou à l'examen chronométré | fait |
+| J7 | Barre de navigation basse sortie du flux flottant | fait |
+
+`LessonCompleteButton` devient un panneau de fin de lecture. À l'état ouvert, il affiche « Leçon lue ? », une phrase d'action et le bouton « Marquer comme terminée ». À l'état terminé, il montre une pastille « Terminée », un bouton secondaire « Marquer à revoir » et un bouton primaire « Leçon suivante ». La prochaine leçon est nommée une fois dans le texte « Ensuite : … » et une fois dans le nom accessible du bouton.
+
+Après l'enregistrement, `router.refresh()` met à jour le sommaire, le compteur `x/y leçons terminées`, la coche de la leçon et la progression du parcours. Le défilement est conservé : l'utilisateur reste en fin de leçon. Le message de confirmation utilise `role="status"`.
+
+La carte d'évaluation lit `time_limit_seconds`. Elle affiche « Évaluation du parcours » avec « Répondre au quiz », ou « Examen blanc · chronométré » avec la durée et « Passer l'examen ». La barre de navigation basse n'est plus `position: sticky` : elle reste dans le flux et ne recouvre plus le texte ni la carte d'évaluation.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. État initial : « Leçon lue ? », « Ensuite : Le modèle OSI en 7 couches », 0/4 terminées. Après validation : « Leçon terminée », pastille verte, prochaine leçon, 1/4 terminées, coche verte dans le sommaire, 25 % sur la page du parcours, défilement conservé. Après « Marquer à revoir » : retour à « Leçon lue ? », 0/4, message « Leçon marquée à revoir. ». Mobile 360 px : panneau et barre à 313 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
