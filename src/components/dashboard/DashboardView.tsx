@@ -4,7 +4,6 @@ import {
   Award,
   BookOpen,
   Flame,
-  Play,
   Sparkles,
   Star,
   Target,
@@ -13,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
+import ResumePanel from '@/src/components/dashboard/ResumePanel';
 import CourseCard, {
   type CourseCardData,
 } from '@/src/components/courses/CourseCard';
@@ -106,13 +106,6 @@ export default function DashboardView({
     earnedBadgeIds.has(badge.id),
   );
 
-  const resumeTotal = resumeCourse?.lessonCount ?? 0;
-  const resumeDone = resumeCourse?.completedCount ?? 0;
-  const resumePercent =
-    resumeTotal > 0 ? Math.round((resumeDone / resumeTotal) * 100) : 0;
-  const resumeComplete = resumeTotal > 0 && resumeDone >= resumeTotal;
-  const resumeStarted = resumeDone > 0;
-
   return (
     <main tabIndex={-1} id="main-content" className="nl-app">
       <AppHeader
@@ -146,58 +139,7 @@ export default function DashboardView({
         <div className="nl-dash">
           <div className="nl-dash__col">
             {resumeCourse ? (
-              <section
-                className={`nl-resume${resumeComplete ? ' nl-resume--done' : ''}`}
-                aria-labelledby="resume-title"
-              >
-                <span className="nl-resume__eyebrow">
-                  <Play size={13} aria-hidden="true" />
-                  {resumeComplete
-                    ? 'Parcours terminé'
-                    : resumeStarted
-                      ? 'Reprendre'
-                      : 'Commencer'}
-                </span>
-                <h2 id="resume-title">{resumeCourse.title}</h2>
-                <p>
-                  {resumeComplete
-                    ? 'Toutes les leçons sont terminées. Passe le quiz du parcours ou choisis une nouvelle série.'
-                    : resumeCourse.nextLesson
-                      ? `Prochaine leçon : ${resumeCourse.nextLesson.title}`
-                      : 'Ce parcours n’a pas encore de leçon publiée.'}
-                </p>
-                <div
-                  className="nl-resume__bar"
-                  role="progressbar"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={resumePercent}
-                  aria-label={`Progression dans ${resumeCourse.title}`}
-                >
-                  <span style={{ width: `${resumePercent}%` }} />
-                </div>
-                <div className="nl-resume__meta">
-                  <span>
-                    {resumeDone}/{resumeTotal} leçons · {resumePercent} % ·{' '}
-                    {categoryLabel(resumeCourse.category)}
-                  </span>
-                  <Link
-                    className="nl-btn nl-btn--primary nl-btn--sm"
-                    href={
-                      resumeCourse.nextLesson
-                        ? `/courses/${resumeCourse.slug}/${resumeCourse.nextLesson.slug}`
-                        : `/courses/${resumeCourse.slug}`
-                    }
-                  >
-                    {resumeComplete
-                      ? 'Voir le parcours'
-                      : resumeStarted
-                        ? 'Continuer'
-                        : 'Commencer'}
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                </div>
-              </section>
+              <ResumePanel course={resumeCourse} />
             ) : (
               <section className="nl-panel">
                 <div className="nl-empty">

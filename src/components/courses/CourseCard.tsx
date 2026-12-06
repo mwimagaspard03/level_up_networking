@@ -23,6 +23,7 @@ export type CourseCardData = {
   lessonCount?: number;
   completedCount?: number;
   minutes?: number;
+  nextLesson?: { title: string; slug: string } | null;
 };
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -54,6 +55,12 @@ export default function CourseCard({
   const total = course.lessonCount ?? 0;
   const done = course.completedCount ?? 0;
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+  const complete = total > 0 && done >= total;
+  const actionHref =
+    href ??
+    (course.nextLesson
+      ? `/courses/${course.slug}/${course.nextLesson.slug}`
+      : `/courses/${course.slug}`);
 
   return (
     <article
@@ -92,10 +99,24 @@ export default function CourseCard({
           </span>
         </div>
 
+        {showProgress && course.nextLesson && !complete ? (
+          <p className="nl-course__next">
+            Prochaine leçon : <b>{course.nextLesson.title}</b>
+          </p>
+        ) : null}
+
         <div className="nl-course__footer">
           {showProgress && total > 0 ? (
             <div className="nl-progress-mini">
-              <div className="nl-progress-mini__bar">
+              <div
+                className="nl-progress-mini__bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percent}
+                aria-valuetext={`${done} leçons terminées sur ${total}`}
+                aria-label={`Progression dans ${course.title}`}
+              >
                 <span style={{ width: `${percent}%` }} />
               </div>
               <small>
@@ -106,7 +127,7 @@ export default function CourseCard({
 
           <Link
             className="nl-btn nl-btn--ghost nl-btn--sm"
-            href={href ?? `/courses/${course.slug}`}
+            href={actionHref}
           >
             {actionLabel}
           </Link>

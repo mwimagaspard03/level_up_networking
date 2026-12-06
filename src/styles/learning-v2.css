@@ -516,6 +516,17 @@
   font-size: 0.9rem;
   line-height: 1.6;
 }
+.nl-app .nl-course__body p.nl-course__next {
+  flex: 0;
+  margin-top: -0.15rem;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.nl-app .nl-course__next b {
+  color: var(--nl2-steel);
+  font-weight: 600;
+}
 .nl-app .nl-course__meta {
   display: flex;
   flex-wrap: wrap;

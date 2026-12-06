@@ -762,3 +762,24 @@ Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi
 Le pied de page expose désormais un bloc `nav` « Mentions légales », « Confidentialité » et « Contact » à côté du copyright, et la colonne Ressources pointe vers `/contact`. La FAQ relie sa phrase « Écris-nous » à la page de contact. Le sitemap passe de 66 à 69 URL.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi, trois routes en 200. Sommaires : 7, 9 et 5 entrées. Ancres testées : `#droits` place le titre à 142 px du haut, hors zone masquée. Pied de page : trois liens légaux présents et stylés. Sitemap : 69 URL dont les trois pages. Lighthouse mentions légales : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 16 — Tableau de bord apprenant (fait)
+
+| # | Correction | État |
+|---|---|---|
+| H1 | Page « Mes parcours » avec titre et description propres | fait |
+| H2 | Bandeau de reprise partagé entre les deux tableaux de bord | fait |
+| H3 | Prochaine leçon affichée et liée directement sur chaque carte | fait |
+| H4 | Barre de progression accessible aux lecteurs d'écran | fait |
+| H5 | Sections « À reprendre », « À commencer » et « Terminés » | fait |
+| H6 | Durées réelles et temps restant estimé | fait |
+| H7 | Suggestions réelles dans l'état vide | fait |
+| H8 | Parcours sans leçon publiée isolés dans « Bientôt disponible » | fait |
+
+`src/components/dashboard/ResumePanel.tsx` extrait le bandeau de reprise du tableau de bord. Il affiche l'état (reprendre, commencer ou terminé), la prochaine leçon, la progression et une action directe vers cette leçon. `DashboardView` et `/dashboard/learning` utilisent désormais le même composant.
+
+`CourseCard` accepte une prochaine leçon. La carte affiche « Prochaine leçon : … » et son bouton pointe vers cette leçon au lieu de la page du cours. La barre de progression porte `role="progressbar"`, `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` et un libellé qui nomme le cours.
+
+`/dashboard/learning` calcule les durées à partir du contenu publié, puis estime le temps restant. La page sépare les parcours commencés, les parcours jamais ouverts, les parcours terminés et les parcours sans leçon. L'état vide interroge le catalogue et affiche trois suggestions réelles, ordonnées par niveau puis par ordre de catégorie, avec leur nombre de leçons et leur durée. Le titre de l'onglet devient « Mes parcours ».
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle : 2 parcours, 2 leçons terminées, prochaine leçon correcte, durées 39 et 37 min, 50 % et 0 %, liens directs vers `tcp-ip-encapsulation` et `anatomie-adresse-ipv4`, temps restant 57 min. État vide : trois cartes réelles, 4 leçons et 37 à 39 min. État terminé : parcours classé dans « Terminés », bouton « Voir le parcours ». Mobile 360 px : aucune largeur dépassée, grille sur une colonne. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
