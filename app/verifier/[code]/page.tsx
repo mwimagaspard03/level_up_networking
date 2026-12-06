@@ -1,8 +1,14 @@
 import Link from 'next/link';
 import { BadgeCheck, ShieldAlert } from 'lucide-react';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
+import { noIndexMetadata } from '@/src/lib/seo';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = noIndexMetadata(
+  'Vérification de certificat',
+  'Vérifie l’authenticité d’un certificat NETWORKING LEVEL UP.',
+);
 
 type CertificateData = {
   code: string;

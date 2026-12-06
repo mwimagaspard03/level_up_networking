@@ -4,9 +4,16 @@ import { cookies } from 'next/headers';
 import AuthFrame from '@/src/components/auth/AuthFrame';
 import PasswordUpdateForm from '@/src/components/auth/PasswordUpdateForm';
 import { PASSWORD_FLOW_COOKIE, verifyPasswordFlowToken } from '@/src/lib/auth/password-flow';
+import { noIndexMetadata } from '@/src/lib/seo';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = noIndexMetadata(
+  'Nouveau mot de passe',
+  'Choisis un nouveau mot de passe pour ton compte NETWORKING LEVEL UP.',
+  '/reset-password',
+);
 
 export default async function ResetPasswordPage() {
   let subject: string | null = null;

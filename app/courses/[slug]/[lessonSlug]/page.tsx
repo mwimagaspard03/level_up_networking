@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import {
   ArrowLeft,
@@ -22,6 +23,7 @@ import {
   splitLessonSummary,
 } from '@/src/lib/markdown';
 import { readingMinutes } from '@/src/lib/reading';
+import { pageMetadata } from '@/src/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,6 +43,55 @@ function stripDuplicateTitle(source: string, title: string): string {
   if (!match) return source;
   if (match[1].trim().toLowerCase() !== title.trim().toLowerCase()) return source;
   return [...lines.slice(0, first), ...lines.slice(first + 1)].join('\n');
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; lessonSlug: string }>;
+}): Promise<Metadata> {
+  const { slug, lessonSlug } = await params;
+
+  try {
+    const db = await createSupabaseServerClient();
+    const { data: course } = await db
+      .from('courses')
+      .select('id,title,slug')
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle();
+
+    if (!course) {
+      return {
+        title: 'Leçon introuvable',
+        robots: { index: false, follow: false },
+      };
+    }
+
+    const { data: lesson } = await db
+      .from('lessons')
+      .select('title')
+      .eq('course_id', course.id)
+      .eq('slug', lessonSlug)
+      .eq('status', 'published')
+      .maybeSingle();
+
+    if (!lesson) {
+      return {
+        title: 'Leçon introuvable',
+        robots: { index: false, follow: false },
+      };
+    }
+
+    return pageMetadata({
+      title: lesson.title,
+      description: `Leçon « ${lesson.title} » du cours ${course.title} : notions clés, exemples et exercices pour maîtriser les réseaux informatiques.`,
+      path: `/courses/${course.slug}/${lessonSlug}`,
+      type: 'article',
+    });
+  } catch {
+    return {};
+  }
 }
 
 export default async function LessonPage({

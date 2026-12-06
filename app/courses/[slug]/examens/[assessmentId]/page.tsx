@@ -5,8 +5,14 @@ import AppHeader from '@/src/components/dashboard/AppHeader';
 import ExamRunner from '@/src/components/dashboard/ExamRunner';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import { parsePublicAssessmentQuestions } from '@/src/lib/assessments/validation';
+import { noIndexMetadata } from '@/src/lib/seo';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = noIndexMetadata(
+  'Examen du parcours',
+  'Examen corrigé NETWORKING LEVEL UP.',
+);
 
 export default async function ExamPage({
   params,

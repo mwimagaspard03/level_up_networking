@@ -9,6 +9,10 @@ import { createSupabaseAdminClient } from "@/src/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
+export const metadata = {
+  alternates: { canonical: "/" },
+};
+
 type ContentStats = {
   courses: number;
   lessons: number;

@@ -717,3 +717,27 @@ Le rendu Markdown accepte maintenant les tableaux GFM : ligne d'en-tête, ligne 
 La typographie de lecture gagne `text-wrap: pretty` sur le texte courant et `text-wrap: balance` sur les titres. Les filets de séparation sont normalisés. Les tableaux ajoutent un fond d'en-tête, des lignes de séparation discrètes et un survol de ligne.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi, leçon en 200. Tableau de test : une zone `region`, quatre en-têtes alignés, `strong` conservé dans une cellule, texte après le tableau intact. Sur la leçon réelle : 15 entrées de sommaire, section active mise à jour, progression `scaleX` de 0 à 0,999 après défilement complet.
+
+### Lot 14 — Métadonnées, partage et indexation (fait)
+
+| # | Correction | État |
+|---|---|---|
+| F1 | Titre et description propres à chaque cours | fait |
+| F2 | Titre, description et canonique propres à chaque leçon | fait |
+| F3 | Canonique, Open Graph et Twitter unifiés par `pageMetadata` | fait |
+| F4 | Image de partage 1200 × 630 aux couleurs du site | fait |
+| F5 | Pages privées en `noindex, nofollow` | fait |
+| F6 | Canonique des pages privées limité à leur propre URL | fait |
+| F7 | Sitemap enrichi des cours et leçons publiés | fait |
+| F8 | Monogramme de l'auteur sans requête 404 | fait |
+| F9 | `robots.txt` étendu aux pages de recherche et de vérification | fait |
+
+`src/lib/seo.ts` centralise deux fabriques. `pageMetadata` pose le titre, la description, l'URL canonique, `og:type`, `og:url`, `og:image` et la carte Twitter `summary_large_image`. `noIndexMetadata` fait la même chose sans image et ajoute `robots: noindex, nofollow`. Le layout racine ne porte plus de canonique global : chaque page déclare la sienne, et l'accueil garde `/`.
+
+Les pages `/courses/[slug]` et `/courses/[slug]/[lessonSlug]` exposent maintenant `generateMetadata`. Elles lisent le cours et la leçon publiés, puis construisent un titre et une description réels. Exemple vérifié : « Les bases des réseaux informatiques · NETWORKING LEVEL UP » avec canonique `/courses/fondamentaux-reseaux`, puis « Qu'est-ce qu'un réseau ? » avec sa propre URL. En cas d'absence ou de panne, la réponse reste en `noindex` ou vide, sans casser la page.
+
+`public/og-default.png` fournit une carte sombre 1200 × 630 avec monogramme, titre et domaines CCNA. Elle est déclarée dans le layout racine et dans chaque page publique. `robots.txt` bloque `/recherche`, `/verifier/` et `/certificats/` en plus des espaces privés. Le sitemap interroge les cours et leçons publiés et passe de 4 à 66 URL sur le jeu de données actuel ; il est régénéré toutes les heures (`revalidate = 3600`) et retombe sur les pages statiques si la base est indisponible.
+
+`CreatorPhoto` rend directement le monogramme « MG » avec `role="img"` et un libellé accessible. Aucune requête vers `/creator-gaspard.jpg` ne part plus, donc plus de 404 dans la console.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi, dix routes en 200. Titres, canoniques, `og:url` et `og:image` contrôlés sur l'accueil, le catalogue, un cours, une leçon, la FAQ, l'inscription, la connexion, le tableau de bord et la recherche. Sitemap : 66 URL dont les cours et leçons publiés. Console d'accueil : aucune erreur.

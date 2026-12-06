@@ -7,15 +7,17 @@ import CourseExplorer from '@/src/components/courses/CourseExplorer';
 import type { CourseCardData } from '@/src/components/courses/CourseCard';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import { readingMinutes } from '@/src/lib/reading';
+import { pageMetadata } from '@/src/lib/seo';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Catalogue des cours',
   description:
     'Parcours guidés en réseaux informatiques : fondamentaux, IPv4, subnetting, Packet Tracer. Cours et quiz gratuits.',
-};
+  path: '/courses',
+});
 
 export default async function CoursesPage() {
   let courses: CourseCardData[] = [];

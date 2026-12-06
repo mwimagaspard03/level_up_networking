@@ -7,13 +7,16 @@ import SearchForm from '@/src/components/layout/SearchForm';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import { categoryLabel } from '@/src/lib/courses/categories';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
+import { pageMetadata } from '@/src/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Recherche',
   description: 'Rechercher un cours ou une leçon dans le catalogue.',
-};
+  path: '/recherche',
+  noIndex: true,
+});
 
 type CourseRow = {
   id: string;

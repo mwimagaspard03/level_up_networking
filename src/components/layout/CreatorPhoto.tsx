@@ -1,32 +1,22 @@
-'use client';
-
-import { useState } from 'react';
-
 type CreatorPhotoProps = {
   className: string;
   variant: 'profile' | 'footer';
 };
 
+/**
+ * Monogramme de l'auteur.
+ * Aucune photo n'est embarquée : le monogramme évite une requête 404
+ * et reste lisible par les lecteurs d'écran.
+ */
 export default function CreatorPhoto({ className, variant }: CreatorPhotoProps) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <div className={`${className} nl-creator__photo--fallback`} aria-hidden="true">
-        <span>MG</span>
-      </div>
-    );
-  }
-
   return (
-    <img
-      src="/creator-gaspard.jpg"
-      alt="Mwima Mupila Gaspard"
-      className={className}
-      width={variant === 'profile' ? 168 : 56}
-      height={variant === 'profile' ? 168 : 56}
-      loading="lazy"
-      onError={() => setFailed(true)}
-    />
+    <div
+      className={`${className} nl-creator__photo--fallback`}
+      data-variant={variant}
+      role="img"
+      aria-label="Mwima Mupila Gaspard"
+    >
+      <span aria-hidden="true">MG</span>
+    </div>
   );
 }

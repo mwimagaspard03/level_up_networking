@@ -4,8 +4,14 @@ import { Award, ArrowLeft } from 'lucide-react';
 import PrintButton from '@/src/components/certificate/PrintButton';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { getRequestIdentity } from '@/src/lib/auth/server';
+import { noIndexMetadata } from '@/src/lib/seo';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = noIndexMetadata(
+  'Certificat',
+  'Certificat de réussite NETWORKING LEVEL UP.',
+);
 
 type CertificateData = {
   code: string;

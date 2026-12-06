@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
@@ -27,6 +28,7 @@ import {
 import { categoryLabel, levelLabel } from '@/src/lib/courses/categories';
 import { courseOutline, lessonObjectives } from '@/src/lib/courses/outline';
 import { readingMinutes, formatDuration } from '@/src/lib/reading';
+import { pageMetadata } from '@/src/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +54,44 @@ type CourseModule = {
   title: string;
   sort_order: number;
 };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+
+  try {
+    const db = await createSupabaseServerClient();
+    const { data: course } = await db
+      .from('courses')
+      .select('title,description,slug')
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle();
+
+    if (!course) {
+      return {
+        title: 'Cours introuvable',
+        robots: { index: false, follow: false },
+      };
+    }
+
+    const description =
+      course.description?.trim() ||
+      `Cours ${course.title} : leçons, exemples et exercices pour progresser en réseaux informatiques.`;
+
+    return pageMetadata({
+      title: course.title,
+      description,
+      path: `/courses/${course.slug}`,
+      type: 'article',
+    });
+  } catch {
+    return {};
+  }
+}
 
 export default async function CoursePage({
   params,
