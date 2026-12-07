@@ -6,6 +6,7 @@ import Navbar from '@/src/components/layout/Navbar';
 import SearchForm from '@/src/components/layout/SearchForm';
 import { getRequestIdentity } from '@/src/lib/auth/server';
 import { categoryLabel } from '@/src/lib/courses/categories';
+import { searchRank } from '@/src/lib/search';
 import { createSupabaseServerClient } from '@/src/lib/supabase/server';
 import { pageMetadata } from '@/src/lib/seo';
 
@@ -33,7 +34,7 @@ type LessonRow = {
   course_id: string;
 };
 
-const suggestions = ['subnetting', 'OSPF', 'VLAN', 'IPv6', 'NAT', 'Packet Tracer'];
+const suggestions = ['reseaux', 'subnetting', 'OSPF', 'VLAN', 'IPv6', 'Packet Tracer'];
 
 export default async function SearchPage({
   searchParams,
@@ -55,24 +56,53 @@ export default async function SearchPage({
           .from('courses')
           .select('id,title,slug,category,description')
           .eq('status', 'published')
-          .ilike('title', `%${query}%`)
           .order('title')
-          .limit(20),
+          .limit(300),
         supabase
           .from('lessons')
           .select('id,title,slug,course_id')
           .eq('status', 'published')
-          .ilike('title', `%${query}%`)
           .order('title')
-          .limit(30),
+          .limit(500),
       ]);
 
       if (courseResult.error || lessonResult.error) {
         unavailable = true;
       } else {
-        courses = (courseResult.data ?? []) as CourseRow[];
-        const rows = (lessonResult.data ?? []) as LessonRow[];
-        const courseIds = Array.from(new Set(rows.map((lesson) => lesson.course_id)));
+        courses = ((courseResult.data ?? []) as CourseRow[])
+          .map((course) => ({
+            course,
+            rank: searchRank(query, course.title, [
+              course.description,
+              categoryLabel(course.category),
+            ]),
+          }))
+          .filter((row) => row.rank > 0)
+          .sort(
+            (a, b) =>
+              b.rank - a.rank ||
+              a.course.title.localeCompare(b.course.title, 'fr'),
+          )
+          .slice(0, 20)
+          .map((row) => row.course);
+
+        const matchedLessons = ((lessonResult.data ?? []) as LessonRow[])
+          .map((lesson) => ({
+            lesson,
+            rank: searchRank(query, lesson.title),
+          }))
+          .filter((row) => row.rank > 0)
+          .sort(
+            (a, b) =>
+              b.rank - a.rank ||
+              a.lesson.title.localeCompare(b.lesson.title, 'fr'),
+          )
+          .slice(0, 30)
+          .map((row) => row.lesson);
+
+        const courseIds = Array.from(
+          new Set(matchedLessons.map((lesson) => lesson.course_id)),
+        );
 
         if (courseIds.length > 0) {
           const { data: related } = await supabase
@@ -90,7 +120,7 @@ export default async function SearchPage({
               .map((course) => [course.id, course]),
           );
 
-          lessons = rows.flatMap((lesson) => {
+          lessons = matchedLessons.flatMap((lesson) => {
             const course = byId.get(lesson.course_id);
             return course
               ? [
@@ -125,8 +155,9 @@ export default async function SearchPage({
         <span className="nl-eyebrow">Recherche</span>
         <h1>{query ? `Résultats pour « ${query} »` : 'Chercher un cours ou une leçon'}</h1>
         <p>
-          Tape un thème, un protocole ou un titre. La recherche porte sur les
-          titres des parcours et des leçons du catalogue.
+          Tape un thème, un protocole ou un titre. La recherche ignore les
+          accents et porte sur les parcours, leurs thèmes et les titres de
+          leçons.
         </p>
         <SearchForm
           id="nl-search-page"
@@ -168,7 +199,7 @@ export default async function SearchPage({
         </div>
       ) : (
         <div className="nl-search-page__results">
-          <p className="nl-search-page__count">
+          <p className="nl-search-page__count" role="status" aria-live="polite">
             <b>{total}</b> résultat{total > 1 ? 's' : ''}
           </p>
 

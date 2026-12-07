@@ -2727,6 +2727,38 @@
 .nl-app .nl-catalog__hint {
   color: var(--nl2-muted);
 }
+.nl-app .nl-catalog__active {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: -0.2rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+.nl-app .nl-catalog__active button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgb(232 189 99 / 30%);
+  border-radius: 999px;
+  padding: 0.28rem 0.6rem;
+  background: rgb(232 189 99 / 8%);
+  color: var(--nl2-gold);
+  font-family: var(--nl2-font);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    background 140ms var(--nl2-ease),
+    border-color 140ms var(--nl2-ease);
+}
+.nl-app .nl-catalog__active button:hover {
+  border-color: rgb(232 189 99 / 55%);
+  background: rgb(232 189 99 / 14%);
+}
+.nl-app .nl-catalog__active button:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 2px;
+}
 .nl-app .nl-catalog__sort {
   display: inline-flex;
   align-items: center;

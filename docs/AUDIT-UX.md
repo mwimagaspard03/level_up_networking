@@ -869,3 +869,28 @@ Les badges affichent maintenant leur nom et leur description. Un badge non obten
 La liste « Mes parcours » est limitée à trois entrées. Le lien de tête devient « Tout voir (4) » quand d'autres parcours existent. La grille `.nl-dash__col` reçoit `grid-template-columns: minmax(0, 1fr)` : les panneaux ne dépassent plus la largeur mobile.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. Sans inscription : 7 jours d'activité, message « Aucune leçon terminée cette semaine… », badges 0/6 avec « À débloquer », note « Inscris-toi à un parcours… ». À 2/4 : « 1 parcours suivi · 2 leçons terminées · ≈ 18 min de lecture restantes », reprise 50 %, activité 2 leçons sur deux jours, badge « Premier pas » obtenu, 5 verrouillés, stats 0/1/2. À 4/4 : panneau « Tous tes parcours sont terminés », 4 leçons cette semaine, stats 1/1/4, note « Toutes les leçons de tes parcours sont terminées. ». Mobile 360 px : panneaux 313 px, 7 jours à 32 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 21 — Recherche et catalogue : filtres, tri et résultats vides (fait)
+
+| # | Correction | État |
+|---|---|---|
+| M1 | Recherche insensible aux accents et à la casse | fait |
+| M2 | Recherche sur titre, description, thème et niveau | fait |
+| M3 | Résultats classés par pertinence quand la recherche est active | fait |
+| M4 | Filtres actifs affichés en pastilles supprimables | fait |
+| M5 | Compteur de résultats annoncé aux lecteurs d'écran | fait |
+| M6 | État vide nommant la recherche et les filtres en cause | fait |
+| M7 | Page recherche : parcours, thèmes et leçons | fait |
+| M8 | Normalisation et classement couverts par des tests | fait |
+
+`src/lib/search.ts` centralise `normalizeForSearch`, `matchesQuery` et `searchRank`. La normalisation retire les accents, met en minuscules et unifie apostrophes et espaces. « reseaux » trouve donc « réseaux », et « securite » trouve « Sécurité ».
+
+Le catalogue filtre avec `searchRank` sur le titre, la description, le thème et le niveau. Quand la recherche est active et le tri « Recommandé », les titres qui commencent par la requête passent devant, puis les titres qui la contiennent, puis les descriptions.
+
+Les filtres actifs apparaissent sous forme de pastilles : `« reseaux »`, `Débutant`, etc. Chaque pastille porte `aria-label="Retirer le filtre …"` et ne retire que son propre filtre. Le compteur de résultats est un `role="status"` avec `aria-live="polite"`.
+
+L'état vide reprend la requête dans son titre : « Aucun résultat pour « zzz » ». Son texte distingue plusieurs filtres actifs d'un simple mot-clé sans résultat.
+
+La page `/recherche` ne se limite plus aux titres. Elle charge les parcours publiés et leurs leçons, applique la même normalisation, puis trie par pertinence. Les descriptions et les thèmes des parcours participent à la recherche.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 34/34 avec trois nouveaux tests de recherche, build de production réussi. « reseaux » sur le catalogue : 3 parcours, « Les bases des réseaux informatiques » en tête, pastille `« reseaux »`. Deux filtres actifs : 2 pastilles, 3 parcours. Suppression de la pastille : champ vidé. « zzz » : « Aucun résultat pour « zzz » ». `/recherche?q=reseaux` : 4 résultats, 3 parcours et « Découper un réseau en sous-réseaux ». `q=securite` : 5 résultats. `q=vlan` : 5 résultats. `q=zzz` : état vide. Mobile 360 px : aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.

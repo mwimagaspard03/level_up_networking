@@ -1,14 +1,17 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { RotateCcw, Search, SearchX } from 'lucide-react';
+import { RotateCcw, Search, SearchX, X } from 'lucide-react';
 import CourseCard, { type CourseCardData } from './CourseCard';
 import {
   CATEGORY_ORDER,
+  LEVEL_LABELS,
   categoryLabel,
   courseLevel,
+  levelLabel,
   type CourseLevel,
 } from '@/src/lib/courses/categories';
+import { searchRank } from '@/src/lib/search';
 
 type CourseExplorerProps = {
   courses: CourseCardData[];
@@ -38,6 +41,14 @@ function progressOf(course: CourseCardData) {
   return { total, done, percent: total > 0 ? Math.round((done / total) * 100) : 0 };
 }
 
+function searchContext(course: CourseCardData) {
+  return [
+    course.description,
+    categoryLabel(course.category),
+    levelLabel(course.category),
+  ];
+}
+
 export default function CourseExplorer({
   courses,
   enrolledIds = [],
@@ -63,7 +74,7 @@ export default function CourseExplorer({
   }, [courses]);
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = query.trim();
     const rows = courses.filter((course) => {
       const matchesCategory = category === 'all' || course.category === category;
       const courseLevelValue = courseLevel(course.category);
@@ -77,12 +88,10 @@ export default function CourseExplorer({
         (status === 'todo' && done === 0) ||
         (status === 'started' && done > 0 && done < total) ||
         (status === 'done' && total > 0 && done === total);
-      const matchesQuery =
+      const matchesSearch =
         needle.length === 0 ||
-        course.title.toLowerCase().includes(needle) ||
-        (course.description ?? '').toLowerCase().includes(needle) ||
-        categoryLabel(course.category).toLowerCase().includes(needle);
-      return matchesCategory && matchesLevel && matchesStatus && matchesQuery;
+        searchRank(needle, course.title, searchContext(course)) > 0;
+      return matchesCategory && matchesLevel && matchesStatus && matchesSearch;
     });
 
     const sorted = [...rows];
@@ -99,6 +108,12 @@ export default function CourseExplorer({
       });
     } else {
       sorted.sort((a, b) => {
+        if (needle.length > 0) {
+          const rankDiff =
+            searchRank(needle, b.title, searchContext(b)) -
+            searchRank(needle, a.title, searchContext(a));
+          if (rankDiff !== 0) return rankDiff;
+        }
         const rankA = CATEGORY_ORDER.indexOf(a.category);
         const rankB = CATEGORY_ORDER.indexOf(b.category);
         if (rankA !== rankB) return rankA - rankB;
@@ -113,6 +128,38 @@ export default function CourseExplorer({
     (level !== 'all' ? 1 : 0) +
     (status !== 'all' ? 1 : 0) +
     (query.trim() ? 1 : 0);
+
+  type ActiveChip = { key: string; label: string; clear: () => void };
+  const activeChips: ActiveChip[] = [];
+  if (query.trim()) {
+    activeChips.push({
+      key: 'query',
+      label: `« ${query.trim()} »`,
+      clear: () => setQuery(''),
+    });
+  }
+  if (category !== 'all') {
+    activeChips.push({
+      key: 'category',
+      label: categoryLabel(category),
+      clear: () => setCategory('all'),
+    });
+  }
+  if (level !== 'all') {
+    activeChips.push({
+      key: 'level',
+      label: LEVEL_LABELS[level],
+      clear: () => setLevel('all'),
+    });
+  }
+  if (status !== 'all') {
+    activeChips.push({
+      key: 'status',
+      label:
+        STATUS_FILTERS.find((item) => item.value === status)?.label ?? 'Statut',
+      clear: () => setStatus('all'),
+    });
+  }
 
   function reset() {
     setQuery('');
@@ -224,7 +271,7 @@ export default function CourseExplorer({
 
       <div className="nl-catalog__results">
         <div className="nl-catalog__bar">
-          <p>
+          <p role="status" aria-live="polite">
             <b>{filtered.length}</b>{' '}
             {filtered.length === 1 ? 'parcours trouvé' : 'parcours trouvés'}
             {activeFilters > 0 ? (
@@ -250,6 +297,23 @@ export default function CourseExplorer({
             </select>
           </label>
         </div>
+
+        {activeChips.length > 0 ? (
+          <ul className="nl-catalog__active" aria-label="Filtres actifs">
+            {activeChips.map((chip) => (
+              <li key={chip.key}>
+                <button
+                  type="button"
+                  onClick={chip.clear}
+                  aria-label={`Retirer le filtre ${chip.label}`}
+                >
+                  {chip.label}
+                  <X size={12} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         {filtered.length > 0 ? (
           <div className="nl-course-grid">
@@ -278,10 +342,15 @@ export default function CourseExplorer({
             <span className="nl-empty__icon" aria-hidden="true">
               <SearchX size={22} />
             </span>
-            <h2>Aucun cours ne correspond</h2>
+            <h2>
+              {query.trim()
+                ? `Aucun résultat pour « ${query.trim()} »`
+                : 'Aucun cours ne correspond'}
+            </h2>
             <p>
-              Essaie un autre mot-clé, ou retire un thème ou un niveau pour voir
-              tous les parcours.
+              {activeChips.length > 1
+                ? 'Plusieurs filtres sont actifs. Retire-en un, ou relance la recherche avec un terme plus court.'
+                : 'Essaie un autre mot-clé, ou retire un thème ou un niveau pour voir tous les parcours.'}
             </p>
             <button
               type="button"
