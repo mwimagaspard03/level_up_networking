@@ -4,11 +4,13 @@ import { notFound, redirect } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   CheckCircle2,
   Circle,
   Clock,
   ClipboardCheck,
   CloudOff,
+  ListTree,
 } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import Navbar from '@/src/components/layout/Navbar';
@@ -203,15 +205,13 @@ export default async function LessonPage({
   const {
     body: rawBody,
     summary: lessonSummary,
-    summaryTitle,
     after: lessonAfter,
   } = splitLessonSummary(lesson.content);
   const lessonBody = stripDuplicateTitle(rawBody, lesson.title);
+  const minutes = readingMinutes(lesson.content);
   const headings = [
     ...extractLessonHeadings(lessonBody),
-    ...(lessonSummary
-      ? [{ id: 'takeaway-title', text: summaryTitle ?? 'Résumé' }]
-      : []),
+    ...(lessonSummary ? [{ id: 'takeaway-title', text: 'À retenir' }] : []),
     ...extractLessonHeadings(lessonAfter),
   ];
 
@@ -259,13 +259,16 @@ export default async function LessonPage({
         ) : null}
 
         <div className="nl-reader">
-          <article>
+          <article aria-labelledby="lesson-title">
             <nav
               className="nl-reader__topbar"
               aria-label="Navigation rapide entre les leçons"
             >
               {previous ? (
-                <Link href={`/courses/${slug}/${previous.slug}`}>
+                <Link
+                  href={`/courses/${slug}/${previous.slug}`}
+                  aria-label={`Leçon précédente : ${previous.title}`}
+                >
                   <ArrowLeft size={14} aria-hidden="true" />
                   Précédent
                 </Link>
@@ -276,7 +279,10 @@ export default async function LessonPage({
                 Leçon {index + 1} / {lessons.length}
               </span>
               {next ? (
-                <Link href={`/courses/${slug}/${next.slug}`}>
+                <Link
+                  href={`/courses/${slug}/${next.slug}`}
+                  aria-label={`Leçon suivante : ${next.title}`}
+                >
                   Suivant
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
@@ -289,8 +295,25 @@ export default async function LessonPage({
               <span className="nl-eyebrow">
                 Leçon {index + 1} sur {lessons.length}
               </span>
-              <h1>{lesson.title}</h1>
+              <h1 id="lesson-title">{lesson.title}</h1>
+              <p className="nl-reader__meta">
+                <span>
+                  <Clock size={13} aria-hidden="true" />~{minutes} min de lecture
+                </span>
+                <span>
+                  <ListTree size={13} aria-hidden="true" />
+                  {headings.length} section{headings.length > 1 ? 's' : ''}
+                </span>
+                {!isPreview ? (
+                  <span>
+                    <CheckCircle2 size={13} aria-hidden="true" />
+                    {completedIds.size}/{lessons.length} leçons terminées
+                  </span>
+                ) : null}
+              </p>
             </header>
+
+            <LessonSections headings={headings} variant="inline" />
 
             <div className="nl-prose">
               {lessonBody.trim() ? (
@@ -355,6 +378,7 @@ export default async function LessonPage({
                 completed={isDone}
                 nextHref={next ? `/courses/${slug}/${next.slug}` : undefined}
                 nextTitle={next?.title}
+                courseHref={`/courses/${slug}`}
               />
             )}
 
@@ -388,6 +412,10 @@ export default async function LessonPage({
               </aside>
             ) : null}
 
+            <a className="nl-reader__totop" href="#main-content">
+              <ArrowUp size={13} aria-hidden="true" />
+              Revenir en haut
+            </a>
           </article>
 
           <aside className="nl-reader__side">
@@ -420,6 +448,9 @@ export default async function LessonPage({
                           />
                         )}
                         {item.title}
+                        {item.id === lesson.id ? (
+                          <span className="nl-sr-only"> (en cours)</span>
+                        ) : null}
                       </Link>
                     </li>
                   );
@@ -427,7 +458,7 @@ export default async function LessonPage({
               </ul>
             </section>
 
-            <section className="nl-panel">
+            <section className="nl-panel nl-reader__facts">
               <div className="nl-panel__head">
                 <h2 style={{ fontSize: '0.9rem' }}>Repères</h2>
               </div>
@@ -441,7 +472,7 @@ export default async function LessonPage({
                   fontSize: '0.8rem',
                 }}
               >
-                <Clock size={14} aria-hidden="true" />~{readingMinutes(lesson.content)} min de lecture
+                <Clock size={14} aria-hidden="true" />~{minutes} min de lecture
               </p>
               <p
                 style={{

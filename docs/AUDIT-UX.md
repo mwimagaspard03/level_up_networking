@@ -916,3 +916,28 @@ L'introduction affiche le format réel : « 10 questions · 7 QCM · 3 réponses
 Le résultat reprend le seuil du format. Le mètre porte `aria-label="Score de 0 sur 100, seuil 60"`. Une tentative échouée affiche l'écart restant et l'historique marque « Réussi » ou « Échec » selon le même seuil.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 35/35 avec un test de seuil, build de production réussi. Quiz : « Seuil 60/100 » à l'introduction et au résultat, reprise après rechargement, « Recommencer à zéro » vide la copie. Examen blanc : « Seuil 82/100 », 60 questions, 1:15:00. Mobile 360 px : carte 313 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console. Compte de test temporaire, supprimé après contrôle.
+
+### Lot 23 — Fiche leçon : lecture, sommaire et action de fin (fait)
+
+| # | Correction | État |
+|---|---|---|
+| M1 | Sommaire replié en haut de leçon sur mobile et tablette | fait |
+| M2 | Sommaire latéral masqué sous 900 px | fait |
+| M3 | Entrée de sommaire alignée sur le titre « À retenir » | fait |
+| M4 | Section active gardée visible dans le sommaire débordant | fait |
+| M5 | Repères de lecture visibles avant le contenu | fait |
+| M6 | Article nommé par le titre de la leçon | fait |
+| M7 | Liens précédent et suivant nommés avec le titre réel | fait |
+| M8 | Leçon en cours signalée dans « Dans ce parcours » | fait |
+| M9 | Lien « Revenir en haut » en fin de leçon | fait |
+| M10 | Dernière leçon : action de fin « Terminer le parcours » | fait |
+
+Sous 900 px, la colonne latérale passait après tout l'article. Le sommaire n'était donc lisible qu'après la leçon. Un bloc `<details>` apparaît maintenant sous l'en-tête : « Sommaire de la leçon, 15 sections ». Il se déplie au clavier, garde les ancres et le suivi de section. Le panneau latéral et les repères sont masqués sur cette largeur, car l'en-tête reprend l'information.
+
+Le titre du sommaire pour la synthèse était repris du Markdown, par exemple « 12. Résumé », alors que la destination affiche « À retenir ». L'entrée dit désormais « À retenir », comme la cible.
+
+Quand le sommaire latéral déborde, la section active est recentrée dans la liste au défilement. L'en-tête affiche « ~11 min de lecture · 15 sections · 1/4 leçons terminées » avant le premier paragraphe, et non plus seulement dans la colonne de droite.
+
+L'article porte `aria-labelledby="lesson-title"`. Les liens précédent et suivant reçoivent le titre de la leçon dans leur nom accessible. La leçon courante est marquée « (en cours) » pour les lecteurs d'écran. Un lien « Revenir en haut » ferme l'article. Sur la dernière leçon, le panneau de fin propose « Terminer le parcours » à côté de « Marquer comme terminée ».
+
+Vérifié : `tsc --noEmit` propre, `npm test` 35/35, build de production réussi. Desktop : sommaire 15 entrées, ancre « 1. Définition » à 104 px sous un en-tête de 73 px, section active « 1. Définition ». « À retenir » pointe vers `#takeaway-title`. Mobile 360 px : sommaire replié visible, panneau latéral et repères masqués, aucun débordement de page. Fin de dernière leçon : « Terminer le parcours », puis « Leçon terminée », message `role="status"`, compteur 1/4. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console. Compte de test temporaire, supprimé après contrôle.

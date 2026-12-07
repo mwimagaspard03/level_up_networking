@@ -10,6 +10,7 @@ type LessonCompleteButtonProps = {
   completed: boolean;
   nextHref?: string;
   nextTitle?: string;
+  courseHref?: string;
 };
 
 export default function LessonCompleteButton({
@@ -17,6 +18,7 @@ export default function LessonCompleteButton({
   completed,
   nextHref,
   nextTitle,
+  courseHref,
 }: LessonCompleteButtonProps) {
   const router = useRouter();
   const [done, setDone] = useState(completed);
@@ -108,6 +110,14 @@ export default function LessonCompleteButton({
           >
             Leçon suivante
             {nextTitle ? <span className="nl-sr-only"> : {nextTitle}</span> : null}
+            <ArrowRight size={14} aria-hidden="true" />
+          </Link>
+        ) : courseHref ? (
+          <Link
+            className={`nl-btn nl-btn--sm ${done ? 'nl-btn--primary' : 'nl-btn--ghost'}`}
+            href={courseHref}
+          >
+            Terminer le parcours
             <ArrowRight size={14} aria-hidden="true" />
           </Link>
         ) : null}

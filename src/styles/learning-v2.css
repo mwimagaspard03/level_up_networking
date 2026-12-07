@@ -922,6 +922,42 @@
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
+.nl-app .nl-reader__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin: 0.85rem 0 0;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+.nl-app .nl-reader__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.nl-app .nl-reader__totop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.3rem;
+  border-radius: 8px;
+  padding: 0.4rem 0.55rem;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+  transition:
+    color 160ms var(--nl2-ease),
+    background-color 160ms var(--nl2-ease);
+}
+.nl-app .nl-reader__totop:hover {
+  background: rgb(148 163 184 / 8%);
+  color: var(--nl2-ice);
+}
+.nl-app .nl-reader__totop:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 2px;
+}
 .nl-app .nl-prose {
   max-width: 46rem;
   color: #c3cfdd;
@@ -3071,6 +3107,63 @@
   background: rgb(232 189 99 / 7%);
   color: var(--nl2-gold);
   font-weight: 600;
+}
+
+/* Sommaire replié en haut de leçon, uniquement sur mobile et tablette. */
+.nl-app .nl-reader__toc-inline {
+  display: none;
+}
+@media (max-width: 900px) {
+  .nl-app .nl-reader__toc-inline {
+    display: block;
+    margin: 0 0 1.4rem;
+    border: 1px solid var(--nl2-border);
+    border-radius: 12px;
+    background: var(--nl2-surface);
+    padding: 0 0.9rem;
+  }
+  .nl-app .nl-reader__toc-inline > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.8rem 0;
+    list-style: none;
+    color: var(--nl2-ice);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nl-app .nl-reader__toc-inline > summary::-webkit-details-marker {
+    display: none;
+  }
+  .nl-app .nl-reader__toc-inline > summary em {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--nl2-muted);
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 500;
+  }
+  .nl-app .nl-reader__toc-inline > summary svg {
+    flex-shrink: 0;
+    transition: transform 160ms var(--nl2-ease);
+  }
+  .nl-app .nl-reader__toc-inline[open] > summary svg {
+    transform: rotate(180deg);
+  }
+  .nl-app .nl-reader__toc-inline > summary:focus-visible {
+    outline: 2px solid var(--nl2-gold);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .nl-app .nl-reader__toc-inline .nl-sections {
+    padding-bottom: 0.9rem;
+  }
+  .nl-app .nl-reader__toc--side,
+  .nl-app .nl-reader__facts {
+    display: none;
+  }
 }
 
 .nl-app .nl-takeaway {
