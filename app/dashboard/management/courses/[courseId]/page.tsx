@@ -61,10 +61,18 @@ export default async function ManageCoursePage({
     .order('sort_order');
   const modules = modulesError ? [] : moduleRows ?? [];
 
+  const { count: assessmentCount } = await client
+    .from('assessments')
+    .select('id', { count: 'exact', head: true })
+    .eq('course_id', courseId);
+
   const lessonOptions = lessons.map((lesson) => ({
     id: lesson.id,
     title: lesson.title,
   }));
+  const publishedLessons = lessons.filter(
+    (lesson) => lesson.status === 'published',
+  ).length;
 
   return (
     <main tabIndex={-1} id="main-content" className="nl-app">
@@ -84,19 +92,35 @@ export default async function ManageCoursePage({
           <div>
             <span className="nl-eyebrow">Gestion du cours</span>
             <h1>{course.title}</h1>
-            <p>
-              État : {course.status} · {lessons.length} leçon
-              {lessons.length > 1 ? 's' : ''}
+            <p className="nl-admin-course-meta">
+              <span className="nl-admin-badge" data-status={course.status}>
+                {course.status === 'published' ? 'Publié' : 'Brouillon'}
+              </span>
+              <span>
+                {lessons.length} leçon{lessons.length > 1 ? 's' : ''} ·{' '}
+                {publishedLessons} publiée{publishedLessons > 1 ? 's' : ''} ·{' '}
+                {assessmentCount ?? 0} évaluation
+                {(assessmentCount ?? 0) > 1 ? 's' : ''}
+              </span>
             </p>
           </div>
           <div className="nl-page-head__actions">
-            <Link className="nl-btn nl-btn--ghost nl-btn--sm" href={`/courses/${course.slug}`}>
-              Voir le parcours public
-            </Link>
+            {course.status === 'published' ? (
+              <Link className="nl-btn nl-btn--ghost nl-btn--sm" href={`/courses/${course.slug}`}>
+                Voir la fiche publique
+              </Link>
+            ) : (
+              <span className="nl-admin-hint">Publie le parcours pour voir sa fiche publique.</span>
+            )}
           </div>
         </div>
 
-        <section className="management-card">
+        <nav className="nl-admin-jump" aria-label="Sections du cours">
+          <a href="#lessons">Leçons</a>
+          <a href="#assessment-form">Créer une évaluation</a>
+        </nav>
+
+        <section className="management-card" id="lessons">
           <LessonManager
             courseId={course.id}
             modules={modules}

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Search, X } from 'lucide-react';
+import { categoryLabel, CATEGORY_ORDER } from '@/src/lib/courses/categories';
+import { matchesQuery } from '@/src/lib/search';
 import { feedbackText, type FeedbackMessage } from '@/src/lib/ui/message';
 
 type Profile = { id: string; display_name: string | null; role: 'OWNER' | 'ADMIN' | 'STUDENT'; created_at: string };
@@ -15,14 +18,10 @@ type Course = {
 };
 type AuditEvent = { id: string; action: string; target_email: string | null; created_at: string };
 
-const categories = [
-  ['networking_fundamentals', 'Fondamentaux réseau'],
-  ['ipv4_subnetting', 'IPv4 et subnetting'],
-  ['ipv6', 'IPv6'],
-  ['switching', 'Commutation'],
-  ['routing', 'Routage'],
-  ['packet_tracer', 'Packet Tracer'],
-] as const;
+const STATUS_LABELS: Record<Course['status'], string> = {
+  draft: 'Brouillon',
+  published: 'Publié',
+};
 
 async function send(url: string, method: string, body?: unknown) {
   const response = await fetch(url, {
@@ -40,6 +39,10 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
   const [courses, setCourses] = useState<Course[]>([]);
   const [logs, setLogs] = useState<AuditEvent[]>([]);
   const [query, setQuery] = useState('');
+  const [courseQuery, setCourseQuery] = useState('');
+  const [courseStatus, setCourseStatus] = useState<'all' | Course['status']>(
+    'all',
+  );
   const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [busy, setBusy] = useState(true);
 
@@ -222,9 +225,28 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
     }
   }
 
-  const filteredProfiles = profiles.filter((profile) =>
-    (profile.display_name ?? '').toLowerCase().includes(query.toLowerCase()) || profile.id.includes(query),
+  const filteredProfiles = profiles.filter(
+    (profile) =>
+      matchesQuery(query, profile.display_name ?? '') ||
+      profile.id.includes(query.trim()),
   );
+
+  const filteredCourses = courses.filter((course) => {
+    const byStatus = courseStatus === 'all' || course.status === courseStatus;
+    if (!byStatus) return false;
+    const needle = courseQuery.trim();
+    if (!needle) return true;
+    return (
+      matchesQuery(needle, course.title) ||
+      matchesQuery(needle, course.slug) ||
+      matchesQuery(needle, categoryLabel(course.category)) ||
+      matchesQuery(needle, course.description ?? '')
+    );
+  });
+
+  const publishedCourses = courses.filter(
+    (course) => course.status === 'published',
+  ).length;
 
   return (
     <div className="management-stack">
@@ -238,7 +260,14 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
         </p>
       ) : null}
 
-      <section className="management-card">
+      <nav className="nl-admin-jump" aria-label="Sections du centre de gestion">
+        <a href="#admin-members">Membres</a>
+        <a href="#admin-invite">Inviter</a>
+        <a href="#admin-courses">Cours</a>
+        {role === 'OWNER' ? <a href="#admin-audit">Journal</a> : null}
+      </nav>
+
+      <section className="management-card" id="admin-members">
         <div className="management-card__head">
           <div><p className="eyebrow">COMMUNAUTÉ</p><h2>Membres</h2></div>
           <span>{profiles.length} profils chargés</span>
@@ -259,7 +288,7 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
         <p className="management-muted">La liste est limitée aux 100 profils les plus récents.</p>
       </section>
 
-      <section className="management-card">
+      <section className="management-card" id="admin-invite">
         <p className="eyebrow">ACCÈS</p><h2>Inviter un membre</h2>
         <form className="management-form" onSubmit={invite}>
           <label>Adresse e-mail<input type="email" name="email" required maxLength={254} /></label>
@@ -268,13 +297,46 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
         </form>
       </section>
 
-      <section className="management-card">
-        <div className="management-card__head"><div><p className="eyebrow">FORMATION</p><h2>Cours</h2></div><span>{courses.length} cours</span></div>
+      <section className="management-card" id="admin-courses">
+        <div className="management-card__head"><div><p className="eyebrow">FORMATION</p><h2>Cours</h2></div><span>{publishedCourses} publié{publishedCourses > 1 ? 's' : ''} · {courses.length - publishedCourses} brouillon{courses.length - publishedCourses > 1 ? 's' : ''}</span></div>
+        <div className="nl-admin-toolbar">
+          <label className="nl-admin-search">
+            <Search size={14} aria-hidden="true" />
+            <span className="nl-sr-only">Rechercher un cours</span>
+            <input
+              value={courseQuery}
+              onChange={(event) => setCourseQuery(event.target.value)}
+              placeholder="Titre, slug ou thème…"
+            />
+            {courseQuery ? (
+              <button
+                type="button"
+                aria-label="Effacer la recherche de cours"
+                onClick={() => setCourseQuery('')}
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            ) : null}
+          </label>
+          <label className="nl-admin-filter">
+            <span>Statut</span>
+            <select
+              value={courseStatus}
+              onChange={(event) =>
+                setCourseStatus(event.target.value as 'all' | Course['status'])
+              }
+            >
+              <option value="all">Tous</option>
+              <option value="published">Publiés</option>
+              <option value="draft">Brouillons</option>
+            </select>
+          </label>
+        </div>
         <form className="management-form" onSubmit={saveCourse}>
           <h3>{editingCourseId ? 'Modifier un cours' : 'Créer un cours'}</h3>
           <label>Titre<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={160} /></label>
           <label>Slug (URL)<input value={slug} onChange={(event) => setSlug(event.target.value)} required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={160} /></label>
-          <label>Catégorie<select value={category} onChange={(event) => setCategory(event.target.value)}>{categories.map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
+          <label>Catégorie<select value={category} onChange={(event) => setCategory(event.target.value)}>{CATEGORY_ORDER.map((value) => <option value={value} key={value}>{categoryLabel(value)}</option>)}</select></label>
           <label>Description<textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={2000} /></label>
           <div className="management-row__actions">
             <button className="button button--primary" disabled={busy}>{editingCourseId ? 'Enregistrer' : 'Créer en brouillon'}</button>
@@ -282,21 +344,48 @@ export default function ManagementPanel({ role }: { role: 'OWNER' | 'ADMIN' }) {
           </div>
         </form>
         <div className="management-list">
-          {courses.map((course) => (
+          {filteredCourses.map((course) => (
             <article className="management-row" key={course.id}>
-              <div><b>{course.title}</b><small>/{course.slug} · {course.status}</small></div>
+              <div>
+                <b>{course.title}</b>
+                <small>/{course.slug} · {categoryLabel(course.category)}</small>
+              </div>
               <div className="management-row__actions">
-                <select aria-label={`Publication de ${course.title}`} disabled={busy} value={course.status} onChange={(event) => void changeCourseStatus(course, event.target.value as Course['status'])}><option value="draft">Brouillon</option><option value="published">Publié</option></select>
+                <span className="nl-admin-badge" data-status={course.status}>
+                  {STATUS_LABELS[course.status]}
+                </span>
+                <button className="button button--ghost button--small" disabled={busy} onClick={() => void changeCourseStatus(course, course.status === 'published' ? 'draft' : 'published')}>{course.status === 'published' ? 'Dépublier' : 'Publier'}</button>
                 <button className="button button--ghost button--small" disabled={busy} onClick={() => editCourse(course)}>Modifier</button>
-                <Link className="text-link" href={`/dashboard/management/courses/${course.id}`}>Leçons et évaluations →</Link>
+                <Link className="text-link" href={`/dashboard/management/courses/${course.id}`}>Leçons et quiz →</Link>
                 <button className="button button--ghost button--small" disabled={busy} onClick={() => void deleteCourse(course)}>Supprimer</button>
               </div>
             </article>
           ))}
+          {!filteredCourses.length && (
+            <div className="nl-admin-empty">
+              <p>
+                {courses.length
+                  ? 'Aucun cours ne correspond à cette recherche.'
+                  : 'Aucun cours pour le moment. Crée le premier ci-dessus.'}
+              </p>
+              {courseQuery || courseStatus !== 'all' ? (
+                <button
+                  type="button"
+                  className="button button--ghost button--small"
+                  onClick={() => {
+                    setCourseQuery('');
+                    setCourseStatus('all');
+                  }}
+                >
+                  Effacer les filtres
+                </button>
+              ) : null}
+            </div>
+          )}
         </div>
       </section>
 
-      {role === 'OWNER' && <section className="management-card">
+      {role === 'OWNER' && <section className="management-card" id="admin-audit">
         <p className="eyebrow">TRAÇABILITÉ</p><h2>Journal d’audit récent</h2>
         <div className="management-list">{logs.map((log) => <article className="management-row" key={log.id}><div><b>{log.action}</b><small>{log.target_email || 'Compte'} · {new Date(log.created_at).toLocaleString('fr-FR')}</small></div></article>)}{!logs.length && <p className="management-muted">Aucun événement disponible.</p>}</div>
       </section>}

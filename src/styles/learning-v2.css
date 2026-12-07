@@ -1833,6 +1833,267 @@
   }
 }
 
+/* ---------- Administration : synthèse, filtres et badges ---------- */
+
+.nl-app .nl-admin-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1.4rem 0 0;
+}
+.nl-app .nl-admin-stats article {
+  display: grid;
+  gap: 0.15rem;
+  border: 1px solid var(--nl2-border);
+  border-radius: var(--nl2-radius-sm);
+  background: var(--nl2-surface);
+  padding: 0.9rem 1rem;
+}
+.nl-app .nl-admin-stats span {
+  color: var(--nl2-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nl-app .nl-admin-stats b {
+  color: var(--nl2-gold);
+  font-family: var(--nl2-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.nl-app .nl-admin-stats small {
+  color: var(--nl2-steel);
+  font-size: 0.75rem;
+}
+.nl-app .nl-admin-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.2rem 0 0;
+}
+.nl-app .nl-admin-jump a {
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 999px;
+  padding: 0.32rem 0.75rem;
+  color: var(--nl2-steel);
+  font-size: 0.78rem;
+  transition:
+    border-color 160ms var(--nl2-ease),
+    color 160ms var(--nl2-ease);
+}
+.nl-app .nl-admin-jump a:hover {
+  border-color: rgb(232 189 99 / 45%);
+  color: var(--nl2-gold);
+}
+.nl-app .nl-admin-jump a:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 2px;
+}
+.nl-app .nl-admin-course-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.8rem;
+  margin: 0.55rem 0 0;
+  color: var(--nl2-steel);
+  font-size: 0.82rem;
+}
+.nl-app .nl-admin-hint {
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: right;
+}
+.nl-app .nl-admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+  margin-bottom: 1.1rem;
+}
+.nl-app .nl-admin-search {
+  position: relative;
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--nl2-border-2);
+  border-radius: var(--nl2-radius-sm);
+  background: rgb(6 11 20 / 70%);
+  padding: 0 0.6rem;
+  color: var(--nl2-muted);
+}
+.nl-app .nl-admin-search:focus-within {
+  border-color: rgb(232 189 99 / 55%);
+  outline: 2px solid rgb(232 189 99 / 25%);
+  outline-offset: 1px;
+}
+.nl-app .nl-admin-search input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.55rem 0;
+  color: var(--nl2-ice);
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+.nl-app .nl-admin-search input:focus {
+  outline: none;
+}
+.nl-app .nl-admin-search button {
+  display: inline-grid;
+  width: 1.4rem;
+  height: 1.4rem;
+  flex-shrink: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nl2-muted);
+  cursor: pointer;
+}
+.nl-app .nl-admin-search button:hover {
+  background: rgb(148 163 184 / 12%);
+  color: var(--nl2-ice);
+}
+.nl-app .nl-admin-filter {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--nl2-muted);
+  font-size: 0.72rem;
+}
+.nl-app .nl-admin-filter select {
+  border: 1px solid var(--nl2-border-2);
+  border-radius: var(--nl2-radius-sm);
+  background: rgb(6 11 20 / 70%);
+  padding: 0.5rem 0.6rem;
+  color: var(--nl2-ice);
+  font-family: inherit;
+  font-size: 0.84rem;
+}
+.nl-app .nl-admin-filter select:focus-visible {
+  border-color: rgb(232 189 99 / 55%);
+  outline: 2px solid rgb(232 189 99 / 25%);
+  outline-offset: 1px;
+}
+.nl-app .nl-admin-badge {
+  border: 1px solid var(--nl2-border-2);
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  color: var(--nl2-steel);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.nl-app .nl-admin-badge[data-status="published"] {
+  border-color: rgb(61 214 140 / 30%);
+  background: rgb(61 214 140 / 8%);
+  color: #8ff0c2;
+}
+.nl-app .nl-admin-badge[data-status="draft"] {
+  border-color: rgb(232 189 99 / 28%);
+  background: rgb(232 189 99 / 7%);
+  color: #f0d9a8;
+}
+.nl-app .nl-admin-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  border: 1px dashed var(--nl2-border-2);
+  border-radius: var(--nl2-radius-sm);
+  padding: 1.2rem;
+  color: var(--nl2-muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+.nl-app .nl-admin-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.7rem;
+}
+.nl-app .nl-admin-subhead h2 {
+  margin: 0;
+}
+.nl-app .nl-admin-subhead p {
+  margin: 0;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+}
+.nl-app .nl-admin-preview {
+  margin-top: 0.4rem;
+  border: 1px solid var(--nl2-border);
+  border-radius: var(--nl2-radius-sm);
+  background: rgb(6 11 20 / 60%);
+  padding: 0 0.9rem;
+}
+.nl-app .nl-admin-preview > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 0;
+  color: var(--nl2-gold);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.nl-app .nl-admin-preview > summary span {
+  color: var(--nl2-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.nl-app .nl-admin-preview > summary:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.nl-app .nl-admin-preview .nl-prose {
+  max-height: 18rem;
+  overflow-y: auto;
+  padding-bottom: 0.9rem;
+  font-size: 0.95rem;
+}
+.nl-app .nl-admin-assessment {
+  border-top: 1px solid var(--nl2-border);
+  margin-top: 0.8rem;
+  padding-top: 0.2rem;
+}
+.nl-app .nl-admin-assessment > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0;
+  color: var(--nl2-steel);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.nl-app .nl-admin-assessment > summary:hover {
+  color: var(--nl2-ice);
+}
+.nl-app .nl-admin-assessment > summary:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.nl-app .nl-admin-assessment .assessment-attempt {
+  margin-top: 0.4rem;
+}
+@media (max-width: 900px) {
+  .nl-app .nl-admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ---------- Modules de cours ---------- */
 .nl-app .nl-modules {
   display: grid;

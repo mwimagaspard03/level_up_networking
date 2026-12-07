@@ -941,3 +941,37 @@ Quand le sommaire latéral déborde, la section active est recentrée dans la li
 L'article porte `aria-labelledby="lesson-title"`. Les liens précédent et suivant reçoivent le titre de la leçon dans leur nom accessible. La leçon courante est marquée « (en cours) » pour les lecteurs d'écran. Un lien « Revenir en haut » ferme l'article. Sur la dernière leçon, le panneau de fin propose « Terminer le parcours » à côté de « Marquer comme terminée ».
 
 Vérifié : `tsc --noEmit` propre, `npm test` 35/35, build de production réussi. Desktop : sommaire 15 entrées, ancre « 1. Définition » à 104 px sous un en-tête de 73 px, section active « 1. Définition ». « À retenir » pointe vers `#takeaway-title`. Mobile 360 px : sommaire replié visible, panneau latéral et repères masqués, aucun débordement de page. Fin de dernière leçon : « Terminer le parcours », puis « Leçon terminée », message `role="status"`, compteur 1/4. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console. Compte de test temporaire, supprimé après contrôle.
+
+### Lot 24 — Tableau de bord admin : parcours, leçons et quiz (fait)
+
+| # | Correction | État |
+|---|---|---|
+| M1 | Chiffres de la plateforme en tête du centre de gestion | fait |
+| M2 | Navigation par sections : membres, invitation, cours, journal | fait |
+| M3 | Recherche de cours insensible aux accents | fait |
+| M4 | Filtre de cours par statut et état vide avec remise à zéro | fait |
+| M5 | Statuts en français et badges lisibles | fait |
+| M6 | Catégories de cours synchronisées avec le catalogue | fait |
+| M7 | En-tête de cours : statut, leçons publiées et évaluations | fait |
+| M8 | Fiche publique masquée pour un brouillon | fait |
+| M9 | Leçons : compteurs, badges et flèches icônes | fait |
+| M10 | « Modifier » amène au formulaire et place le focus | fait |
+| M11 | Aperçu Markdown replié et compteur de mots | fait |
+| M12 | Quiz : compteurs, clé de correction et tentatives repliées | fait |
+| M13 | Tentatives chargées à l'ouverture, erreur explicite | fait |
+| M14 | Édition d'un quiz publié sans le dépublier | fait |
+| M15 | Validation des choix et des réponses avant envoi | fait |
+
+Le centre de gestion ouvre sur quatre chiffres : membres, parcours avec le nombre publié, leçons et évaluations. Une barre de raccourcis mène aux sections. Les compteurs viennent de requêtes `count` côté serveur, sans nouvelle table.
+
+Le catalogue admin accepte « securite » comme « Sécurité » grâce à `matchesQuery`. Un filtre Publiés/Brouillons complète la recherche. L'état vide propose « Effacer les filtres ». Les statuts sont des badges « Publié » ou « Brouillon », et la liste des catégories reprend les onze thèmes du catalogue.
+
+Les routes `POST` et `PATCH` des cours utilisaient encore six catégories. Elles s'appuient maintenant sur `CATEGORY_ORDER` : « Sécurité », « Wi-Fi », « WAN & cloud », « Services IP » et « Révision » sont acceptées. Testé par création puis suppression d'un cours en catégorie `security` : `201`, puis `200`.
+
+La page d'un cours affiche son statut, le nombre de leçons publiées et le nombre d'évaluations. Le lien vers la fiche publique disparaît pour un brouillon, remplacé par « Publie le parcours pour voir sa fiche publique. ».
+
+Les leçons affichent « 1 leçon · 1 publiée · 0 module », un badge par ligne et des flèches icônes. « Modifier » fait défiler jusqu'au formulaire et place le focus sur le titre. L'aperçu Markdown est replié par défaut avec un compteur de mots.
+
+Les quiz affichent « 2 évaluations · 2 publiées », le nombre de questions par carte, la clé de correction et les tentatives dans deux sections repliées. Les tentatives se chargent à l'ouverture et signalent une erreur de chargement. Modifier un quiz publié conserve son statut : avant, l'enregistrement le repassait en brouillon. Les choix en double, les listes hors 2–6 options et les réponses attendues vides sont refusés avant l'appel API.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 35/35, build de production réussi. Centre de gestion : 8 membres, 13 parcours, 49 leçons, 14 évaluations, 13 badges « Publié ». Recherche « securite » : 2 cours. Filtre brouillon : état vide et bouton de remise à zéro. Cours « Examens blancs » : « 2 évaluations · 2 publiées », clé de 60 réponses, tentatives vides. Édition : note « reste publiée ». Mobile 360 px : quatre chiffres sur deux colonnes, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console. Compte de test temporaire, supprimé après contrôle.

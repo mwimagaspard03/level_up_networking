@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { renderMarkdown } from '@/src/lib/markdown';
 import { feedbackText, type FeedbackMessage } from '@/src/lib/ui/message';
 
@@ -46,6 +47,7 @@ export default function LessonManager({
   modulesReady,
 }: LessonManagerProps) {
   const router = useRouter();
+  const titleInput = useRef<HTMLInputElement>(null);
   const [lessons, setLessons] = useState(initial);
   const [modules, setModules] = useState(initialModules);
   const [title, setTitle] = useState('');
@@ -78,6 +80,10 @@ export default function LessonManager({
     setContent(lesson.content);
     setModuleId(lesson.module_id ?? '');
     setMessage({ text: 'Modifiez les champs puis enregistrez la leçon.', tone: 'info' });
+    window.requestAnimationFrame(() => {
+      document.getElementById('lesson-form')?.scrollIntoView({ block: 'start' });
+      titleInput.current?.focus();
+    });
   }
 
   function moduleName(id: string | null) {
@@ -294,9 +300,19 @@ export default function LessonManager({
     }
   }
 
+  const publishedLessons = lessons.filter(
+    (lesson) => lesson.status === 'published',
+  ).length;
+
   return (
     <div className="management-stack">
-      <h2>Modules</h2>
+      <div className="nl-admin-subhead">
+        <h2>Modules</h2>
+        <p>
+          {modules.length} module{modules.length > 1 ? 's' : ''} ·{' '}
+          {lessons.length} leçon{lessons.length > 1 ? 's' : ''}
+        </p>
+      </div>
       {!modulesReady ? (
         <p className="management-muted">
           La table des modules n’est pas encore disponible sur cet environnement.
@@ -334,7 +350,7 @@ export default function LessonManager({
                     aria-label={`Monter ${module.title}`}
                     onClick={() => void moveModule(index, -1)}
                   >
-                    ↑
+                    <ChevronUp size={14} aria-hidden="true" />
                   </button>
                   <button
                     className="button button--ghost button--small"
@@ -343,7 +359,7 @@ export default function LessonManager({
                     aria-label={`Descendre ${module.title}`}
                     onClick={() => void moveModule(index, 1)}
                   >
-                    ↓
+                    <ChevronDown size={14} aria-hidden="true" />
                   </button>
                   {editingModuleId === module.id ? (
                     <>
@@ -415,7 +431,13 @@ export default function LessonManager({
         </>
       )}
 
-      <h2>Leçons</h2>
+      <div className="nl-admin-subhead">
+        <h2>Leçons</h2>
+        <p>
+          {lessons.length} leçon{lessons.length > 1 ? 's' : ''} ·{' '}
+          {publishedLessons} publiée{publishedLessons > 1 ? 's' : ''}
+        </p>
+      </div>
       {message ? (
         <p
           className="management-message"
@@ -431,12 +453,15 @@ export default function LessonManager({
             <div>
               <b>{index + 1}. {lesson.title}</b>
               <small>
-                {lesson.slug} · {lesson.status} · {moduleName(lesson.module_id)}
+                {lesson.slug} · {moduleName(lesson.module_id)}
               </small>
             </div>
             <div className="management-row__actions">
-              <button className="button button--ghost button--small" type="button" disabled={busy || index === 0} aria-label={`Monter ${lesson.title}`} onClick={() => void move(index, -1)}>↑</button>
-              <button className="button button--ghost button--small" type="button" disabled={busy || index === lessons.length - 1} aria-label={`Descendre ${lesson.title}`} onClick={() => void move(index, 1)}>↓</button>
+              <span className="nl-admin-badge" data-status={lesson.status}>
+                {lesson.status === 'published' ? 'Publiée' : 'Brouillon'}
+              </span>
+              <button className="button button--ghost button--small" type="button" disabled={busy || index === 0} aria-label={`Monter ${lesson.title}`} onClick={() => void move(index, -1)}><ChevronUp size={14} aria-hidden="true" /></button>
+              <button className="button button--ghost button--small" type="button" disabled={busy || index === lessons.length - 1} aria-label={`Descendre ${lesson.title}`} onClick={() => void move(index, 1)}><ChevronDown size={14} aria-hidden="true" /></button>
               <button className="button button--secondary button--small" type="button" disabled={busy} onClick={() => edit(lesson)}>Modifier</button>
               <button className="button button--secondary button--small" type="button" disabled={busy} onClick={() => void changeStatus(lesson)}>{lesson.status === 'published' ? 'Dépublier' : 'Publier'}</button>
               <button className="button button--ghost button--small" type="button" disabled={busy} onClick={() => void remove(lesson)}>Supprimer</button>
@@ -445,9 +470,9 @@ export default function LessonManager({
         ))}
         {!lessons.length && <p className="management-muted">Aucune leçon pour ce cours.</p>}
       </div>
-      <form className="management-form" onSubmit={save}>
+      <form className="management-form" id="lesson-form" onSubmit={save}>
         <h3>{editingId ? 'Modifier la leçon' : 'Ajouter une leçon'}</h3>
-        <label>Titre<input required maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
+        <label>Titre<input ref={titleInput} required maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         <label>Slug<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={160} value={slug} onChange={(event) => setSlug(event.target.value)} /></label>
         {modulesReady ? (
           <label>
@@ -470,14 +495,15 @@ export default function LessonManager({
           />
         </label>
         {content.trim() && (
-          <div style={{ marginTop: '0.4rem' }}>
-            <span style={{ fontSize: '0.78rem', color: 'var(--nl2-gold)', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: 700 }}>
+          <details className="nl-admin-preview">
+            <summary>
               Aperçu en direct
-            </span>
-            <div className="nl-prose" style={{ marginTop: '0.3rem', padding: '0.8rem', border: '1px solid var(--nl2-border)', borderRadius: 'var(--nl2-radius-sm)', background: 'rgb(6 11 20 / 60%)', maxHeight: '18rem', overflowY: 'auto' }}>
+              <span>{content.split(/\s+/).filter(Boolean).length} mots</span>
+            </summary>
+            <div className="nl-prose">
               {renderMarkdown(content)}
             </div>
-          </div>
+          </details>
         )}
         <div className="management-row__actions">
           <button className="button button--primary" disabled={busy}>{busy ? 'Enregistrement…' : editingId ? 'Enregistrer les modifications' : 'Créer la leçon'}</button>

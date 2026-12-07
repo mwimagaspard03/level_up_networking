@@ -33,6 +33,11 @@ type EditorQuestion = {
 
 const emptyQuestion = (): EditorQuestion => ({ id: `q${Date.now().toString(36)}`, prompt: '', type: 'single_choice', optionsText: '', answer: '', explanation: '' });
 
+const STATUS_LABELS: Record<Assessment['status'], string> = {
+  draft: 'Brouillon',
+  published: 'Publiée',
+};
+
 async function requestJson(url: string, method: string, body?: unknown) {
   const response = await fetch(url, {
     method,
@@ -49,11 +54,13 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
   const [answerKeys, setAnswerKeys] = useState<Record<string, Record<string, string>>>({});
   const [explanations, setExplanations] = useState<Record<string, Record<string, string>>>({});
   const [attempts, setAttempts] = useState<Record<string, Attempt[]>>({});
+  const [attemptErrors, setAttemptErrors] = useState<Record<string, boolean>>({});
   const [title, setTitle] = useState('');
   const [instructions, setInstructions] = useState('');
   const [lessonId, setLessonId] = useState('');
   const [questions, setQuestions] = useState<EditorQuestion[]>([emptyQuestion()]);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingStatus, setEditingStatus] = useState<Assessment['status']>('draft');
   const [message, setMessage] = useState<FeedbackMessage | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -91,6 +98,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
 
   function resetForm() {
     setEditingId(null);
+    setEditingStatus('draft');
     setTitle('');
     setInstructions('');
     setLessonId('');
@@ -105,6 +113,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
     const keys = answerKeys[assessment.id] ?? {};
     const notes = explanations[assessment.id] ?? {};
     setEditingId(assessment.id);
+    setEditingStatus(assessment.status);
     setTitle(assessment.title);
     setInstructions(assessment.instructions);
     setLessonId(assessment.lesson_id ?? '');
@@ -125,18 +134,48 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
     const publicQuestions: AssessmentQuestion[] = [];
     const answerKey: Record<string, string> = {};
     const notes: Record<string, string> = {};
-    for (const question of questions) {
+    questions.forEach((question, index) => {
+      const position = index + 1;
+      const prompt = question.prompt.trim();
+      if (!prompt) {
+        throw new Error(`Question ${position} : l’énoncé est vide.`);
+      }
       if (question.type === 'single_choice') {
-        const options = question.optionsText.split('\n').map((text) => text.trim()).filter(Boolean).map((text, index) => ({ id: `o${index + 1}`, text }));
+        const options = question.optionsText
+          .split('\n')
+          .map((text) => text.trim())
+          .filter(Boolean)
+          .map((text, optionIndex) => ({ id: `o${optionIndex + 1}`, text }));
+        if (options.length < 2 || options.length > 6) {
+          throw new Error(
+            `Question ${position} : prévois entre 2 et 6 choix.`,
+          );
+        }
+        if (new Set(options.map((option) => option.text)).size !== options.length) {
+          throw new Error(`Question ${position} : deux choix sont identiques.`);
+        }
         const expected = options.find((option) => option.text === question.answer);
-        publicQuestions.push({ id: question.id, prompt: question.prompt, type: question.type, options });
-        answerKey[question.id] = expected?.id ?? '';
+        if (!expected) {
+          throw new Error(
+            `Question ${position} : choisis la réponse attendue parmi les choix.`,
+          );
+        }
+        publicQuestions.push({
+          id: question.id,
+          prompt,
+          type: question.type,
+          options,
+        });
+        answerKey[question.id] = expected.id;
       } else {
-        publicQuestions.push({ id: question.id, prompt: question.prompt, type: question.type });
-        answerKey[question.id] = question.answer;
+        if (!question.answer.trim()) {
+          throw new Error(`Question ${position} : la réponse attendue est vide.`);
+        }
+        publicQuestions.push({ id: question.id, prompt, type: question.type });
+        answerKey[question.id] = question.answer.trim();
       }
       if (question.explanation.trim()) notes[question.id] = question.explanation.trim();
-    }
+    });
     return {
       course_id: courseId,
       lesson_id: lessonId || null,
@@ -145,7 +184,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
       questions: publicQuestions,
       answer_key: answerKey,
       explanations: notes,
-      status: 'draft' as const,
+      status: editingStatus,
     };
   }
 
@@ -212,7 +251,9 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
     try {
       const data = await requestJson(`/api/admin/assessments/${assessmentId}/attempts`, 'GET');
       setAttempts((current) => ({ ...current, [assessmentId]: data.attempts ?? [] }));
+      setAttemptErrors((current) => ({ ...current, [assessmentId]: false }));
     } catch (error) {
+      setAttemptErrors((current) => ({ ...current, [assessmentId]: true }));
       fail(error, 'Tentatives indisponibles.');
     }
   }
@@ -247,43 +288,103 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
           {message.text}
         </p>
       ) : null}
-      <section className="management-card">
-        <h2>Évaluations</h2>
+      <section className="management-card" id="assessments">
+        <div className="nl-admin-subhead">
+          <h2>Évaluations</h2>
+          <p>
+            {assessments.length} évaluation{assessments.length > 1 ? 's' : ''} ·{' '}
+            {assessments.filter((item) => item.status === 'published').length}{' '}
+            publiée
+            {assessments.filter((item) => item.status === 'published').length > 1
+              ? 's'
+              : ''}
+          </p>
+        </div>
         {assessments.map((assessment) => (
           <article className="assessment-admin-card" key={assessment.id}>
             <div className="management-row">
-              <div><b>{assessment.title}</b><small>{assessment.status} · {assessment.lesson_id ? lessons.find((lesson) => lesson.id === assessment.lesson_id)?.title ?? 'Leçon liée' : 'Évaluation du cours'}</small></div>
+              <div>
+                <b>{assessment.title}</b>
+                <small>
+                  {STATUS_LABELS[assessment.status]} · {assessment.questions.length}{' '}
+                  question{assessment.questions.length > 1 ? 's' : ''} ·{' '}
+                  {assessment.lesson_id
+                    ? lessons.find((lesson) => lesson.id === assessment.lesson_id)?.title ?? 'Leçon liée'
+                    : 'Évaluation du cours'}
+                </small>
+              </div>
               <div className="management-row__actions">
+                <span className="nl-admin-badge" data-status={assessment.status}>
+                  {STATUS_LABELS[assessment.status]}
+                </span>
                 <button className="button button--secondary button--small" disabled={busy} onClick={() => beginEdit(assessment)}>Modifier</button>
                 <button className="button button--secondary button--small" disabled={busy} onClick={() => void changeStatus(assessment)}>{assessment.status === 'published' ? 'Dépublier' : 'Publier'}</button>
                 <button className="button button--ghost button--small" disabled={busy} onClick={() => void remove(assessment)}>Supprimer</button>
-                <button className="button button--ghost button--small" onClick={() => void loadAttempts(assessment.id)}>Tentatives</button>
               </div>
             </div>
             <details className="assessment-key-details">
-              <summary>Clé de correction — visible uniquement au staff</summary>
+              <summary>
+                Clé de correction — {assessment.questions.length} réponse
+                {assessment.questions.length > 1 ? 's' : ''} attendue
+                {assessment.questions.length > 1 ? 's' : ''}
+              </summary>
               <ol>{assessment.questions.map((question, index) => <li key={question.id}>{index + 1}. {question.prompt} — <b>{question.type === 'single_choice' ? question.options?.find((option) => option.id === answerKeys[assessment.id]?.[question.id])?.text : answerKeys[assessment.id]?.[question.id]}</b></li>)}</ol>
             </details>
-            {(attempts[assessment.id] ?? []).map((attempt) => (
-              <article className="assessment-attempt" key={attempt.id}>
-                <p><b>Étudiant {attempt.user_id.slice(0, 8)}…</b> · {new Date(attempt.submitted_at).toLocaleString('fr-FR')}</p>
-                <ol>{assessment.questions.map((question) => <li key={question.id}>{question.prompt}<br /><span>{question.type === 'single_choice' ? question.options?.find((option) => option.id === attempt.answers[question.id])?.text : attempt.answers[question.id]}</span></li>)}</ol>
-                <form className="management-form" onSubmit={(event) => { event.preventDefault(); void grade(assessment.id, attempt, event.currentTarget); }}>
-                  <label>Note sur 100<input name="score" type="number" min="0" max="100" step="0.01" defaultValue={attempt.score ?? ''} required /></label>
-                  <label>Commentaire<textarea name="feedback" maxLength={2000} defaultValue={attempt.feedback ?? ''} /></label>
-                  <button className="button button--primary button--small" disabled={busy}>Enregistrer la correction</button>
-                </form>
-              </article>
-            ))}
-            {attempts[assessment.id]?.length === 0 && <p className="management-muted">Aucune tentative à corriger.</p>}
+            <details
+              className="nl-admin-assessment"
+              onToggle={(event) => {
+                if (
+                  event.currentTarget.open &&
+                  attempts[assessment.id] === undefined
+                ) {
+                  void loadAttempts(assessment.id);
+                }
+              }}
+            >
+              <summary>Tentatives et correction manuelle</summary>
+              {(attempts[assessment.id] ?? []).map((attempt) => (
+                <article className="assessment-attempt" key={attempt.id}>
+                  <p><b>Étudiant {attempt.user_id.slice(0, 8)}…</b> · {new Date(attempt.submitted_at).toLocaleString('fr-FR')}</p>
+                  <ol>{assessment.questions.map((question) => <li key={question.id}>{question.prompt}<br /><span>{question.type === 'single_choice' ? question.options?.find((option) => option.id === attempt.answers[question.id])?.text : attempt.answers[question.id]}</span></li>)}</ol>
+                  <form className="management-form" onSubmit={(event) => { event.preventDefault(); void grade(assessment.id, attempt, event.currentTarget); }}>
+                    <label>Note sur 100<input name="score" type="number" min="0" max="100" step="0.01" defaultValue={attempt.score ?? ''} required /></label>
+                    <label>Commentaire<textarea name="feedback" maxLength={2000} defaultValue={attempt.feedback ?? ''} /></label>
+                    <button className="button button--primary button--small" disabled={busy}>Enregistrer la correction</button>
+                  </form>
+                </article>
+              ))}
+              {attempts[assessment.id] === undefined && !attemptErrors[assessment.id] ? (
+                <p className="management-muted">Chargement des tentatives…</p>
+              ) : attemptErrors[assessment.id] ? (
+                <p className="management-muted">Chargement impossible. Referme puis rouvre la section pour réessayer.</p>
+              ) : attempts[assessment.id].length === 0 ? (
+                <p className="management-muted">Aucune tentative à corriger.</p>
+              ) : null}
+            </details>
           </article>
         ))}
-        {!assessments.length && <p className="management-muted">Aucune évaluation pour ce cours.</p>}
+        {!assessments.length && <p className="management-muted">Aucune évaluation pour ce cours. Crée la première ci-dessous.</p>}
       </section>
 
-      <section className="management-card">
-        <h2>{editingId ? 'Modifier une évaluation' : 'Créer une évaluation'}</h2>
-        <p className="management-muted">Les clés de correction sont stockées séparément et ne sont jamais envoyées aux étudiants. La notation reste manuelle.</p>
+      <section className="management-card" id="assessment-form">
+        <div className="nl-admin-subhead">
+          <h2>{editingId ? 'Modifier une évaluation' : 'Créer une évaluation'}</h2>
+          <p>
+            {questions.length} question{questions.length > 1 ? 's' : ''} ·{' '}
+            {questions.filter((question) => question.type === 'single_choice').length}{' '}
+            QCM ·{' '}
+            {questions.filter((question) => question.type === 'short_answer').length}{' '}
+            réponse
+            {questions.filter((question) => question.type === 'short_answer').length > 1
+              ? 's'
+              : ''}{' '}
+            courte
+            {questions.filter((question) => question.type === 'short_answer').length > 1
+              ? 's'
+              : ''}
+          </p>
+        </div>
+        <p className="management-muted">Les clés de correction sont stockées séparément et ne sont jamais envoyées aux étudiants. La notation reste manuelle.{editingId ? ` Cette évaluation reste ${STATUS_LABELS[editingStatus].toLowerCase()} après enregistrement.` : ''}</p>
         <form className="management-form" onSubmit={saveAssessment}>
           <label>Titre<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={160} /></label>
           <label>Leçon associée<select value={lessonId} onChange={(event) => setLessonId(event.target.value)}><option value="">Évaluation générale du cours</option>{lessons.map((lesson) => <option value={lesson.id} key={lesson.id}>{lesson.title}</option>)}</select></label>
@@ -310,7 +411,7 @@ export default function AssessmentManager({ courseId, lessons }: { courseId: str
             </fieldset>
           ))}
           <div className="management-row__actions">
-            <button className="button button--secondary" type="button" disabled={questions.length >= 100} onClick={() => setQuestions((current) => [...current, emptyQuestion()])}>Ajouter une question</button>
+            <button className="button button--secondary" type="button" disabled={questions.length >= 100} onClick={() => setQuestions((current) => [...current, emptyQuestion()])}>Ajouter une question ({questions.length}/100)</button>
             <button className="button button--primary" disabled={busy}>{busy ? 'Enregistrement…' : editingId ? 'Enregistrer les modifications' : 'Créer en brouillon'}</button>
             {editingId && <button className="button button--ghost" type="button" onClick={resetForm}>Annuler</button>}
           </div>
