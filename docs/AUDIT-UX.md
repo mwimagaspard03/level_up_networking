@@ -894,3 +894,25 @@ L'état vide reprend la requête dans son titre : « Aucun résultat pour « zzz
 La page `/recherche` ne se limite plus aux titres. Elle charge les parcours publiés et leurs leçons, applique la même normalisation, puis trie par pertinence. Les descriptions et les thèmes des parcours participent à la recherche.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 34/34 avec trois nouveaux tests de recherche, build de production réussi. « reseaux » sur le catalogue : 3 parcours, « Les bases des réseaux informatiques » en tête, pastille `« reseaux »`. Deux filtres actifs : 2 pastilles, 3 parcours. Suppression de la pastille : champ vidé. « zzz » : « Aucun résultat pour « zzz » ». `/recherche?q=reseaux` : 4 résultats, 3 parcours et « Découper un réseau en sous-réseaux ». `q=securite` : 5 résultats. `q=vlan` : 5 résultats. `q=zzz` : état vide. Mobile 360 px : aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 22 — Parcours et quiz : consignes, reprise et résultat (fait)
+
+| # | Correction | État |
+|---|---|---|
+| M1 | Seuil de réussite adapté au format : 60 quiz, 82 examen | fait |
+| M2 | Consignes multi-lignes respectées, repli par format | fait |
+| M3 | Ligne de format : question, QCM, réponses courtes | fait |
+| M4 | Bandeau de reprise avec nombre de réponses et question | fait |
+| M5 | Bouton « Recommencer à zéro » qui efface la copie locale | fait |
+| M6 | Bandeau de reprise refermable au clavier | fait |
+| M7 | Résultat : seuil, écart et historique cohérents | fait |
+
+`src/lib/assessments/passing.ts` fixe le seuil selon le format. Un quiz de parcours se valide à `60/100`, un examen blanc chronométré à `82/100`. La page passe `passingScoreFor(timeLimit)` au composant, et non plus une valeur unique.
+
+L'introduction affiche le format réel : « 10 questions · 7 QCM · 3 réponses courtes · correction immédiate ». Les consignes conservent leurs retours à la ligne (`white-space: pre-line`). Sans consigne, un texte de repli diffère selon la présence du chrono.
+
+À la reprise d'une copie locale, un bandeau `role="status"` annonce « Copie restaurée : 1 réponse enregistrée, question 2 sur 10. » Il propose « Recommencer à zéro », qui efface les réponses, les marques et le stockage local, puis ramène à la première question avec un chrono neuf. Une croix referme le bandeau.
+
+Le résultat reprend le seuil du format. Le mètre porte `aria-label="Score de 0 sur 100, seuil 60"`. Une tentative échouée affiche l'écart restant et l'historique marque « Réussi » ou « Échec » selon le même seuil.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 35/35 avec un test de seuil, build de production réussi. Quiz : « Seuil 60/100 » à l'introduction et au résultat, reprise après rechargement, « Recommencer à zéro » vide la copie. Examen blanc : « Seuil 82/100 », 60 questions, 1:15:00. Mobile 360 px : carte 313 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console. Compte de test temporaire, supprimé après contrôle.

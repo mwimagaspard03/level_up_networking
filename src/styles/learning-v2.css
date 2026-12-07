@@ -2081,6 +2081,52 @@
   color: var(--nl2-steel);
   font-size: 0.95rem;
   line-height: 1.65;
+  white-space: pre-line;
+}
+.nl-exam__format {
+  margin: -0.6rem 0 1.2rem;
+  color: var(--nl2-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.nl-exam__resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  border: 1px solid rgb(232 189 99 / 30%);
+  border-radius: 11px;
+  background: rgb(232 189 99 / 8%);
+  padding: 0.7rem 0.9rem;
+  color: #f0d9a8;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.nl-exam__resume-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.nl-exam__resume-close {
+  display: inline-grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--nl2-steel);
+  cursor: pointer;
+}
+.nl-exam__resume-close:hover {
+  background: rgb(148 163 184 / 12%);
+  color: var(--nl2-ice);
+}
+.nl-exam__resume-close:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 2px;
 }
 .nl-exam__facts {
   display: grid;

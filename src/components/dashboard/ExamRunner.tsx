@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Send,
   Timer,
+  X,
   XCircle,
 } from 'lucide-react';
 import type { AssessmentQuestion } from '@/src/lib/assessments/validation';
@@ -169,6 +170,10 @@ export default function ExamRunner({
 }: ExamRunnerProps) {
   const router = useRouter();
   const total = assessment.questions.length;
+  const singleChoiceCount = assessment.questions.filter(
+    (question) => question.type === 'single_choice',
+  ).length;
+  const shortAnswerCount = total - singleChoiceCount;
   // Un quiz de parcours peut ne pas avoir de limite de temps.
   const timed = timeLimitSeconds > 0;
 
@@ -185,6 +190,7 @@ export default function ExamRunner({
   const [timedOut, setTimedOut] = useState(false);
   const [onlyMissed, setOnlyMissed] = useState(false);
   const [lastResult, setLastResult] = useState<StoredResult | null>(null);
+  const [restored, setRestored] = useState(false);
 
   const answersRef = useRef<Record<string, string>>({});
   const submittingRef = useRef(false);
@@ -235,6 +241,10 @@ export default function ExamRunner({
         ),
       );
       deadlineRef.current = stored.deadline;
+      setRestored(
+        Object.keys(stored.answers ?? {}).length > 0 ||
+          (stored.index ?? 0) > 0,
+      );
       setScreen('exam');
     } catch {
       /* état local illisible : on repart de l'accueil */
@@ -282,6 +292,7 @@ export default function ExamRunner({
     setTimedOut(false);
     setResult(null);
     setOnlyMissed(false);
+    setRestored(false);
     setScreen('exam');
     try {
       window.localStorage.setItem(
@@ -336,6 +347,7 @@ export default function ExamRunner({
         setOnlyMissed(false);
         setScreen('result');
         setAnswers({});
+        setRestored(false);
         try {
           window.localStorage.removeItem(storageKey(studentId, assessment.id));
           window.localStorage.setItem(
@@ -485,6 +497,26 @@ export default function ExamRunner({
     });
   }
 
+  /** Efface la copie locale et repart de la première question. */
+  function resetDraft() {
+    setAnswers({});
+    setFlagged(new Set());
+    setIndex(0);
+    setRestored(false);
+    setError('');
+    setTimedOut(false);
+    if (timed) {
+      const deadline = Date.now() + timeLimitSeconds * 1000;
+      deadlineRef.current = deadline;
+      setRemaining(timeLimitSeconds);
+    }
+    try {
+      window.localStorage.removeItem(storageKey(studentId, assessment.id));
+    } catch {
+      /* stockage local indisponible */
+    }
+  }
+
   return (
     <div className="nl-exam">
       {screen === 'intro' ? (
@@ -493,7 +525,19 @@ export default function ExamRunner({
             {timed ? 'Examen blanc' : 'Quiz du parcours'} · {courseTitle}
           </p>
           <h1>{assessment.title}</h1>
-          <p className="nl-exam__lede">{assessment.instructions}</p>
+          <p className="nl-exam__lede">
+            {assessment.instructions?.trim() ||
+              (timed
+                ? 'Examen blanc chronométré. Réponds aux questions, vérifie ta copie, puis remets-la avant la fin du temps.'
+                : 'Quiz de parcours sans chrono. Prends le temps de répondre, vérifie ta copie, puis remets-la pour obtenir la correction.')}
+          </p>
+          <p className="nl-exam__format">
+            {total} question{total > 1 ? 's' : ''} · {singleChoiceCount} QCM
+            {shortAnswerCount > 0
+              ? ` · ${shortAnswerCount} réponse${shortAnswerCount > 1 ? 's' : ''} courte${shortAnswerCount > 1 ? 's' : ''}`
+              : ''}{' '}
+            · correction immédiate
+          </p>
 
           <dl className="nl-exam__facts">
             <div>
@@ -557,6 +601,33 @@ export default function ExamRunner({
 
       {screen === 'exam' && current ? (
         <>
+          {restored ? (
+            <div className="nl-exam__resume" role="status">
+              <span>
+                Copie restaurée : {answeredCount} réponse
+                {answeredCount > 1 ? 's' : ''} enregistrée
+                {answeredCount > 1 ? 's' : ''}, question {index + 1} sur {total}.
+              </span>
+              <div className="nl-exam__resume-actions">
+                <button
+                  type="button"
+                  className="nl-btn nl-btn--ghost nl-btn--sm"
+                  onClick={resetDraft}
+                >
+                  Recommencer à zéro
+                </button>
+                <button
+                  type="button"
+                  className="nl-exam__resume-close"
+                  onClick={() => setRestored(false)}
+                  aria-label="Masquer le message de reprise"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           <div
             className="nl-exam__bar"
             role={timed ? 'timer' : undefined}

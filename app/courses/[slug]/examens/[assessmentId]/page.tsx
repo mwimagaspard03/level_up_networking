@@ -4,6 +4,7 @@ import { WifiOff } from 'lucide-react';
 import AppHeader from '@/src/components/dashboard/AppHeader';
 import ExamRunner from '@/src/components/dashboard/ExamRunner';
 import { getRequestIdentity } from '@/src/lib/auth/server';
+import { passingScoreFor } from '@/src/lib/assessments/passing';
 import { parsePublicAssessmentQuestions } from '@/src/lib/assessments/validation';
 import { noIndexMetadata } from '@/src/lib/seo';
 
@@ -111,6 +112,7 @@ export default async function ExamPage({
           courseTitle={course.title}
           studentId={profile.id}
           timeLimitSeconds={timeLimit}
+          passingScore={passingScoreFor(timeLimit)}
         />
       </main>
     </div>
