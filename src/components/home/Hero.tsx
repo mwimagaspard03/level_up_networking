@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BadgeCheck,
   BookOpen,
+  Check,
   Flame,
   Play,
   Trophy,
@@ -46,6 +47,11 @@ export default function Hero({ stats }: { stats: ContentStats | null }) {
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
+
+          <p className="nl-hero__note">
+            <Check size={14} aria-hidden="true" />
+            Sans carte bancaire · Inscription immédiate · Tout le contenu inclus
+          </p>
 
           {stats ? (
             <div className="nl-hero__meta" aria-label="Contenu disponible">

@@ -975,3 +975,30 @@ Les leçons affichent « 1 leçon · 1 publiée · 0 module », un badge par lig
 Les quiz affichent « 2 évaluations · 2 publiées », le nombre de questions par carte, la clé de correction et les tentatives dans deux sections repliées. Les tentatives se chargent à l'ouverture et signalent une erreur de chargement. Modifier un quiz publié conserve son statut : avant, l'enregistrement le repassait en brouillon. Les choix en double, les listes hors 2–6 options et les réponses attendues vides sont refusés avant l'appel API.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 35/35, build de production réussi. Centre de gestion : 8 membres, 13 parcours, 49 leçons, 14 évaluations, 13 badges « Publié ». Recherche « securite » : 2 cours. Filtre brouillon : état vide et bouton de remise à zéro. Cours « Examens blancs » : « 2 évaluations · 2 publiées », clé de 60 réponses, tentatives vides. Édition : note « reste publiée ». Mobile 360 px : quatre chiffres sur deux colonnes, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console. Compte de test temporaire, supprimé après contrôle.
+
+### Lot 25 — Accueil : promesse, preuve et parcours (fait)
+
+| # | Correction | État |
+|---|---|---|
+| M1 | Réassurance sous les boutons du héros | fait |
+| M2 | Compteurs reformulés en « questions d'entraînement » | fait |
+| M3 | Nombre, taille et durée des examens lus depuis la base | fait |
+| M4 | Aperçu de leçon calculé depuis le contenu publié | fait |
+| M5 | Section domaines ancrée et enrichie des compétences couvertes | fait |
+| M6 | Liens de navigation et de pied de page alignés sur les sections | fait |
+| M7 | Mention « Accès sur invitation » corrigée en « Inscription libre » | fait |
+| M8 | Garanties de correction et de progression reformulées | fait |
+| M9 | Titre et description d'accueil spécifiques CCNA | fait |
+| M10 | Contrôle desktop, mobile 360 px, ancres et Lighthouse | fait |
+
+Le héros précise désormais l'engagement : « Sans carte bancaire · Inscription immédiate · Tout le contenu inclus ». Le chiffre des questions devient « 240 questions d'entraînement », formulation exacte pour les QCM et les réponses courtes.
+
+Les trois points d'entrée ne codent plus en dur les examens. La page compte les évaluations chronométrées et lit leur nombre de questions, leur durée et le seuil de réussite dans `EXAM_PASSING_SCORE`. Aujourd'hui : 2 examens, 60 questions, 75 minutes, 82/100.
+
+L'aperçu de leçon utilise le premier titre publié, sa durée de lecture et le total du parcours. Le composant garde un repli si la base ne répond pas. Aujourd'hui : « Qu'est-ce qu'un réseau ? », ~11 min, 4 leçons · 39 min.
+
+La section des domaines porte l'ancre `#domaines`. Chaque domaine ajoute une ligne de compétences : modèle OSI et adressage, VLAN et STP, routage et OSPF, DHCP et ACL, AAA et couche 2, IPv6 et Ansible. Le pied de page pointe vers cette ancre, non plus vers les points d'entrée. « Comment ça marche » mène à la section renommée « Une leçon, concrètement ».
+
+Le pied de page annonçait « Accès sur invitation », alors que l'inscription est libre et que la FAQ le confirme. La mention devient « Inscription libre ». Les garanties distinguent la correction automatique des QCM de la correction manuelle et la progression liée au compte.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 35/35, build de production réussi. Desktop 1280 px : héros sur deux colonnes, 3 points d'entrée de 382 px, 6 domaines de 1180 px. Mobile 360 px : aucune cible hors écran, aucun débordement. Ancres `#comment`, `#domaines` et `#apropos` à 96 px sous un en-tête de 73 px. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.

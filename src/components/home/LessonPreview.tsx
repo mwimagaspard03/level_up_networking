@@ -7,14 +7,36 @@ const objectives = [
   "Décrire l’encapsulation et nommer la PDU de chaque couche.",
 ];
 
-export default function LessonPreview() {
+type LessonPreviewData = {
+  lessonCount: number;
+  totalMinutes: number;
+  firstTitle: string;
+  firstSlug: string;
+  firstMinutes: number;
+};
+
+const fallback: LessonPreviewData = {
+  lessonCount: 4,
+  totalMinutes: 39,
+  firstTitle: "Qu’est-ce qu’un réseau ?",
+  firstSlug: "quest-ce-qu-un-reseau",
+  firstMinutes: 11,
+};
+
+export default function LessonPreview({
+  preview,
+}: {
+  preview: LessonPreviewData | null;
+}) {
+  const lesson = preview ?? fallback;
+
   return (
     <section className="nl-section" id="comment" aria-labelledby="preview-title">
       <div className="nl-container nl-lesson-preview">
         <div>
-          <span className="nl-eyebrow">Une leçon, concrètement</span>
+          <span className="nl-eyebrow">Comment ça marche</span>
           <h2 className="nl-title" id="preview-title">
-            Ce que tu lis dans une leçon
+            Une leçon, concrètement
           </h2>
           <p className="nl-lead">
             Pas de résumé vide : chaque leçon part d’une définition, la décompose
@@ -27,7 +49,7 @@ export default function LessonPreview() {
               <BookOpen size={14} aria-hidden="true" />
               Les bases des réseaux · Leçon 1
             </span>
-            <h3>Qu’est-ce qu’un réseau ?</h3>
+            <h3>{lesson.firstTitle}</h3>
             <p>
               Un réseau est un ensemble d’équipements interconnectés qui
               échangent des données par un support commun, selon des règles
@@ -48,7 +70,7 @@ export default function LessonPreview() {
             </ul>
             <Link
               className="nl-excerpt__link"
-              href="/courses/fondamentaux-reseaux/quest-ce-qu-un-reseau"
+              href={`/courses/fondamentaux-reseaux/${lesson.firstSlug}`}
             >
               Lire la leçon gratuitement
               <ArrowRight size={15} aria-hidden="true" />
@@ -60,8 +82,7 @@ export default function LessonPreview() {
           <div className="nl-lesson-card__head">
             <span className="nl-tag">Aperçu gratuit</span>
             <span className="nl-lesson-card__time">
-              <Clock size={13} aria-hidden="true" />
-              ~11 min
+              <Clock size={13} aria-hidden="true" />~{lesson.firstMinutes} min
             </span>
           </div>
           <h3>À la fin de cette leçon, tu sais :</h3>
@@ -71,7 +92,10 @@ export default function LessonPreview() {
             ))}
           </ul>
           <div className="nl-lesson-card__foot">
-            <span>4 leçons · 39 min</span>
+            <span>
+              {lesson.lessonCount} leçon{lesson.lessonCount > 1 ? "s" : ""} ·{" "}
+              {lesson.totalMinutes} min
+            </span>
             <span>Quiz corrigé</span>
           </div>
         </aside>

@@ -476,6 +476,22 @@
   margin-top: 1.9rem;
 }
 
+.nl-hero__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  color: var(--nl2-steel);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.nl-hero__note svg {
+  flex-shrink: 0;
+  color: var(--nl2-success);
+}
+
 .nl-hero__meta {
   display: flex;
   flex-wrap: wrap;
@@ -1787,6 +1803,13 @@
   color: var(--nl2-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
+}
+.nl-domain__body .nl-domain__skill {
+  margin-top: 0.25rem;
+  color: var(--nl2-steel);
+}
+.nl-domain__body .nl-domain__courses {
+  margin-top: 0.3rem;
 }
 .nl-domain__body a {
   color: var(--nl2-steel);

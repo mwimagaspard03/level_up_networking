@@ -5,6 +5,7 @@ type Domain = {
   number: string;
   title: string;
   weight: number;
+  skill: string;
   courses: Array<{ label: string; href: string }>;
 };
 
@@ -13,6 +14,7 @@ const domains: Domain[] = [
     number: "1",
     title: "Fondamentaux réseau",
     weight: 20,
+    skill: "Modèle OSI, TCP/IP, adressage IPv4 et rôle des équipements.",
     courses: [
       { label: "Les bases des réseaux", href: "/courses/fondamentaux-reseaux" },
       { label: "IPv4 & subnetting", href: "/courses/ipv4-subnetting" },
@@ -22,6 +24,7 @@ const domains: Domain[] = [
     number: "2",
     title: "Accès réseau",
     weight: 20,
+    skill: "VLAN, trunking, STP, Wi-Fi et sécurité des ports.",
     courses: [
       { label: "VLAN, trunking et STP", href: "/courses/vlan-trunking-stp" },
       { label: "Wi-Fi CCNA", href: "/courses/wifi-ccna" },
@@ -31,12 +34,14 @@ const domains: Domain[] = [
     number: "3",
     title: "Connectivité IP",
     weight: 25,
+    skill: "Routage statique et OSPF, du calcul de route au dépannage.",
     courses: [{ label: "Routage et OSPF", href: "/courses/routage-ospf" }],
   },
   {
     number: "4",
     title: "Services IP",
     weight: 10,
+    skill: "DHCP, DNS, NAT, NTP et listes de contrôle d’accès.",
     courses: [
       { label: "Services IP, NAT et ACL", href: "/courses/services-ip-acl" },
     ],
@@ -45,12 +50,14 @@ const domains: Domain[] = [
     number: "5",
     title: "Sécurité",
     weight: 15,
+    skill: "AAA, segmentation, DHCP snooping et défense des commutateurs.",
     courses: [{ label: "Sécurité des réseaux", href: "/courses/securite-reseaux" }],
   },
   {
     number: "6",
     title: "Automatisation",
     weight: 10,
+    skill: "IPv6, API REST, Ansible et réseaux définis par logiciel.",
     courses: [
       {
         label: "IPv6 et automatisation",
@@ -62,7 +69,7 @@ const domains: Domain[] = [
 
 export default function CcnaCoverage() {
   return (
-    <section className="nl-section" aria-labelledby="coverage-title">
+    <section className="nl-section" id="domaines" aria-labelledby="coverage-title">
       <div className="nl-container">
         <div className="nl-coverage__head">
           <div>
@@ -89,7 +96,8 @@ export default function CcnaCoverage() {
               </span>
               <div className="nl-domain__body">
                 <h3>{domain.title}</h3>
-                <p>
+                <p className="nl-domain__skill">{domain.skill}</p>
+                <p className="nl-domain__courses">
                   {domain.courses.map((course, index) => (
                     <span key={course.href}>
                       {index > 0 ? ' · ' : ''}

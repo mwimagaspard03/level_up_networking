@@ -23,7 +23,7 @@ export default function Footer() {
                 <Link href="/courses">Catalogue des cours</Link>
               </li>
               <li>
-                <Link href="/#parcours">Domaines</Link>
+                <Link href="/#domaines">Domaines</Link>
               </li>
               <li>
                 <Link href="/#comment">Comment ça marche</Link>
@@ -44,7 +44,7 @@ export default function Footer() {
                 <Link href="/contact">Contact</Link>
               </li>
               <li>
-                <Link href="/#apropos">À propos</Link>
+                <Link href="/#apropos">Ce qui t’attend</Link>
               </li>
               <li>
                 <Link href="/forgot-password">Mot de passe oublié</Link>
@@ -67,7 +67,7 @@ export default function Footer() {
               </li>
               <li>
                 <span style={{ color: "var(--nl2-muted)", fontSize: "0.86rem" }}>
-                  Accès sur invitation
+                  Inscription libre
                 </span>
               </li>
             </ul>

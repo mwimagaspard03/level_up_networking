@@ -9,9 +9,9 @@ type ContentStats = {
 };
 
 const guarantees = [
-  "Leçons et quiz accessibles gratuitement, sans contenu verrouillé.",
-  "Correction immédiate avec explication pour chaque question.",
-  "Progression enregistrée : tu reprends où tu t’es arrêté.",
+  "Tous les parcours et quiz sont accessibles gratuitement, sans contenu verrouillé.",
+  "Correction automatique des QCM, avec explication quand elle est fournie.",
+  "Progression enregistrée sur ton compte : tu reprends où tu t’es arrêté.",
 ];
 
 export default function Results({ stats }: { stats: ContentStats | null }) {
@@ -37,7 +37,7 @@ export default function Results({ stats }: { stats: ContentStats | null }) {
               </div>
               <div>
                 <b>{stats.questions}</b>
-                <span>questions corrigées</span>
+                <span>questions d’entraînement</span>
               </div>
               <div>
                 <b>{stats.exams || 2}</b>
