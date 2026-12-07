@@ -2,31 +2,61 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import PasswordInput from './PasswordInput';
+import PasswordStrength from './PasswordStrength';
 
 type PasswordUpdateFlow = 'account' | 'recovery' | 'invitation';
 type PasswordUpdateFormProps = { flow: PasswordUpdateFlow };
 
+type FieldErrors = {
+  password?: string;
+  confirmation?: string;
+};
+
+const MIN_LENGTH = 12;
+
+const fieldIds: Record<keyof FieldErrors, string> = {
+  password: 'new-password',
+  confirmation: 'password-confirmation',
+};
+
 export default function PasswordUpdateForm({ flow }: PasswordUpdateFormProps) {
   const router = useRouter();
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState('');
   const [success, setSuccess] = useState(false);
   const [pending, setPending] = useState(false);
+
+  function clearError(field: keyof FieldErrors) {
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage('');
     setSuccess(false);
 
-    const form = new FormData(event.currentTarget);
-    const password = String(form.get('password') ?? '');
-    const confirmation = String(form.get('password-confirmation') ?? '');
-
-    if (password.length < 12) {
-      setMessage('Choisissez un mot de passe d’au moins 12 caractères.');
-      return;
+    const nextErrors: FieldErrors = {};
+    if (password.length < MIN_LENGTH) {
+      nextErrors.password = `Choisis un mot de passe d’au moins ${MIN_LENGTH} caractères.`;
     }
-    if (password !== confirmation) {
-      setMessage('Les deux mots de passe ne correspondent pas.');
+    if (!confirmation) {
+      nextErrors.confirmation = 'Confirme ton mot de passe.';
+    } else if (password !== confirmation) {
+      nextErrors.confirmation = 'Les deux mots de passe ne correspondent pas.';
+    }
+
+    setErrors(nextErrors);
+    const firstInvalid = (Object.keys(nextErrors) as Array<keyof FieldErrors>)[0];
+    if (firstInvalid) {
+      document.getElementById(fieldIds[firstInvalid])?.focus();
       return;
     }
 
@@ -53,45 +83,47 @@ export default function PasswordUpdateForm({ flow }: PasswordUpdateFormProps) {
   }
 
   return (
-    <form className="nl-form" onSubmit={handleSubmit}>
-      <div className="nl-field">
-        <label className="nl-label" htmlFor="new-password">
-          Nouveau mot de passe
-        </label>
-        <input
-          className="nl-input"
-          id="new-password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          minLength={12}
-          maxLength={128}
-          required
-          disabled={pending}
-          aria-invalid={message ? true : undefined}
-          aria-describedby={message ? 'password-feedback' : undefined}
-        />
-        <span className="nl-hint">12 caractères minimum.</span>
-      </div>
+    <form className="nl-form" onSubmit={handleSubmit} noValidate>
+      <PasswordInput
+        id="new-password"
+        name="password"
+        label="Nouveau mot de passe"
+        autoComplete="new-password"
+        minLength={MIN_LENGTH}
+        value={password}
+        onChange={(value) => {
+          setPassword(value);
+          clearError('password');
+          clearError('confirmation');
+        }}
+        disabled={pending}
+        hint={`${MIN_LENGTH} caractères minimum.`}
+        hintId="new-password-hint"
+        error={errors.password}
+        errorId="new-password-error"
+        toggleLabel="Afficher le nouveau mot de passe"
+      />
 
-      <div className="nl-field">
-        <label className="nl-label" htmlFor="password-confirmation">
-          Confirmer le mot de passe
-        </label>
-        <input
-          className="nl-input"
-          id="password-confirmation"
-          name="password-confirmation"
-          type="password"
-          autoComplete="new-password"
-          minLength={12}
-          maxLength={128}
-          required
-          disabled={pending}
-          aria-invalid={message ? true : undefined}
-          aria-describedby={message ? 'password-feedback' : undefined}
-        />
-      </div>
+      {password ? (
+        <PasswordStrength password={password} minLength={MIN_LENGTH} id="new-password-strength" />
+      ) : null}
+
+      <PasswordInput
+        id="password-confirmation"
+        name="password-confirmation"
+        label="Confirmer le mot de passe"
+        autoComplete="new-password"
+        minLength={MIN_LENGTH}
+        value={confirmation}
+        onChange={(value) => {
+          setConfirmation(value);
+          clearError('confirmation');
+        }}
+        disabled={pending}
+        error={errors.confirmation}
+        errorId="password-confirmation-error"
+        toggleLabel="Afficher la confirmation"
+      />
 
       {message ? (
         <p

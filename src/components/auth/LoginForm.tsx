@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { safeInternalPath } from '@/src/lib/auth/redirect';
+import PasswordInput from './PasswordInput';
 
 type LoginFormProps = { callbackError?: boolean };
 
@@ -10,6 +11,7 @@ export default function LoginForm({ callbackError = false }: LoginFormProps) {
   const [message, setMessage] = useState(
     callbackError ? 'Ce lien de connexion n’est plus valide. Demandez-en un nouveau.' : '',
   );
+  const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -57,32 +59,33 @@ export default function LoginForm({ callbackError = false }: LoginFormProps) {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="mupilagaspard1@gmail.com"
+            placeholder="vous@exemple.fr"
             required
             maxLength={254}
             disabled={pending}
+            onChange={() => {
+              if (message) setMessage('');
+            }}
             aria-invalid={message ? true : undefined}
             aria-describedby={message ? 'login-feedback' : undefined}
           />
         </div>
 
-        <div className="nl-field">
-          <label className="nl-label" htmlFor="login-password">
-            Mot de passe
-          </label>
-          <input
-            className="nl-input"
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            maxLength={128}
-            disabled={pending}
-            aria-invalid={message ? true : undefined}
-            aria-describedby={message ? 'login-feedback' : undefined}
-          />
-        </div>
+        <PasswordInput
+          id="login-password"
+          name="password"
+          label="Mot de passe"
+          autoComplete="current-password"
+          value={password}
+          onChange={(value) => {
+            setPassword(value);
+            if (message) setMessage('');
+          }}
+          disabled={pending}
+          invalid={Boolean(message)}
+          describedBy={message ? 'login-feedback' : undefined}
+          toggleLabel="Afficher le mot de passe"
+        />
 
         {message ? (
           <p

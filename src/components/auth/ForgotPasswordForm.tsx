@@ -3,14 +3,18 @@
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 
+type MessageTone = 'info' | 'error' | 'success';
+
 export default function ForgotPasswordForm() {
   const [message, setMessage] = useState('');
+  const [tone, setTone] = useState<MessageTone>('info');
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
     setMessage('');
+    setTone('info');
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email') ?? '').trim();
 
@@ -21,14 +25,23 @@ export default function ForgotPasswordForm() {
         body: JSON.stringify({ email }),
       });
       const result = (await response.json()) as { message?: string };
+
+      if (!response.ok) {
+        setTone('error');
+        setMessage(
+          result.message ??
+            'La demande ne peut pas être traitée pour le moment. Réessayez plus tard.',
+        );
+        return;
+      }
+
+      setTone('success');
       setMessage(
         result.message ??
           'Si un compte correspond à cette adresse et si l’envoi est disponible, des instructions seront transmises.',
       );
-      if (!response.ok) {
-        setMessage('La demande ne peut pas être traitée pour le moment. Réessayez plus tard.');
-      }
     } catch {
+      setTone('error');
       setMessage('Le service est temporairement indisponible. Réessayez plus tard.');
     } finally {
       setPending(false);
@@ -48,15 +61,27 @@ export default function ForgotPasswordForm() {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="mupilagaspard1@gmail.com"
+            placeholder="vous@exemple.fr"
             required
             maxLength={254}
             disabled={pending}
+            onChange={() => {
+              if (tone === 'error') {
+                setMessage('');
+                setTone('info');
+              }
+            }}
+            aria-invalid={tone === 'error' ? true : undefined}
+            aria-describedby={message ? 'recovery-feedback' : undefined}
           />
         </div>
 
         {message ? (
-          <p className="nl-message nl-message--info" role="status">
+          <p
+            className={`nl-message nl-message--${tone}`}
+            id="recovery-feedback"
+            role={tone === 'error' ? 'alert' : 'status'}
+          >
             {message}
           </p>
         ) : null}

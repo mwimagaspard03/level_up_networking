@@ -1002,3 +1002,34 @@ La section des domaines porte l'ancre `#domaines`. Chaque domaine ajoute une lig
 Le pied de page annonçait « Accès sur invitation », alors que l'inscription est libre et que la FAQ le confirme. La mention devient « Inscription libre ». Les garanties distinguent la correction automatique des QCM de la correction manuelle et la progression liée au compte.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 35/35, build de production réussi. Desktop 1280 px : héros sur deux colonnes, 3 points d'entrée de 382 px, 6 domaines de 1180 px. Mobile 360 px : aucune cible hors écran, aucun débordement. Ancres `#comment`, `#domaines` et `#apropos` à 96 px sous un en-tête de 73 px. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 26 — Connexion et inscription (fait)
+
+| # | Correction | État |
+|---|---|---|
+| M1 | Champ de mot de passe avec affichage et avertissement Verr. maj. | fait |
+| M2 | Indicateur de force et critères sous le champ | fait |
+| M3 | Erreurs de champ reliées par `aria-invalid` et `aria-describedby` | fait |
+| M4 | Focus placé sur le premier champ invalide | fait |
+| M5 | Message d'erreur de connexion effacé à la saisie | fait |
+| M6 | Récupération : retour neutre, tonalité et annonce | fait |
+| M7 | Mise à jour du mot de passe : 12 caractères et confirmation | fait |
+| M8 | Conditions et liens légaux sous l'inscription | fait |
+| M9 | Marque d'authentification sans débordement à 320 px | fait |
+| M10 | Contrôle clavier, Lighthouse et parcours réels | fait |
+
+`PasswordInput` remplace les champs `type="password"` des quatre formulaires. Le bouton affiche ou masque la valeur, expose `aria-pressed` et un libellé qui change. Un message « Verrouillage majuscules activé. » apparaît pendant la saisie, avec `role="status"`.
+
+`password-policy.ts` calcule quatre critères : longueur minimale, majuscule et minuscule, chiffre, symbole. `PasswordStrength` affiche « Trop court », « Faible », « Moyen » ou « Bon », une barre `role="progressbar"` et `aria-valuetext`. À l'inscription : « Bon : 4 critères sur 4 ». Seule la longueur bloque l'API, comme avant.
+
+Les erreurs sont rendues sous chaque champ et reliées par `aria-describedby`. À la soumission invalide, le focus va sur le premier champ fautif. Cas vérifiés : nom, e-mail et mot de passe vides ; confirmation vide ; confirmation différente. Le message de connexion « E-mail ou mot de passe incorrect. » porte `role="alert"` et disparaît dès que la saisie change.
+
+La récupération distingue trois tonalités. Succès : « Si un compte correspond à cette adresse et si l'envoi est disponible, des instructions seront transmises. » avec `role="status"`. Erreur réseau ou serveur : message avec `role="alert"`. Le champ est marqué invalide seulement en cas d'erreur.
+
+La mise à jour du mot de passe exige 12 caractères, comme l'API. Le bouton s'adapte au parcours : « Activer mon compte », « Réinitialiser le mot de passe » ou « Enregistrer le nouveau mot de passe ». Sans lien valide, `/reset-password` et `/auth/complete-account` renvoient vers une explication et des liens de secours.
+
+Sous l'inscription, les mentions légales et la politique de confidentialité sont liées. Les exemples d'adresse montrent `vous@exemple.fr`, plus l'adresse personnelle du créateur.
+
+La marque du panneau mesurait 346 px à 360 px de large et forçait un débordement de 26 px. Sa taille de texte devient fluide sous 900 px. Mesures : 320 px sans débordement (marque 265 px), 360 px (305 px), 414 px (359 px).
+
+Vérifié : `tsc --noEmit` propre, `npm test` 39/39, build de production réussi. Inscription réelle : `POST /api/auth/signup` répond `{"ok":true,"needsConfirmation":false}` puis redirige vers `/dashboard`. Connexion : mot de passe erroné refusé avec alerte, puis `/account/security` atteint. Lighthouse sur `/signup` et `/login` : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console. Comptes de test supprimés après contrôle.

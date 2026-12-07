@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import PasswordInput from './PasswordInput';
+import PasswordStrength from './PasswordStrength';
 
 type ApiResponse = {
   message?: string;
@@ -10,33 +12,68 @@ type ApiResponse = {
   needsConfirmation?: boolean;
 };
 
+type FieldErrors = {
+  name?: string;
+  email?: string;
+  password?: string;
+  confirmation?: string;
+};
+
+const fieldIds: Record<keyof FieldErrors, string> = {
+  name: 'signup-name',
+  email: 'signup-email',
+  password: 'signup-password',
+  confirmation: 'signup-confirmation',
+};
+
 export default function SignupForm() {
   const router = useRouter();
+  const [password, setPassword] = useState('');
+  const [confirmation, setConfirmation] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState('');
   const [success, setSuccess] = useState(false);
   const [pending, setPending] = useState(false);
 
+  function clearError(field: keyof FieldErrors) {
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setMessage('');
     setSuccess(false);
 
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
     const displayName = String(form.get('displayName') ?? '').trim();
     const email = String(form.get('email') ?? '').trim();
-    const password = String(form.get('password') ?? '');
-    const confirmation = String(form.get('confirmation') ?? '');
 
-    if (displayName.length < 1) {
-      setMessage('Indiquez un nom ou un pseudo.');
-      return;
+    const nextErrors: FieldErrors = {};
+    if (!displayName) {
+      nextErrors.name = 'Indique ton nom ou pseudo.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      nextErrors.email = 'Indique une adresse e-mail valide.';
     }
     if (password.length < 8) {
-      setMessage('Choisissez un mot de passe d’au moins 8 caractères.');
-      return;
+      nextErrors.password = 'Choisis un mot de passe d’au moins 8 caractères.';
     }
-    if (password !== confirmation) {
-      setMessage('Les deux mots de passe ne correspondent pas.');
+    if (!confirmation) {
+      nextErrors.confirmation = 'Confirme ton mot de passe.';
+    } else if (password !== confirmation) {
+      nextErrors.confirmation = 'Les deux mots de passe ne correspondent pas.';
+    }
+
+    setErrors(nextErrors);
+    const firstInvalid = (Object.keys(nextErrors) as Array<keyof FieldErrors>)[0];
+    if (firstInvalid) {
+      document.getElementById(fieldIds[firstInvalid])?.focus();
       return;
     }
 
@@ -59,7 +96,10 @@ export default function SignupForm() {
         setMessage(
           'Compte créé ! Vérifie ta boîte mail et clique sur le lien de confirmation pour activer ton compte.',
         );
-        event.currentTarget.reset();
+        formElement.reset();
+        setPassword('');
+        setConfirmation('');
+        setErrors({});
         return;
       }
 
@@ -74,7 +114,7 @@ export default function SignupForm() {
 
   return (
     <>
-      <form className="nl-form" onSubmit={handleSubmit}>
+      <form className="nl-form" onSubmit={handleSubmit} noValidate>
         <div className="nl-field">
           <label className="nl-label" htmlFor="signup-name">
             Nom ou pseudo
@@ -89,9 +129,15 @@ export default function SignupForm() {
             required
             maxLength={80}
             disabled={pending}
-            aria-invalid={message ? true : undefined}
-            aria-describedby={message ? 'signup-feedback' : undefined}
+            onChange={() => clearError('name')}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? 'signup-name-error' : undefined}
           />
+          {errors.name ? (
+            <span className="nl-field__error" id="signup-name-error">
+              {errors.name}
+            </span>
+          ) : null}
         </div>
 
         <div className="nl-field">
@@ -104,57 +150,61 @@ export default function SignupForm() {
             name="email"
             type="email"
             autoComplete="email"
-            placeholder="mupilagaspard1@gmail.com"
+            placeholder="vous@exemple.fr"
             required
             maxLength={254}
             disabled={pending}
-            aria-invalid={message ? true : undefined}
-            aria-describedby={message ? 'signup-feedback' : undefined}
+            onChange={() => clearError('email')}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? 'signup-email-error' : undefined}
           />
+          {errors.email ? (
+            <span className="nl-field__error" id="signup-email-error">
+              {errors.email}
+            </span>
+          ) : null}
         </div>
 
-        <div className="nl-field">
-          <label className="nl-label" htmlFor="signup-password">
-            Mot de passe
-          </label>
-          <input
-            className="nl-input"
-            id="signup-password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            required
-            disabled={pending}
-            aria-invalid={message ? true : undefined}
-            aria-describedby={
-              message ? 'signup-feedback signup-password-hint' : 'signup-password-hint'
-            }
-          />
-          <span className="nl-hint" id="signup-password-hint">
-            8 caractères minimum.
-          </span>
-        </div>
+        <PasswordInput
+          id="signup-password"
+          name="password"
+          label="Mot de passe"
+          autoComplete="new-password"
+          minLength={8}
+          value={password}
+          onChange={(value) => {
+            setPassword(value);
+            clearError('password');
+            clearError('confirmation');
+          }}
+          disabled={pending}
+          hint="8 caractères minimum. Utilise une phrase unique."
+          hintId="signup-password-hint"
+          error={errors.password}
+          errorId="signup-password-error"
+          toggleLabel="Afficher le mot de passe"
+        />
 
-        <div className="nl-field">
-          <label className="nl-label" htmlFor="signup-confirmation">
-            Confirmer le mot de passe
-          </label>
-          <input
-            className="nl-input"
-            id="signup-confirmation"
-            name="confirmation"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            maxLength={128}
-            required
-            disabled={pending}
-            aria-invalid={message ? true : undefined}
-            aria-describedby={message ? 'signup-feedback' : undefined}
-          />
-        </div>
+        {password ? (
+          <PasswordStrength password={password} minLength={8} id="signup-password-strength" />
+        ) : null}
+
+        <PasswordInput
+          id="signup-confirmation"
+          name="confirmation"
+          label="Confirmer le mot de passe"
+          autoComplete="new-password"
+          minLength={8}
+          value={confirmation}
+          onChange={(value) => {
+            setConfirmation(value);
+            clearError('confirmation');
+          }}
+          disabled={pending}
+          error={errors.confirmation}
+          errorId="signup-confirmation-error"
+          toggleLabel="Afficher la confirmation"
+        />
 
         {message ? (
           <p
@@ -173,6 +223,12 @@ export default function SignupForm() {
         >
           {pending ? 'Création…' : 'Créer mon compte'}
         </button>
+
+        <p className="nl-auth__terms">
+          En créant un compte, tu acceptes les{' '}
+          <Link href="/mentions-legales">mentions légales</Link> et la{' '}
+          <Link href="/confidentialite">politique de confidentialité</Link>.
+        </p>
       </form>
 
       <div className="nl-auth__links">

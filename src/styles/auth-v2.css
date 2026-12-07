@@ -190,7 +190,152 @@
 
 .nl-hint {
   color: var(--nl2-muted);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
+}
+
+.nl-hint--caps {
+  color: var(--nl2-gold);
+  font-weight: 600;
+}
+
+.nl-field__error {
+  color: #ffb4b4;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.nl-password {
+  position: relative;
+}
+
+.nl-password .nl-input {
+  padding-right: 3rem;
+}
+
+.nl-password__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--nl2-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    background-color 160ms var(--nl2-ease),
+    color 160ms var(--nl2-ease);
+}
+
+.nl-password__toggle:hover {
+  background: rgb(148 163 184 / 10%);
+  color: var(--nl2-ice);
+}
+
+.nl-password__toggle:focus-visible {
+  outline: 2px solid var(--nl2-gold);
+  outline-offset: 1px;
+  color: var(--nl2-ice);
+}
+
+.nl-password__toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nl-password-strength {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: -0.2rem;
+}
+
+.nl-password-strength__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+}
+
+.nl-password-strength__head b {
+  font-weight: 700;
+}
+
+.nl-password-strength [data-tone="weak"] {
+  color: #ffb4b4;
+}
+
+.nl-password-strength [data-tone="medium"] {
+  color: #f0d9a8;
+}
+
+.nl-password-strength [data-tone="strong"] {
+  color: #8ff0c2;
+}
+
+.nl-password-strength__bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 14%);
+  overflow: hidden;
+}
+
+.nl-password-strength__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition:
+    width 180ms var(--nl2-ease),
+    color 180ms var(--nl2-ease);
+}
+
+.nl-password-strength ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nl-password-strength li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.nl-password-strength li svg {
+  flex-shrink: 0;
+  margin-top: 0.08rem;
+}
+
+.nl-password-strength li[data-met="true"] {
+  color: #8ff0c2;
+}
+
+.nl-auth__terms {
+  margin: 0.1rem 0 0;
+  color: var(--nl2-muted);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.nl-auth__terms a {
+  color: var(--nl2-steel);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nl-auth__terms a:hover {
+  color: var(--nl2-gold);
 }
 
 .nl-form__submit {
@@ -267,6 +412,7 @@
 @media (max-width: 900px) {
   .nl-auth {
     grid-template-columns: 1fr;
+    align-content: start;
   }
 
   .nl-auth__brand {
@@ -278,6 +424,15 @@
   .nl-auth__pitch,
   .nl-auth__brand-note {
     display: none;
+  }
+
+  .nl-auth__brand,
+  .nl-auth__main {
+    min-width: 0;
+  }
+
+  .nl-auth__brand .nl-brand__text strong {
+    font-size: clamp(0.72rem, 3.6vw, 0.92rem);
   }
 
   .nl-auth__main {
