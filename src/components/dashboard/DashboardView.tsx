@@ -3,7 +3,9 @@ import {
   ArrowRight,
   Award,
   BookOpen,
+  CalendarCheck,
   Flame,
+  Lock,
   Sparkles,
   Star,
   Target,
@@ -44,6 +46,14 @@ export type DashboardCourse = CourseCardData & {
   nextLesson: { title: string; slug: string } | null;
 };
 
+/** Jour d'activité affiché dans la bande des sept derniers jours. */
+export type ActivityDay = {
+  key: string;
+  label: string;
+  count: number;
+  isToday: boolean;
+};
+
 type DashboardViewProps = {
   profile: DashboardProfile;
   stats: DashboardStats;
@@ -55,6 +65,9 @@ type DashboardViewProps = {
   completedCount: number;
   completedCoursesCount: number;
   publishedCount: number;
+  activity: ActivityDay[];
+  weekLessons: number;
+  remainingMinutes: number;
 };
 
 const BADGE_ICONS: Record<string, LucideIcon> = {
@@ -98,6 +111,9 @@ export default function DashboardView({
   completedCount,
   completedCoursesCount,
   publishedCount,
+  activity,
+  weekLessons,
+  remainingMinutes,
 }: DashboardViewProps) {
   const level = getLevelProgress(stats.xp);
   const streak = effectiveStreak(stats.streak_days, stats.last_activity_date);
@@ -105,6 +121,8 @@ export default function DashboardView({
   const earnedBadges = displayBadges.filter((badge) =>
     earnedBadgeIds.has(badge.id),
   );
+  const visibleCourses = enrolledCourses.slice(0, 3);
+  const peakActivity = Math.max(1, ...activity.map((day) => day.count));
 
   return (
     <main tabIndex={-1} id="main-content" className="nl-app">
@@ -124,8 +142,18 @@ export default function DashboardView({
                 : 'Ton tableau de bord'}
             </h1>
             <p>
-              {completedCount > 0
-                ? 'Tu progresses. Reprends là où tu t’es arrêté ou explore un nouveau parcours.'
+              {enrolledCourses.length > 0
+                ? [
+                    `${enrolledCourses.length} parcours suivi${
+                      enrolledCourses.length === 1 ? '' : 's'
+                    }`,
+                    `${completedCount} leçon${
+                      completedCount === 1 ? '' : 's'
+                    } terminée${completedCount === 1 ? '' : 's'}`,
+                    remainingMinutes > 0
+                      ? `≈ ${formatDuration(remainingMinutes)} de lecture restantes`
+                      : 'tout est terminé',
+                  ].join(' · ')
                 : 'Choisis ton premier parcours et gagne tes premiers points d’XP.'}
             </p>
           </div>
@@ -140,6 +168,26 @@ export default function DashboardView({
           <div className="nl-dash__col">
             {resumeCourse ? (
               <ResumePanel course={resumeCourse} />
+            ) : enrolledCourses.length > 0 ? (
+              <section className="nl-panel" aria-labelledby="all-done-title">
+                <div className="nl-empty">
+                  <span className="nl-empty__icon" aria-hidden="true">
+                    <Trophy size={22} />
+                  </span>
+                  <h2 id="all-done-title">
+                    Tous tes parcours sont terminés
+                  </h2>
+                  <p>
+                    {completedCount} leçon
+                    {completedCount === 1 ? '' : 's'} validée
+                    {completedCount === 1 ? '' : 's'}. Révise avec les quiz ou
+                    ouvre un nouveau parcours.
+                  </p>
+                  <Link className="nl-btn nl-btn--primary" href="/courses">
+                    Explorer le catalogue
+                  </Link>
+                </div>
+              </section>
             ) : (
               <section className="nl-panel">
                 <div className="nl-empty">
@@ -161,12 +209,16 @@ export default function DashboardView({
             <section className="nl-panel" aria-labelledby="my-courses-title">
               <div className="nl-panel__head">
                 <h2 id="my-courses-title">Mes parcours</h2>
-                <Link href="/dashboard/learning">Tout voir</Link>
+                <Link href="/dashboard/learning">
+                  {enrolledCourses.length > visibleCourses.length
+                    ? `Tout voir (${enrolledCourses.length})`
+                    : 'Vue détaillée'}
+                </Link>
               </div>
 
               {enrolledCourses.length > 0 ? (
                 <ul className="nl-dash-courses">
-                  {enrolledCourses.map((course) => {
+                  {visibleCourses.map((course) => {
                     const total = course.lessonCount ?? 0;
                     const done = course.completedCount ?? 0;
                     const percent = total > 0 ? Math.round((done / total) * 100) : 0;
@@ -239,6 +291,59 @@ export default function DashboardView({
                   accessibles immédiatement.
                 </p>
               )}
+            </section>
+
+            <section className="nl-panel" aria-labelledby="activity-title">
+              <div className="nl-panel__head">
+                <h2 id="activity-title">
+                  <CalendarCheck size={16} aria-hidden="true" /> Activité
+                </h2>
+                <span style={{ color: 'var(--nl2-muted)', fontSize: '0.78rem' }}>
+                  7 derniers jours
+                </span>
+              </div>
+
+              <ol className="nl-activity">
+                {activity.map((day) => (
+                  <li
+                    className={`nl-activity__day${
+                      day.count > 0 ? ' nl-activity__day--on' : ''
+                    }${day.isToday ? ' nl-activity__day--today' : ''}`}
+                    key={day.key}
+                    aria-label={`${day.label} : ${day.count} leçon${
+                      day.count === 1 ? '' : 's'
+                    } terminée${day.count === 1 ? '' : 's'}`}
+                  >
+                    <span className="nl-activity__track" aria-hidden="true">
+                      <span
+                        className="nl-activity__bar"
+                        style={{
+                          height: `${
+                            day.count > 0
+                              ? Math.max(14, (day.count / peakActivity) * 100)
+                              : 6
+                          }%`,
+                        }}
+                      />
+                    </span>
+                    <span className="nl-activity__label" aria-hidden="true">
+                      {day.label}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              <p className="nl-activity__note">
+                {weekLessons > 0 ? (
+                  <>
+                    <b>{weekLessons}</b> leçon
+                    {weekLessons === 1 ? '' : 's'} terminée
+                    {weekLessons === 1 ? '' : 's'} cette semaine.
+                  </>
+                ) : (
+                  'Aucune leçon terminée cette semaine. Une leçon suffit pour relancer la série.'
+                )}
+              </p>
             </section>
 
             <section className="nl-panel" aria-labelledby="discover-title">
@@ -345,6 +450,13 @@ export default function DashboardView({
                   </span>
                 </div>
               </div>
+              <p className="nl-stats__note">
+                {remainingMinutes > 0
+                  ? `Encore ≈ ${formatDuration(remainingMinutes)} de lecture sur tes parcours.`
+                  : enrolledCourses.length > 0
+                    ? 'Toutes les leçons de tes parcours sont terminées.'
+                    : 'Inscris-toi à un parcours pour démarrer ton compteur.'}
+              </p>
             </section>
 
             <section className="nl-panel" aria-labelledby="badges-title">
@@ -355,24 +467,28 @@ export default function DashboardView({
                 </span>
               </div>
 
-              <div className="nl-badges">
+              <ul className="nl-badges">
                 {displayBadges.map((badge) => {
                   const Icon = BADGE_ICONS[badge.icon] ?? Award;
                   const earned = earnedBadgeIds.has(badge.id);
                   return (
-                    <div
+                    <li
                       className={`nl-badge${earned ? ' nl-badge--earned' : ''}`}
                       key={badge.id}
-                      title={badge.description || badge.name}
                     >
                       <span className="nl-badge__icon" aria-hidden="true">
-                        <Icon size={16} />
+                        {earned ? <Icon size={16} /> : <Lock size={14} />}
                       </span>
-                      <span>{badge.name}</span>
-                    </div>
+                      <span className="nl-badge__name">{badge.name}</span>
+                      <span className="nl-badge__desc">
+                        {earned
+                          ? badge.description || 'Obtenu.'
+                          : `À débloquer · ${badge.description || badge.name}`}
+                      </span>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </section>
 
             {profile.role !== 'STUDENT' ? (

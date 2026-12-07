@@ -843,3 +843,29 @@ La page cours sépare maintenant trois publics. Le visiteur voit « Créer un co
 L'en-tête du parcours affiche « Prochaine leçon : … · 50 % terminé », ou « Parcours terminé · 4/4 leçons ». La carte de progression porte `role="progressbar"`, `aria-valuenow`, `aria-valuetext` et le nom du cours. Les compteurs restent « Leçons », durée, évaluations et niveau.
 
 Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. Visiteur : deux actions, note et lien `next` corrects. Après connexion sans inscription : « S'inscrire gratuitement », note « Inscription gratuite · toutes les leçons et l'évaluation débloquées. ». Après inscription : « Commencer le parcours », « Voir le programme », progression 0 %, 1 évaluation. À 2/4 : « Reprendre » vers `tcp-ip-encapsulation`, note « 50 % terminé », barre à 50. À 4/4 : « Revoir le cours », « Mon certificat », note « Parcours terminé · 4/4 leçons », barre à 100. Mobile 360 px : héros 313 px, barre et note 260 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.
+
+### Lot 20 — Tableau de bord : vue d'ensemble, activité et prochaines étapes (fait)
+
+| # | Correction | État |
+|---|---|---|
+| L1 | Résumé réel dans l'en-tête : parcours, leçons, temps restant | fait |
+| L2 | Panneau de reprise seulement si un parcours reste à finir | fait |
+| L3 | Panneau « Tous tes parcours sont terminés » avec sortie vers le catalogue | fait |
+| L4 | Bande d'activité des 7 derniers jours, accessible | fait |
+| L5 | Total de leçons terminées cette semaine | fait |
+| L6 | Note de temps de lecture restant sous les stats | fait |
+| L7 | Badges : nom, description et verrou visibles | fait |
+| L8 | Mes parcours limité à 3, compteur vers la vue détaillée | fait |
+| L9 | Colonnes de tableau de bord contraintes à la largeur mobile | fait |
+
+L'en-tête ne dit plus « Tu progresses » sans chiffre. Il affiche « 1 parcours suivi · 2 leçons terminées · ≈ 18 min de lecture restantes », ou « tout est terminé ».
+
+Le panneau de reprise ne s'affiche plus pour un parcours déjà fini. Si tous les parcours suivis sont terminés, un panneau « Tous tes parcours sont terminés » remplace la reprise et propose le catalogue.
+
+L'activité est calculée côté serveur depuis `lesson_progress.completed_at`, sans nouvelle table. Sept jours sont affichés, avec une barre proportionnelle et un libellé par jour. Chaque jour porte un `aria-label` du type « lun. : 1 leçon terminée ». Les barres et libellés visuels sont masqués aux lecteurs d'écran pour éviter la double lecture.
+
+Les badges affichent maintenant leur nom et leur description. Un badge non obtenu montre un cadenas et la mention « À débloquer · … ». L'infobulle `title` seule est supprimée.
+
+La liste « Mes parcours » est limitée à trois entrées. Le lien de tête devient « Tout voir (4) » quand d'autres parcours existent. La grille `.nl-dash__col` reçoit `grid-template-columns: minmax(0, 1fr)` : les panneaux ne dépassent plus la largeur mobile.
+
+Vérifié : `tsc --noEmit` propre, `npm test` 31/31, build de production réussi. Compte de test temporaire, supprimé après contrôle. Sans inscription : 7 jours d'activité, message « Aucune leçon terminée cette semaine… », badges 0/6 avec « À débloquer », note « Inscris-toi à un parcours… ». À 2/4 : « 1 parcours suivi · 2 leçons terminées · ≈ 18 min de lecture restantes », reprise 50 %, activité 2 leçons sur deux jours, badge « Premier pas » obtenu, 5 verrouillés, stats 0/1/2. À 4/4 : panneau « Tous tes parcours sont terminés », 4 leçons cette semaine, stats 1/1/4, note « Toutes les leçons de tes parcours sont terminées. ». Mobile 360 px : panneaux 313 px, 7 jours à 32 px, aucun débordement. Lighthouse : 100 accessibilité, 100 bonnes pratiques, 100 SEO. Aucune erreur console.

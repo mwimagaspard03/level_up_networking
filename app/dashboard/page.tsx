@@ -110,10 +110,14 @@ export default async function DashboardPage() {
     .from('lesson_progress')
     .select('lesson_id,completed_at')
     .eq('user_id', profile.id);
+  const completedRows = (
+    (progressData ?? []) as Array<{
+      lesson_id: string;
+      completed_at: string | null;
+    }>
+  ).filter((row) => row.completed_at);
   const completedLessonIds = new Set(
-    ((progressData ?? []) as Array<{ lesson_id: string; completed_at: string | null }>)
-      .filter((row) => row.completed_at)
-      .map((row) => row.lesson_id),
+    completedRows.map((row) => row.lesson_id),
   );
 
   // --- Catalogue publié (recommandations et compteurs)
@@ -183,6 +187,45 @@ export default async function DashboardPage() {
   };
   enrolledCourses.sort((a, b) => courseRank(a) - courseRank(b));
 
+  // --- Activité des 7 derniers jours (dates locales du serveur)
+  const DAY_LABELS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+  const dayKey = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+      date.getDate(),
+    ).padStart(2, '0')}`;
+  const completedPerDay = new Map<string, number>();
+  for (const row of completedRows) {
+    if (!row.completed_at) continue;
+    const key = dayKey(new Date(row.completed_at));
+    completedPerDay.set(key, (completedPerDay.get(key) ?? 0) + 1);
+  }
+  const now = new Date();
+  const activity = Array.from({ length: 7 }, (_, position) => {
+    const date = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - (6 - position),
+    );
+    const key = dayKey(date);
+    return {
+      key,
+      label: DAY_LABELS[date.getDay()],
+      count: completedPerDay.get(key) ?? 0,
+      isToday: position === 6,
+    };
+  });
+  const weekLessons = activity.reduce((sum, day) => sum + day.count, 0);
+
+  // --- Temps de lecture restant sur les parcours suivis
+  let remainingMinutes = 0;
+  for (const course of enrolledCourses) {
+    for (const lesson of lessonsByCourse.get(course.id) ?? []) {
+      if (!completedLessonIds.has(lesson.id)) {
+        remainingMinutes += readingMinutes(lesson.content);
+      }
+    }
+  }
+
   const recommended = publishedCourses
     .filter((course) => !enrolledIds.has(course.id))
     .sort((a, b) => {
@@ -201,19 +244,14 @@ export default async function DashboardPage() {
     });
 
   // --- Cours à reprendre : priorité au parcours commencé mais non terminé
+  const isUnfinished = (course: DashboardCourse) =>
+    (course.lessonCount ?? 0) > 0 &&
+    (course.completedCount ?? 0) < (course.lessonCount ?? 0);
   const resumeCourse =
     enrolledCourses.find(
-      (course) =>
-        (course.lessonCount ?? 0) > 0 &&
-        (course.completedCount ?? 0) > 0 &&
-        (course.completedCount ?? 0) < (course.lessonCount ?? 0),
+      (course) => isUnfinished(course) && (course.completedCount ?? 0) > 0,
     ) ??
-    enrolledCourses.find(
-      (course) =>
-        (course.lessonCount ?? 0) > 0 &&
-        (course.completedCount ?? 0) < (course.lessonCount ?? 0),
-    ) ??
-    enrolledCourses[0] ??
+    enrolledCourses.find(isUnfinished) ??
     null;
 
   return (
@@ -228,6 +266,9 @@ export default async function DashboardPage() {
       completedCount={completedLessonIds.size}
       completedCoursesCount={completedCoursesCount}
       publishedCount={publishedCourses.length}
+      activity={activity}
+      weekLessons={weekLessons}
+      remainingMinutes={remainingMinutes}
     />
   );
 }
